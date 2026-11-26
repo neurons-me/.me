@@ -192,9 +192,12 @@ export interface MEVectorSearchResult {
 export interface MEOptions {
   store?: InstanceStore;
   /**
-   * Root namespace to bind at construction time (e.g. "local.cleaker") --
-   * requires the compound (who, secret, options) constructor form, since
-   * binding needs an active expression ("who") to compose with. Written
+   * Root namespace to mount on, at construction time (e.g. "cleaker.me").
+   * `namespace` (read with me("namespace")) is where the `.me` is mounted:
+   * who.root with the compound (who, secret, options) form, the root itself
+   * without a who (a namespace exists without one). profile.rootNamespace
+   * and profile.namespace are still written as before, for older readers;
+   * deprecated. Written
    * via the same profile.rootNamespace/profile.namespace path convention
    * every other caller of this data already uses -- just another stored
    * value, not a distinct capability. Replaces the old bindNamespace()

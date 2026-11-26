@@ -1,5 +1,23 @@
 # TypeScript .me Changelog
 
+## 4.4.0
+
+A namespace exists without a who. **Additive**: with a who, the kernel writes everything 4.3.0 wrote, in the same
+order, plus `namespace` (memories compared against the published 4.3.0 build: 4.3.0's are an exact prefix).
+
+- **Added:** `new ME(undefined, { namespace })` and `new ME(seed, { namespace })` (no who) mount the `.me` at
+  the root itself instead of throwing `ACTIVE_EXPRESSION_REQUIRED`. An anonymous `.me` can look; `prove()` still
+  requires an expression, so it cannot act.
+- **Added:** `namespace` at the top of the tree (`me("namespace")`) is where the `.me` is mounted: `who.root`
+  with a who, the root itself without one. `options.namespace` keeps its meaning (the root to mount on).
+  `createThisMe({ name, space })` writes it too.
+- **Deprecated, still written exactly as in 4.3.0:** `profile.rootNamespace` (the root) and, with a who,
+  `profile.namespace`. Readers should use `me("namespace")`; the old fields stay for readers that still use them
+  (cleaker <= 4.0.0, bundled in this.gui) and will be dropped only once they no longer need them.
+- **One mount for now.** A `.me` can live in several namespaces; `namespace` becomes a collection once paths can
+  hold a dotted segment (`cleaker.me`) without reading it as nesting.
+- Test: `tests/namespace-without-who.test.ts` (in the TypeScript type gate).
+
 ## 4.3.0
 
 Declared roots in `me://` addressing. **The kernel is unchanged**: values, `explain()`, memories, hashes and

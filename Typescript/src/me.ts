@@ -451,18 +451,24 @@ export class ME {
     });
     // Namespace binding, at construction time, as plain configuration
     // data -- not a separate public method (see MEOptions.namespace's own
-    // doc comment for why this replaced bindNamespace()). Same guards
-    // that method used to enforce: a namespace without a "who" makes no
-    // sense to bind, so this requires the compound-secret form (which
-    // already set #activeExpression above) -- the 1-arg raw-seed form has
-    // no expression to compose with at this point.
+    // doc comment for why this replaced bindNamespace()). The option is
+    // the root to mount on. `namespace` (top level: me("namespace")) is
+    // where this `.me` is mounted: who.root when there is a who (the
+    // compound-secret form, which already set #activeExpression above),
+    // the root itself when there is none -- a namespace exists without a
+    // who. An anonymous `.me` can look; prove() still requires an
+    // expression, so it cannot act.
+    // Deprecated, still written exactly as 4.3.0 wrote them, for readers
+    // that use them (e.g. cleaker <= 4.0.0 bundled in this.gui):
+    // profile.rootNamespace (the root) and, with a who, profile.namespace.
     if (runtimeOptions.namespace) {
-      const expression = String(this.#activeExpression || "").trim();
-      if (!expression) throw new Error("ACTIVE_EXPRESSION_REQUIRED");
       const rootNamespace = normalizeRootNamespace(runtimeOptions.namespace);
       if (!rootNamespace) throw new Error("ROOT_NAMESPACE_REQUIRED");
+      const expression = String(this.#activeExpression || "").trim();
+      const mount = expression ? `${expression}.${rootNamespace}` : rootNamespace;
       rootProxy.profile.rootNamespace(rootNamespace);
-      rootProxy.profile.namespace(`${expression}.${rootNamespace}`);
+      if (expression) rootProxy.profile.namespace(mount);
+      rootProxy.namespace(mount);
     }
     return rootProxy as unknown as ME;
   }

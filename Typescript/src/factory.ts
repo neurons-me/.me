@@ -40,8 +40,10 @@ function configureIdentity(runtime: ThisMeKernel, input: ThisMeInit): ThisMeKern
   runtime.profile.username(username);
 
   if (rootNamespace) {
+    // where the .me is mounted (canonical); profile.* kept as before, deprecated (see me.ts)
     runtime.profile.rootNamespace(rootNamespace);
     runtime.profile.namespace(`${username}.${rootNamespace}`);
+    runtime.namespace(`${username}.${rootNamespace}`);
   }
 
   return runtime;
