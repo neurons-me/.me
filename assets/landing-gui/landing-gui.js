@@ -481,7 +481,7 @@
     const h1 = body.querySelector(":scope > h1");
     if (!h1) return body;
     const first = h1.nextElementSibling;
-    const isCode = (el) => el && (el.tagName === "PRE" || (el.classList && el.classList.contains("doc-input-width") && el.querySelector("pre")));
+    const isCode = (el) => el && (el.tagName === "PRE" || (el.classList && el.classList.contains("doc-input-width") && el.querySelector("pre")) || (el.getAttribute && el.getAttribute("data-live") === "MeCtorIntro"));
     const isSeed = (el) => el && el.getAttribute && el.getAttribute("data-live") === "MeSeedInput" && (el.getAttribute("data-mode") || "seed") === "seed";
     let node = first, quote = null, para = null, code = null, input = null;
     while (node && !/^(H1|H2|H3|HR)$/.test(node.tagName)) {
@@ -492,7 +492,7 @@
       else break;
       node = node.nextElementSibling;
     }
-    if (!isCode(code) || !isSeed(input) || !para || para.tagName !== "P") return body;
+    if (!isCode(code) || !para || para.tagName !== "P") return body;
     const split = document.createElement("div");
     split.className = "doc-intro-split";
     const copy = document.createElement("div");
@@ -503,14 +503,14 @@
     mount.setAttribute("data-live", "MeSeedInput");
     mount.setAttribute("data-mode", "seed");
     mount.setAttribute("data-part", "card");
-    input.setAttribute("data-part", "field");
+    if (input) input.setAttribute("data-part", "field");
     code.before(split);
     const fields = document.createElement("div");
     fields.className = "doc-intro-fields";
     const text = document.createElement("div");
     text.className = "doc-intro-text";
     fields.appendChild(code);
-    fields.appendChild(input);
+    if (input) fields.appendChild(input);
     if (quote) text.appendChild(quote);
     text.appendChild(para);
     copy.appendChild(text);
@@ -707,15 +707,21 @@
       const lede = hd && hd.nextElementSibling && tagOf(hd.nextElementSibling) === "p" ? hd.nextElementSibling : null;
       const rest = document.createElement("div");
       kids.forEach((c) => { if (c !== hd && c !== lede) rest.appendChild(c); });
-      const isCompound = hd && /^Compound(\s*\{:.*\})?$/.test((hd.textContent || "").replace(/\s+/g, " ").trim());
+      const titleText = hd ? (hd.textContent || "").replace(/\s+/g, " ").trim() : "";
+      const isCompound = /^Compound(\s*\{:.*\})?$/.test(titleText);
+      const isDeterminism = /^Determinism(\s*\{:.*\})?$/.test(titleText);
+      const hideHead = isCompound || isDeterminism;
+      const srOnly = { position: "absolute", width: "1px", height: "1px", padding: 0, margin: "-1px", overflow: "hidden", clip: "rect(0, 0, 0, 0)", whiteSpace: "nowrap", border: 0, scrollMarginTop: "64px" };
       // Title left, description on the same line to its right (wraps beside the title). Input directly below.
       // On small screens the description stacks under the title. No column-2 divider.
-      // Compound: no visible heading (kramdown IAL must not leak). #compound is a visually hidden anchor in me-live.js.
-      return N("Box", { component: "section", className: "doc-demo-section", "data-me-demo-section": isCompound ? "compound" : "", sx: {
-        mt: 3.5, mb: 2.5, minWidth: 0,
+      // Compound / Determinism: no visible heading. #compound lives in me-live.js; #determinism is a visually hidden h3 here.
+      return N("Box", { component: "section", className: "doc-demo-section", "data-me-demo-section": isCompound ? "compound" : isDeterminism ? "determinism" : "", sx: {
+        mt: hideHead && isDeterminism ? 2 : 3.5, mb: 2.5, minWidth: 0,
         "& [data-me-demo], & [data-me-seed-input]": { mt: "0 !important", mb: "0 !important" }
       } }, [
-        isCompound ? null : N("Box", { "data-me-section-head": "", sx: {
+        hideHead
+          ? (isDeterminism && hd ? N("Box", { component: "h3", id: hd.id || "determinism", sx: srOnly }, "Determinism") : null)
+          : N("Box", { "data-me-section-head": "", sx: {
           display: "flex", alignItems: "baseline", columnGap: 1.5, rowGap: 0.5, mb: 1, minWidth: 0,
           "@media (max-width: 639px)": { flexDirection: "column", alignItems: "stretch", columnGap: 0 }
         } }, [
@@ -732,25 +738,24 @@
       const text = copy && [...copy.children].find((c) => c.classList.contains("doc-intro-text"));
       const stackSx = { minWidth: 0, display: "flex", flexDirection: "column", gap: 2, "& > *": { mt: "0 !important", mb: "0 !important" } };
       const fieldsSx = { ...stackSx,
-        "@media (min-width: 640px)": {
-          flexDirection: "row", alignItems: "stretch", gap: 1.5,
-          "& .doc-input-width, & [data-doc-input-width], & pre": {
-            width: "fit-content !important", maxWidth: "none !important", flex: "0 0 auto",
-            mb: "0 !important", height: 40, boxSizing: "border-box",
-            display: "flex", alignItems: "center", py: 0, whiteSpace: "nowrap"
-          },
-          "& [data-me-seed-input]": {
-            flex: "1 1 auto", minWidth: 0, width: "auto !important", maxWidth: "none !important"
-          }
+        "& .doc-input-width, & [data-doc-input-width]": {
+          width: "fit-content !important", maxWidth: "100%", flex: "0 0 auto", mb: "0 !important"
+        },
+        "& [data-me-ctor-intro], & [data-live=\"MeCtorIntro\"]": {
+          width: "fit-content !important", maxWidth: "100%", flex: "0 0 auto", mt: "0 !important", mb: "0 !important"
+        },
+        "& [data-me-seed-input]": {
+          flex: "1 1 auto", minWidth: 0, width: "auto !important", maxWidth: "none !important"
         }
       };
       return N("Box", { className: "doc-intro-split", "data-me-intro": "", sx: {
         display: "contents",
-        "& .doc-input-width, & [data-doc-input-width]": { maxWidth: "100% !important", width: "100%" },
+        "& .doc-input-width, & [data-doc-input-width]": { width: "fit-content !important", maxWidth: "100%" },
+        "& [data-me-ctor-intro], & [data-live=\"MeCtorIntro\"]": { width: "fit-content !important", maxWidth: "100%" },
         "& [data-me-seed-input]": { maxWidth: "100% !important", mt: "0 !important", mb: "0 !important" },
         "@media (min-width: 640px)": {
-          "& [data-me-intro-fields] .doc-input-width, & [data-me-intro-fields] [data-doc-input-width], & [data-me-intro-fields] pre": {
-            width: "fit-content !important", maxWidth: "none !important"
+          "& [data-me-intro-fields] .doc-input-width, & [data-me-intro-fields] [data-doc-input-width]": {
+            width: "fit-content !important", maxWidth: "100%"
           }
         },
         "@media (max-width: 639px)": {

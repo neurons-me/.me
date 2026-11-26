@@ -9,7 +9,7 @@ mepath:
 crumb: Seed
 scripts:
   - /assets/me-kernel/me-kernel.js?v=1
-  - /assets/me-live/me-live.js?v=36
+  - /assets/me-live/me-live.js?v=39
 related:
   - me.html
   - Primitives.html
@@ -22,16 +22,11 @@ view_content_category: "Docs"
 
 Everything derives from a seed: the same seed always gives the same root.
 
-```ts
-new ME(seed)
-```
-{: .doc-input-width}
+<div data-live="MeCtorIntro">
+<pre><code class="language-ts">new ME(seed)</code></pre>
+</div>
 
-<div data-live="MeSeedInput" data-mode="seed"></div>
-
-### Determinism
-
-The same seed gives the same Hash.
+<h3 id="determinism" hidden>Determinism</h3>
 
 <div data-live="MeSeedDemo" data-demo="determinism"></div>
 

@@ -14,9 +14,9 @@
 // from me[Symbol.for("me.identity")] → { hash, expression }.
 // Which .me is "running here": the last input typed into that is not empty; with none, the anonymous .me of this browser.
 // Anonymous: same path as the kernel's `new ME()` — reuse localStorage["this.me.seed:v1"] if present, otherwise
-// generate 32 random bytes, persist that key once, and derive identityHash from it. The intro QR/Hash shows this
-// anonymous identity on load and when the Seed field is cleared. Typing an explicit seed updates the Hash/QR live
-// and never writes localStorage. The anonymous seed itself is never displayed — only the public identityHash and QR.
+// generate 32 random bytes, persist that key once, and derive identityHash from it. The intro QR/Hash always shows
+// this anonymous identity (there is no intro Seed field). Determinism and Sensitivity have their own seed inputs.
+// The anonymous seed itself is never displayed — only the public identityHash and QR.
 // Explicit and compound seeds are never persisted by the kernel. Typed values stay in the masked fields only: they
 // are never shown, logged or stored. Only public data is kept: identityHash, the expression (username), and for a
 // held name the public key and namespace returned by a real prove() call.
@@ -408,28 +408,9 @@
   }
 
   // ── the inputs: Cleaker sign-in fields; identityHash is computed immediately and shown in flow below ──
-  // Intro seed field and QR card are siblings in two columns; share the live hash in this page-only store.
-  var introLive = { live: ensureAnonIdentity() };
-  var introSubs = new Set();
-  function publishIntroLive(live) {
-    var a = introLive.live, b = live || null;
-    if ((a && a.hash) === (b && b.hash) && !a === !b) return;
-    introLive = { live: b };
-    introSubs.forEach(function (f) { f(); });
-  }
-  function useIntroLive() {
-    var tick = R.useState(0)[1];
-    R.useEffect(function () {
-      var on = function () { tick(function (n) { return n + 1; }); };
-      introSubs.add(on);
-      return function () { introSubs.delete(on); };
-    }, []);
-    return introLive.live;
-  }
-
+  // Intro QR is the anonymous me() root. There is no intro Seed field; Determinism/Sensitivity own the seed inputs.
   function MeSeedInput(p) {
     useTick();
-    var intro = useIntroLive();
     var compound = p.mode === "compound", which = compound ? "compound" : "seed", part = p.part || "all", TF = G.Atoms.TextField;
     var a = R.useState(""), seed = a[0], setSeed = a[1], b = R.useState(""), user = b[0], setUser = b[1], c = R.useState(""), secret = c[0], setSecret = c[1];
     var live = null, cur, hash, cseed;
@@ -461,12 +442,8 @@
         autoComplete: "off", onChange: function (e) { set(e.target.value); },
         inputProps: { spellCheck: false, autoCapitalize: "off", autoCorrect: "off", "data-lpignore": "true", "data-1p-ignore": "true" } });
     };
-    R.useEffect(function () {
-      if (compound || part === "card") return undefined;
-      publishIntroLive(live);
-    }, [compound, part, seed]);
     if (!compound && part === "card") {
-      return h(MeCard, { live: intro || ensureAnonIdentity(), focus: "identityHash", inline: true, hug: true, noHashLabel: true });
+      return h(MeCard, { live: ensureAnonIdentity(), focus: "identityHash", inline: true, hug: true, noHashLabel: true });
     }
     var seedFieldOnly = !compound && part === "field";
     if (compound) {
@@ -480,29 +457,27 @@
           sx: {
             position: "relative",
             width: "100%", maxWidth: "100%", minWidth: 0, overflow: "visible",
-            display: "grid",
-            gridTemplateColumns: "auto minmax(0, 1fr) minmax(0, 1.15fr)",
-            gridTemplateAreas: '"card fields ctors"',
-            columnGap: 1.5, rowGap: 1.5, alignItems: "start", mt: 0, mb: 1, pt: 0,
-            "@media (max-width: 719px)": {
-              gridTemplateColumns: "minmax(0, 1fr)",
-              gridTemplateAreas: '"card" "fields" "ctors"'
-            }
+            display: "flex", flexWrap: "wrap",
+            columnGap: 1.5, rowGap: 1.5, alignItems: "start", mt: 0, mb: 1, pt: 0
           } },
         h(G.Atoms.Box, { component: "h3", id: "compound", sx: srOnly }, "Compound"),
         h(G.Atoms.Box, { component: "h3", id: "the-three-constructors", sx: srOnly }, "The three constructors"),
-        h(G.Atoms.Box, { "data-me-compound-qr": "", sx: { gridArea: "card", alignSelf: "start", width: "fit-content" } },
-          h(MeCard, { live: live, focus: "me", inline: true, hug: true, compact: true, keepCard: true, expandable: true, copyable: true, noHashLabel: true })),
-        h(G.Atoms.Box, { "data-me-compound-fields": "", sx: {
-          gridArea: "fields", display: "flex", flexDirection: "column",
-          justifyContent: "flex-start",
-          gap: 1.5, minWidth: 0, width: "100%",
-          overflow: "visible", pt: 0, alignSelf: "start"
+        // QR + Username/Secret stay on one row as long as they fit (~340px). Constructors wrap below, full width, when the 3-col row does not.
+        h(G.Atoms.Box, { "data-me-compound-pair": "", sx: {
+          display: "flex", flexWrap: "nowrap", alignItems: "start", columnGap: 1.5,
+          flex: "1 1 20rem", minWidth: "min(100%, 20rem)", maxWidth: "100%"
         } },
-          field("Username", setUser, false, "username"),
-          field("Secret", setSecret, true, "secret"),
-          fullHashEl),
-        h(G.Atoms.Box, { "data-me-compound-ctors": "", sx: { gridArea: "ctors", minWidth: 0, alignSelf: "start" } },
+          h(G.Atoms.Box, { "data-me-compound-qr": "", sx: { flex: "0 0 auto", width: "fit-content", alignSelf: "start" } },
+            h(MeCard, { live: live, focus: "me", inline: true, hug: true, compact: true, keepCard: true, expandable: true, copyable: true, noHashLabel: true })),
+          h(G.Atoms.Box, { "data-me-compound-fields": "", sx: {
+            display: "flex", flexDirection: "column", justifyContent: "flex-start",
+            gap: 1.5, flex: "1 1 10rem", minWidth: 0, width: "auto",
+            overflow: "visible", pt: 0, alignSelf: "start"
+          } },
+            field("Username", setUser, false, "username"),
+            field("Secret", setSecret, true, "secret"),
+            fullHashEl)),
+        h(G.Atoms.Box, { "data-me-compound-ctors": "", sx: { flex: "1 1 16rem", minWidth: 0, maxWidth: "100%", alignSelf: "start" } },
           h(MeCtorRecap)));
     }
     return h(G.Atoms.Box, { "data-gui-node-id": p["data-gui-node-id"], "data-me-seed-input": which,
@@ -915,11 +890,12 @@
       "[data-me-ctor-hit]{border-radius:6px;background:" + mix(18) + ";box-shadow:0 0 0 2px " + acc + ", 0 0 10px " + mix(40) + ";transition:background .12s,box-shadow .12s}" +
       "[data-me-ctor-hit].MuiOutlinedInput-root,[data-me-ctor-hit] .MuiOutlinedInput-root{box-shadow:0 0 0 2px " + acc + ", 0 0 10px " + mix(40) + ";background:" + mix(14) + "}" +
       "[data-me-compound-ctors] .me-ctor{white-space:pre-wrap}[data-me-compound-ctors] .me-ctor-pad{display:none}[data-me-compound-ctors] .me-ctor-cm{display:block;margin-top:0;padding-left:0;white-space:pre-wrap}@media (max-width:719px){.me-ctor{white-space:pre-wrap}.me-ctor-pad{display:none}.me-ctor-cm{display:block;margin-top:0;padding-left:0;white-space:pre-wrap}}" +
+      "[data-me-ctor-intro].me-ctor{display:inline-block;width:auto;max-width:100%;padding:0;margin:0;border:none;border-radius:0;background:transparent;white-space:pre;overflow:visible;font-size:13px;line-height:1.7}" +
       "@media (prefers-reduced-motion:reduce){.me-ctor-t[data-me-ctor-k],[data-me-ctor-hit]{transition:none}}";
   })();
   var CTOR_SEL = {
     anon: ".doc-intro-card [data-me-card], .doc-intro-card [data-me-qr], .doc-intro-card [data-me-hash-block]",
-    seed: "[data-me-input=seed], [data-me-input=determinism-a], [data-me-input=determinism-b], [data-me-input=sensitivity], .doc-intro-card [data-me-card], .doc-intro-card [data-me-qr], .doc-intro-card [data-me-hash-block], [data-me-demo=determinism] [data-me-hash], [data-me-demo=determinism] [data-me-hash-short], [data-me-demo=sensitivity] [data-me-flow=forward] [data-me-hash], [data-me-demo=sensitivity] [data-me-flow=forward] [data-me-hash-short], [data-me-input=sensitivity-hash-fwd], [data-me-compound-sbs] [data-me-card], [data-me-compound-sbs] [data-me-qr], [data-me-compound-sbs] [data-me-hash-block], [data-me-compound-sbs] [data-me-hash-short]",
+    seed: "[data-me-input=determinism-a], [data-me-input=determinism-b], [data-me-input=sensitivity], [data-me-demo=determinism] [data-me-card], [data-me-demo=determinism] [data-me-qr], [data-me-demo=determinism] [data-me-hash], [data-me-demo=determinism] [data-me-hash-block], [data-me-demo=determinism] [data-me-hash-short], [data-me-demo=sensitivity] [data-me-flow=forward] [data-me-hash], [data-me-demo=sensitivity] [data-me-flow=forward] [data-me-hash-short], [data-me-input=sensitivity-hash-fwd], [data-me-compound-sbs] [data-me-card], [data-me-compound-sbs] [data-me-qr], [data-me-compound-sbs] [data-me-hash-block], [data-me-compound-sbs] [data-me-hash-short]",
     username: "[data-me-input=username]",
     secret: "[data-me-input=secret]",
     me: "[data-me-card], [data-me-qr]"
@@ -938,22 +914,50 @@
       }
     }
   }
-  function MeCtorRecap() {
-    var hs = R.useState(null), hov = hs[0], setHov = hs[1];
-    var ps = R.useState(null), pin = ps[0], setPin = ps[1];
-    var a = hov || pin;
+  // Shared hover/pin so the intro `new ME(seed)` line and the constructors recap drive the same highlights.
+  var ctorUi = { hov: null, pin: null }, ctorSubs = new Set(), ctorFx = 0, ctorOffBound = 0;
+  function ctorNotify() { ctorSubs.forEach(function (f) { f(); }); }
+  function setCtorHov(v) { if (ctorUi.hov === v) return; ctorUi.hov = v; ctorNotify(); }
+  function setCtorPin(v) { if (ctorUi.pin === v) return; ctorUi.pin = v; ctorNotify(); }
+  function ensureCtorCss() {
+    if (document.getElementById("me-ctor-css")) return;
+    var s = document.createElement("style");
+    s.id = "me-ctor-css";
+    s.textContent = CTOR_CSS;
+    document.head.appendChild(s);
+  }
+  function useCtorTokens() {
+    var tick = R.useState(0)[1];
     R.useEffect(function () {
-      if (!document.getElementById("me-ctor-css")) {
-        var s = document.createElement("style");
-        s.id = "me-ctor-css";
-        s.textContent = CTOR_CSS;
-        document.head.appendChild(s);
-      }
-      var off = function (e) { if (!e.target.closest || !e.target.closest("[data-me-ctor-k]")) setPin(null); };
-      document.addEventListener("pointerdown", off);
-      return function () { document.removeEventListener("pointerdown", off); };
+      var on = function () { tick(function (n) { return n + 1; }); };
+      ctorSubs.add(on);
+      return function () { ctorSubs.delete(on); };
     }, []);
-    R.useEffect(function () { applyCtorHighlight(a); return function () { applyCtorHighlight(null); }; }, [a]);
+    var hov = ctorUi.hov, pin = ctorUi.pin, a = hov || pin;
+    R.useEffect(function () {
+      ensureCtorCss();
+      if (ctorOffBound === 0) {
+        var off = function (e) { if (!e.target.closest || !e.target.closest("[data-me-ctor-k]")) setCtorPin(null); };
+        document.addEventListener("pointerdown", off);
+        useCtorTokens._off = off;
+      }
+      ctorOffBound += 1;
+      return function () {
+        ctorOffBound -= 1;
+        if (ctorOffBound === 0 && useCtorTokens._off) {
+          document.removeEventListener("pointerdown", useCtorTokens._off);
+          useCtorTokens._off = null;
+        }
+      };
+    }, []);
+    R.useEffect(function () {
+      ctorFx += 1;
+      applyCtorHighlight(a);
+      return function () {
+        ctorFx -= 1;
+        if (ctorFx === 0) applyCtorHighlight(null);
+      };
+    }, [a]);
     var bind = function (k, label) {
       return {
         "data-me-ctor-k": k,
@@ -962,17 +966,39 @@
         role: "button",
         "aria-label": label,
         "aria-pressed": pin === k,
-        onMouseEnter: function () { setHov(k); },
-        onMouseLeave: function () { setHov(null); },
-        onFocus: function () { setHov(k); },
-        onBlur: function () { setHov(null); },
-        onClick: function () { setPin(pin === k ? null : k); },
+        onMouseEnter: function () { setCtorHov(k); },
+        onMouseLeave: function () { setCtorHov(null); },
+        onFocus: function () { setCtorHov(k); },
+        onBlur: function () { setCtorHov(null); },
+        onClick: function () { setCtorPin(pin === k ? null : k); },
         onKeyDown: function (e) {
-          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPin(pin === k ? null : k); }
-          if (e.key === "Escape") setPin(null);
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setCtorPin(pin === k ? null : k); }
+          if (e.key === "Escape") setCtorPin(null);
         }
       };
     };
+    return { a: a, pin: pin, bind: bind };
+  }
+  function renderCtorParts(bind, parts) {
+    return parts.map(function (p, j) {
+      return p.k ? h("span", Object.assign({ key: j }, bind(p.k, p.label, p.cls)), p.t)
+                 : h("span", { key: j, className: p.cls || undefined }, p.t);
+    });
+  }
+  function MeCtorIntro() {
+    var bind = useCtorTokens().bind;
+    return h("pre", { "data-me-ctor-intro": "", "data-gui-node-id": "Seed.ctor-intro", className: "me-ctor me-code", "aria-label": "new ME(seed). Hover, focus or tap a token to highlight matching fields on the page." },
+      h("span", { className: "me-ctor-ln" },
+        renderCtorParts(bind, [
+          { t: "new ", cls: "mes-kw" },
+          { t: "ME", k: "me", cls: "mes-root", label: "ME — every QR on this page" },
+          { t: "(", cls: "mes-punct" },
+          { t: "seed", k: "seed", cls: "mes-str", label: "seed — Seed inputs and their Hash" },
+          { t: ")", cls: "mes-punct" }
+        ])));
+  }
+  function MeCtorRecap() {
+    var tok = useCtorTokens(), bind = tok.bind;
     var lines = [
       { comment: "// anonymous seed, reused or generated", parts: [
         { t: "new ", cls: "mes-kw" },
@@ -1014,6 +1040,6 @@
       }));
   }
 
-  window.LandingLive = Object.assign(window.LandingLive || {}, { MeLive: MeLive, MeTerm: MeTerm, MeSeedInput: MeSeedInput, MeSeedDemo: MeSeedDemo, MeCtorRecap: MeCtorRecap });
+  window.LandingLive = Object.assign(window.LandingLive || {}, { MeLive: MeLive, MeTerm: MeTerm, MeSeedInput: MeSeedInput, MeSeedDemo: MeSeedDemo, MeCtorRecap: MeCtorRecap, MeCtorIntro: MeCtorIntro });
   window.MeLive = { get state() { var L = current(); return { state: L.state, source: L.source, hash: L.hash, expression: L.expression, reused: L.reused, prove: L.prove && { ok: L.prove.ok, pending: L.prove.pending, error: L.prove.error, publicKey: L.prove.publicKey, namespace: L.prove.namespace } }; }, start: startAnon, identityHashOf: identityHashOf, compoundSeedOf: compoundSeedOf };
 })();

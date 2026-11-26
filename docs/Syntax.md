@@ -16,7 +16,7 @@ view_content_category: "Docs"
 
 # .me Syntax
 
-> A path is an address, a call is an operation on it. Meaning comes from the structure, not from the words.
+> A path is an address, a call is an operation on it. Meaning comes from the words and from the structure that connects them.
 
 Kernel: **this.me 4.2.1** ([npm](https://www.npmjs.com/package/this.me)) ⓘ
 {: .doc-kernel}
