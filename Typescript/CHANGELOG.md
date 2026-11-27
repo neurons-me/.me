@@ -1,5 +1,12 @@
 # TypeScript .me Changelog
 
+## Unreleased
+
+- **Exported:** the audience API that 4.2.1–4.4.0 had in `src/audience.ts` but did not export: `sealAudience`,
+  `openAudience`, `audienceId`, `canonicalize`, `group`, `minus` (named exports, and `sealAudience`/`openAudience`/
+  `audienceId` on the default export), plus their types. No behavior change; covered by
+  `tests/Security/audience-algebra.test.ts`. Needed by this.url to seal saved places for their audience.
+
 ## 4.4.0
 
 A namespace exists without a who. **Additive**: with a who, the kernel writes everything 4.3.0 wrote, in the same

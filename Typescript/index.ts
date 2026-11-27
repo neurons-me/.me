@@ -32,6 +32,7 @@ import {
   wrapIdentityRoot,
 } from "./src/identity-root.ts";
 import type { IdentityRootEnvelope } from "./src/identity-root.ts";
+import { audienceId, canonicalize, group, minus, openAudience, sealAudience } from "./src/audience.ts";
 import { createMe, write, define, subscribe } from "./src/kernel/cascade.ts";
 import { createThisMe } from "./src/factory.ts";
 import {
@@ -90,6 +91,9 @@ export type ThisMeFactory = typeof ME & {
   wrapIdentityRoot: typeof wrapIdentityRoot;
   unwrapIdentityRoot: typeof unwrapIdentityRoot;
   changeIdentityRootPassword: typeof changeIdentityRootPassword;
+  sealAudience: typeof sealAudience;
+  openAudience: typeof openAudience;
+  audienceId: typeof audienceId;
 };
 
 const MERuntime: ThisMeFactory = ThisMe as unknown as ThisMeFactory;
@@ -122,6 +126,10 @@ MERuntime.generateIdentityRoot = generateIdentityRoot;
 MERuntime.wrapIdentityRoot = wrapIdentityRoot;
 MERuntime.unwrapIdentityRoot = unwrapIdentityRoot;
 MERuntime.changeIdentityRootPassword = changeIdentityRootPassword;
+// Audiences (src/audience.ts): who can open a value, sealed and opened on the client.
+MERuntime.sealAudience = sealAudience;
+MERuntime.openAudience = openAudience;
+MERuntime.audienceId = audienceId;
 
 export default MERuntime;
 export {
@@ -151,8 +159,15 @@ export {
   wrapIdentityRoot,
   unwrapIdentityRoot,
   changeIdentityRootPassword,
+  sealAudience,
+  openAudience,
+  audienceId,
+  canonicalize,
+  group,
+  minus,
 };
 export type { IdentityRootEnvelope } from "./src/identity-root.ts";
+export type { AudienceEnvelopeV1, AudienceFormula, AudienceIdentity, AudienceKey, AudienceNodeV1, CanonicalAudience } from "./src/audience.ts";
 export type {
   EncryptedBranchPlane,
   EncryptedScopeEntry,
