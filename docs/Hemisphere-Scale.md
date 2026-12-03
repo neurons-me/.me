@@ -1,7 +1,12 @@
 ---
-image: https://neurons-me.github.io/.me/docs/assets/og-hemisphere.jpg
-layout: readme
+layout: gui-doc
 title: Hemisphere Scale
+description: "1 million nodes. One sensor flips. Six derivations cascade. Everything else stays cold."
+image: https://neurons-me.github.io/.me/docs/assets/og-hemisphere.jpg
+mepath:
+  - text: Docs
+    url: https://neurons-me.github.io/.me/docs/
+crumb: Hemisphere Scale
 view_content_name: "Doc - Hemisphere Scale"
 view_content_category: "Docs"
 ---
