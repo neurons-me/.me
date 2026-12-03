@@ -75,7 +75,7 @@
   var NT = Math.max(8, Math.min(40, +params.get("n") || 20)), TRUCKS = [];
   (function () { var R = rng(7), homes = ["VER", "TUL", "SAL", "CAD", "DBO"]; for (var i = 1; i <= NT; i++) { var p = i % 4 === 0 ? 2 : i % 3 === 0 ? 3 : (i % 2 ? 1 : 3), home = NK[homes[(i - 1) % homes.length]];
     TRUCKS.push({ id: i, unit: "PT-" + String(100 + i * 7), prod: p, op: nameAt(i, 0), x: home.x, y: home.y, at: home, path: null, seg: 0, d: 0, sp: 34 + R() * 10, state: "idle", wait: .3 + R() * 2.5,
-      origin: null, dest: null, leg: null, load: 0, coolant: 84 + Math.round(R() * 8), volts: 13.6 + Math.round(R() * 4) / 10, fault: null, wo: null, ang: 0, pulse: 0 }); } })();
+      origin: null, dest: null, leg: null, load: 0, coolant: 84 + Math.round(R() * 8), volts: Math.round(136 + R() * 4) / 10, fault: null, wo: null, ang: 0, pulse: 0 }); } })();
 
   // ── the kernel side ──
   var K = { me: null, writes: 0, subs: [], status: "loading", ver: 0, recomputes: 0, traces: [], seq: 0, lastK: 0, t0: performance.now(), stats: { trips: 0, delivered: 0, faults: 0, falseStops: 0, repaired: 0 } };
@@ -254,7 +254,7 @@
     fault: function (ck) { var cur = sel.v, b = cur && cur.type === "truck" ? TRUCKS[cur.id - 1] : null; if (!b || b.state !== "transit") b = TRUCKS.filter(function (x) { return x.state === "transit" && x.path; }).sort(function (a, z) { return dxy(a, NK.COR) - dxy(z, NK.COR); })[0]; return fault(b, ck); },
     restock: function (ck) { return restock(ck); },
     report: function () { var cur = sel.v; return falseReport(cur && cur.type === "truck" ? TRUCKS[cur.id - 1] : null); },
-    reset: function () { if (!ME_CLASS) return; VANS = []; WOS = []; BANNER.v = null; COORD.v = null; FX.length = 0; TRUCKS.forEach(function (b, i) { var home = SUP[i % SUP.length]; Object.assign(b, { x: home.x, y: home.y, at: home, path: null, state: "idle", wait: .3 + (i % 6) * .4, load: 0, fault: null, wo: null, lastWo: null, van: null, coolant: 84 + (i * 3) % 9, volts: 13.6 + (i % 4) / 10 }); });
+    reset: function () { if (!ME_CLASS) return; VANS = []; WOS = []; BANNER.v = null; COORD.v = null; FX.length = 0; TRUCKS.forEach(function (b, i) { var home = SUP[i % SUP.length]; Object.assign(b, { x: home.x, y: home.y, at: home, path: null, state: "idle", wait: .3 + (i % 6) * .4, load: 0, fault: null, wo: null, lastWo: null, van: null, coolant: 84 + (i * 3) % 9, volts: (136 + i % 4) / 10 }); });
       TER.forEach(function (n) { n.inbound = [0, 0, 0, 0]; }); T.fault = 5; codeTurn = 0; seed(ME_CLASS); select(null); emit(); },
   };
 
@@ -459,7 +459,7 @@
         [cv.falseReport ? "done" : "wait", "Truck keeps its route", cv.falseReport ? "No false stop: the delivery continues on time." : ""],
         ["done", "Logged with explain()", h(React.Fragment, null, me("me.explain(\"trucks." + cv.b.id + ".falseReport\")"), " keeps the inputs and the rule that decided.")]];
     } else {
-      var wo = cv.wo, st = wo ? wo.status : "new", t = wo && wo.tech, tel = cv.tel.length ? cv.tel.map(function (x) { return x.path.split(".").pop() + " " + x.value + (x.path.indexOf("coolant") >= 0 ? " °C" : x.path.indexOf("volts") >= 0 ? " V" : ""); }).join(" · ") : "J1939 DTC";
+      var wo = cv.wo, st = wo ? wo.status : "new", t = wo && wo.tech, tel = cv.tel.length ? cv.tel.map(function (x) { return x.path.split(".").pop() + " " + (typeof x.value === "number" ? Math.round(x.value * 10) / 10 : x.value) + (x.path.indexOf("coolant") >= 0 ? " °C" : x.path.indexOf("volts") >= 0 ? " V" : ""); }).join(" · ") : "J1939 DTC";
       var assigned = !!t, onRoad = st === "rescue", working = st === "repair" || st === "tow" || st === "workshop", closed = st === "closed";
       steps = [["done", "1 · Telemetry / DTC", h(React.Fragment, null, h("b", null, cv.code.spn + " " + cv.code.fmi), " " + cv.code.what + " · " + tel)],
         ["done", "2 · .me reactive evaluation", h(React.Fragment, null, me('trucks.' + cv.b.id + '.code -> codes.' + cv.code.k), " → skill ", h("b", null, SKILL[cv.skill] || "–"), ", std " + cv.stdMin + " min" + (cv.towRule === 1 ? ", tow to workshop" : "") + " · k = " + cv.k + " recomputed")],
@@ -492,7 +492,7 @@
         h("div", { className: "fd-row" }, h("span", null, "Operator"), h("span", null, b.op)),
         h("div", { className: "fd-row" }, h("span", null, "Cargo"), h("span", { className: "fd-num" }, P.name + " · " + r1(read(p + ".load") || 0) + " / " + TRUCK_CAP + " m³ (" + Math.round(read(p + ".loadPct") || 0) + " %)")),
         h("div", { className: "fd-row" }, h("span", null, "Route"), h("span", null, (b.origin ? b.origin.name : "–") + " → " + (b.dest ? b.dest.name : "–"))),
-        h("div", { className: "fd-row" }, h("span", null, "Telemetry"), h("span", { className: "fd-num" }, "coolant " + read(p + ".coolant") + " °C · " + read(p + ".volts") + " V")),
+        h("div", { className: "fd-row" }, h("span", null, "Telemetry"), h("span", { className: "fd-num" }, "coolant " + read(p + ".coolant") + " °C · " + V(read(p + ".volts")) + " V")),
         h("div", { className: "fd-row" }, h("span", null, "Fault code"), h("span", { className: "fd-num", style: { color: b.fault ? BAD : undefined } }, b.fault ? b.fault.spn + " " + b.fault.fmi + " · " + b.fault.what : "none")),
         wo ? h("div", { className: "fd-row" }, h("span", null, "Work order"), h("span", null, "WO-" + wo.id + " · ", h("span", { className: "fd-pill " + WO_CLS[wo.status] }, WO_LABEL[wo.status]))) : null,
         wo && wo.tech ? h("div", { className: "fd-row" }, h("span", null, "Assigned"), h("span", null, wo.tech.name + " · " + SKILL[wo.tech.skill] + " (" + wo.tech.zone.name + ")")) : null,
