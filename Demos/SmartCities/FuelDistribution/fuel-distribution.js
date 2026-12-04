@@ -1,4 +1,4 @@
-/*! Fuel Distribution and Fleet Maintenance 0.1.0 · a national fuel network and its fleet held in a this.me 4.2.1 kernel · MIT · neurons.me
+/*! Fuel Distribution and Fleet Maintenance 0.1.2 · a national fuel network and its fleet held in a this.me 4.2.1 kernel · MIT · neurons.me
  * The kernel (this.me 4.2.1 from npm, sha256 checked in the browser by /.me/assets/me-kernel/me-kernel.js) holds the network:
  * terminals[t].tanks[p].level for three products (1 Magna, 2 Premium, 3 Diesel), the rules tanks[i].pct = level / cap * 100 and
  * tanks[i].low = pct < network.lowPct, the aggregates terminals[i].lowN, terminals[i].stock and network.lowTanks; tank trucks with
@@ -25,8 +25,8 @@
     [-111.6,26.3],[-110.7,24.8],[-110.3,24.2],[-109.4,23.2],[-110,22.9],[-110.3,23.6],[-111.4,24.4],[-112.1,25],[-112.2,26],[-113.2,26.7],[-114.2,27.6],[-114.1,28.4],[-115,29.5],[-115.8,30.3],[-116.6,31.6]].map(function (p) { return prj(p[0], p[1]); });
   // kind: supply (refinery / port), terminal (storage terminal + response zone), base (workshop base + response zone), station (end customer)
   var NODES = [
-    ["VER", "Veracruz Port", "supply", -96.13, 19.18, "r", "Veracruz Port"], ["TUL", "Tula Refinery", "supply", -99.34, 20.05, "l", "Tula"], ["SAL", "Salamanca Refinery", "supply", -101.19, 20.57, "b", "Salamanca"],
-    ["CAD", "Cadereyta Refinery", "supply", -99.5, 25.58, "t", "Cadereyta"], ["DBO", "Dos Bocas Refinery", "supply", -93.2, 18.42, "t", "Dos Bocas"],
+    ["VER", "Puerto de Veracruz", "supply", -96.13, 19.18, "r", "Pto. Veracruz"], ["TUL", "Refinería de Tula", "supply", -99.34, 20.05, "l", "Tula"], ["SAL", "Refinería de Salamanca", "supply", -101.19, 20.57, "b", "Salamanca"],
+    ["CAD", "Refinería de Cadereyta", "supply", -99.5, 25.58, "t", "Cadereyta"], ["DBO", "Refinería Dos Bocas", "supply", -93.2, 18.42, "t", "Dos Bocas"],
     ["VMX", "Valle de México", "terminal", -99.15, 19.55, [-12, 15, "right"]], ["PUE", "Puebla", "terminal", -98.2, 19.04, [-4, 20, "right"]], ["SLP", "San Luis Potosí", "terminal", -100.98, 22.15, "t"],
     ["AGS", "Aguascalientes", "terminal", -102.29, 21.88, "l"], ["CVA", "Ciudad Valles", "terminal", -99.02, 21.99, "b"], ["GDL", "Guadalajara", "terminal", -103.35, 20.67, "l"],
     ["MTY", "Monterrey", "terminal", -100.31, 25.67, "l"], ["VHS", "Villahermosa", "terminal", -92.93, 17.99, "b"], ["MID", "Mérida", "terminal", -89.62, 20.97, "t"],
@@ -54,13 +54,13 @@
   var TP = function (n) { return "terminals." + n.t; };
 
   // ── products (Mexican retail colours) and the diagnostic codes ──
-  var PROD = [null, { k: "magna", name: "Magna", c: "#22c55e", c2: "#16a34a" }, { k: "premium", name: "Premium", c: "#ef4444", c2: "#dc2626" }, { k: "diesel", name: "Diesel", c: "#1e293b", c2: "#f59e0b" }];
-  var SKILL = [null, "Diesel Mechanic", "Electrical Tech", "Diesel Injection Tech", "Brake & Pneumatic Tech"];
+  var PROD = [null, { k: "magna", name: "Magna", c: "#22c55e", c2: "#16a34a" }, { k: "premium", name: "Premium", c: "#ef4444", c2: "#dc2626" }, { k: "diesel", name: "Diésel", c: "#1e293b", c2: "#f59e0b" }];
+  var SKILL = [null, "Mecánico diésel", "Eléctrico", "Inyección", "Frenos"];
   var CODES = [
-    { k: "s110", spn: "SPN 110", fmi: "FMI 0", what: "Engine coolant temperature high", skill: 1, std: 90, tow: 0, part: "Thermostat + coolant kit", stock: 4, stock0: 3, tel: { coolant: 112 } },
-    { k: "s168", spn: "SPN 168", fmi: "FMI 1", what: "Battery / alternator voltage low", skill: 2, std: 60, tow: 0, part: "Alternator 24 V", stock: 3, stock0: 2, tel: { volts: 11.2 } },
-    { k: "s157", spn: "SPN 157", fmi: "FMI 18", what: "Fuel rail pressure low", skill: 3, std: 120, tow: 0, part: "Rail pressure sensor", stock: 2, stock0: 0, tel: {} },
-    { k: "s520192", spn: "SPN 520192", fmi: "FMI 2", what: "ABS / brake sensor fault", skill: 4, std: 150, tow: 1, part: "ABS wheel sensor + harness", stock: 3, stock0: 1, tel: {} }];
+    { k: "s110", spn: "SPN 110", fmi: "FMI 0", what: "Sobrecalentamiento de refrigerante", skill: 1, std: 90, tow: 0, part: "Termostato + kit de refrigerante", stock: 4, stock0: 3, tel: { coolant: 112 } },
+    { k: "s168", spn: "SPN 168", fmi: "FMI 1", what: "Caída de voltaje / alternador", skill: 2, std: 60, tow: 0, part: "Alternador 24 V", stock: 3, stock0: 2, tel: { volts: 11.2 } },
+    { k: "s157", spn: "SPN 157", fmi: "FMI 18", what: "Presión de riel de combustible", skill: 3, std: 120, tow: 0, part: "Sensor de presión de riel", stock: 2, stock0: 0, tel: { rail: 185 } },
+    { k: "s520192", spn: "SPN 520192", fmi: "FMI 2", what: "Falla de frenos / ABS", skill: 4, std: 150, tow: 1, part: "Sensor ABS de rueda + arnés", stock: 3, stock0: 1, tel: {} }];
   var CK = {}; CODES.forEach(function (c) { CK[c.k] = c; });
   function rng(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
   var FIRST = ["José", "María", "Juan", "Guadalupe", "Luis", "Ana", "Carlos", "Rosa", "Jorge", "Laura", "Miguel", "Elena", "Ricardo", "Patricia", "Fernando", "Sofía", "Alejandro", "Gabriela", "Raúl", "Adriana", "Héctor", "Diana", "Arturo", "Claudia", "Eduardo", "Verónica", "Sergio", "Mónica", "Roberto", "Norma"];
@@ -75,7 +75,7 @@
   var NT = Math.max(8, Math.min(40, +params.get("n") || 20)), TRUCKS = [];
   (function () { var R = rng(7), homes = ["VER", "TUL", "SAL", "CAD", "DBO"]; for (var i = 1; i <= NT; i++) { var p = i % 4 === 0 ? 2 : i % 3 === 0 ? 3 : (i % 2 ? 1 : 3), home = NK[homes[(i - 1) % homes.length]];
     TRUCKS.push({ id: i, unit: "PT-" + String(100 + i * 7), prod: p, op: nameAt(i, 0), x: home.x, y: home.y, at: home, path: null, seg: 0, d: 0, sp: 34 + R() * 10, state: "idle", wait: .3 + R() * 2.5,
-      origin: null, dest: null, leg: null, load: 0, coolant: 84 + Math.round(R() * 8), volts: Math.round(136 + R() * 4) / 10, fault: null, wo: null, ang: 0, pulse: 0 }); } })();
+      origin: null, dest: null, leg: null, load: 0, coolant: 84 + Math.round(R() * 8), volts: Math.round(136 + R() * 4) / 10, rail: 1050 + Math.round(R() * 280), speed: 0, rpm: 0, fault: null, wo: null, ang: 0, pulse: 0 }); } })();
 
   // ── the kernel side ──
   var K = { me: null, writes: 0, subs: [], status: "loading", ver: 0, recomputes: 0, traces: [], seq: 0, lastK: 0, t0: performance.now(), stats: { trips: 0, delivered: 0, faults: 0, falseStops: 0, repaired: 0 } };
@@ -86,7 +86,7 @@
   function read(path) { return K.me ? K.me(path) : undefined; }
   var r1 = function (x) { return Math.round(x * 10) / 10; };
   function probeFor(path) { var m = /^terminals\.(\d+)\.tanks\.\d+\.level$/.exec(path); if (m) return "terminals." + m[1] + ".lowN";
-    m = /^trucks\.(\d+)\.(\w+)$/.exec(path); if (m) return "trucks." + m[1] + "." + ({ load: "loadPct", code: "skill", coolant: "overheat", volts: "lowVolt", report: "falseReport", tech: "eta" }[m[2]] || "loadPct");
+    m = /^trucks\.(\d+)\.(\w+)$/.exec(path); if (m) return "trucks." + m[1] + "." + ({ load: "loadPct", code: "skill", coolant: "overheat", volts: "lowVolt", rail: "lowRail", report: "falseReport", tech: "eta" }[m[2]] || "loadPct");
     m = /^techs\.(\d+)\.busy$/.exec(path); if (m) return "techs." + m[1] + ".available";
     m = /^stations\.\d+\.delivered$/.exec(path); if (m) return "network.delivered"; return null; }
   // a write, then me.explain(probe).meta: what the kernel says it recomputed for that write (only the dependents: O(k))
@@ -97,7 +97,7 @@
     if (label) { K.traces.unshift(tr); if (K.traces.length > 14) K.traces.pop(); } fx.trace(tr, !label); return tr; }
   function seed(ME) {
     var me = new ME(); K.me = null;
-    me.network.name("National fuel network"); me.network.lowPct(25); me.policy.maxCoolant(105); me.policy.minVolts(12.4);
+    me.network.name("Red nacional de combustible"); me.network.lowPct(25); me.policy.maxCoolant(105); me.policy.minVolts(12.4); me.policy.minRail(300);
     TER.forEach(function (n) { var T = me.terminals[n.t]; T.name(n.name); T.kind(n.kind);
       T.tanks["[i]"]["="]("pct", "level / cap * 100"); T.tanks["[i]"]["="]("low", "pct < network.lowPct");
       var R = rng(n.t * 13); n.lv = [0]; [1, 2, 3].forEach(function (p) { var cap = TCAP[n.kind], lv = Math.round(cap * (n.kind === "supply" ? .62 + R() * .3 : .2 + R() * .55)); n.lv[p] = lv; T.tanks[p].product(PROD[p].name); T.tanks[p].cap(cap); T.tanks[p].level(lv); }); });
@@ -118,9 +118,10 @@
     me.trucks["[i]"]["="]("partOk", "code.stock > 0");
     me.trucks["[i]"]["="]("overheat", "coolant > policy.maxCoolant");
     me.trucks["[i]"]["="]("lowVolt", "volts < policy.minVolts");
+    me.trucks["[i]"]["="]("lowRail", "rail < policy.minRail");
     me.trucks["[i]"]["="]("falseReport", "report > 0 && !overheat");
     me.trucks["[i]"]["="]("eta", "tech.dist / tech.speed * 60");
-    TRUCKS.forEach(function (b) { var T = me.trucks[b.id]; T.unit(b.unit); T.operator(b.op); T.product(PROD[b.prod].name); T.cap(TRUCK_CAP); T.load(0); T.coolant(b.coolant); T.volts(b.volts); T.report(0);
+    TRUCKS.forEach(function (b) { var T = me.trucks[b.id]; T.unit(b.unit); T.operator(b.op); T.product(PROD[b.prod].name); T.cap(TRUCK_CAP); T.load(0); T.coolant(b.coolant); T.volts(b.volts); T.rail(b.rail); T.speed(0); T.rpm(0); T.report(0);
       T.code["->"]("codes.none"); T.tech["->"]("techs.1"); });
     K.me = me; K.writes = 0; K.recomputes = 0; K.traces = []; K.stats = { trips: 0, delivered: 0, faults: 0, falseStops: 0, repaired: 0 };
   }
@@ -130,7 +131,16 @@
   // ── the operation: supply terminal -> storage terminal (transfer) -> service station (retail) -> back to supply ──
   var VANS = [], WO_SEQ = 1040, VAN_SEQ = 0;
   var TRP = function (b) { return "trucks." + b.id; };
-  function plan(b, from, to) { b.path = route(from.i, to.i); b.seg = 0; b.d = 0; b.origin = from; b.dest = to; b.state = "transit"; b.at = null; }
+
+  function setMotion(b) {
+    var moving = b.state === "transit", idleRun = b.state === "loading" || b.state === "unloading";
+    var stalled = b.state === "fault" || b.state === "rescue" || b.state === "repair" || b.state === "towed" || b.state === "workshop";
+    b.speed = moving ? 68 + (b.id % 17) : 0;
+    b.rpm = moving ? 1280 + (b.id % 9) * 35 : idleRun ? 680 + (b.id % 5) * 15 : 0;
+    if (!K.me) return;
+    write(TRP(b) + ".speed", b.speed); write(TRP(b) + ".rpm", b.rpm);
+  }
+  function plan(b, from, to) { b.path = route(from.i, to.i); b.seg = 0; b.d = 0; b.origin = from; b.dest = to; b.state = "transit"; b.at = null; setMotion(b); }
   function nextJob(b) { var here = b.at; if (!here) return;
     if (here.kind === "supply") { // pick the storage terminal whose tank of this product is lowest, weighed by distance (reads tanks[p].pct from the kernel)
       var best = null, bs = 1e9; REG.forEach(function (n) { var pct = read(TP(n) + ".tanks." + b.prod + ".pct"); if (pct == null) return; var s = pct + SP[here.i].dist[n.i] / 9 + (n.inbound && n.inbound[b.prod] ? 22 * n.inbound[b.prod] : 0); if (s < bs) { bs = s; best = n; } });
@@ -140,19 +150,19 @@
     // empty: back to the nearest supply terminal
     var sp = SUP.slice().sort(function (a, c) { return SP[here.i].dist[a.i] - SP[here.i].dist[c.i]; })[0]; b.leg = "return"; plan(b, here, sp);
   }
-  function startLoad(b, at, to) { b.state = "loading"; b.next = to; b.wait = 1.8; b.ticks = 0; b.origin = at; b.dest = to; if (to.inbound) {} to.inbound = to.inbound || [0, 0, 0, 0]; to.inbound[b.prod]++;
+  function startLoad(b, at, to) { b.state = "loading"; setMotion(b); b.next = to; b.wait = 1.8; b.ticks = 0; b.origin = at; b.dest = to; if (to.inbound) {} to.inbound = to.inbound || [0, 0, 0, 0]; to.inbound[b.prod]++;
     var have = at.lv[b.prod]; b.want = Math.max(0, Math.min(TRUCK_CAP, Math.floor(have - 2))); }
   function tankWrite(n, p, v, label) { n.lv[p] = Math.max(0, Math.min(TCAP[n.kind], r1(v))); return traced(TP(n) + ".tanks." + p + ".level", n.lv[p], label, { kind: "tank" }); }
-  function loadTick(b, final) { var n = b.origin, part = b.want / 3; b.ticks++; tankWrite(n, b.prod, n.lv[b.prod] - part, final ? b.unit + " loads " + PROD[b.prod].name + " at " + n.name : null);
+  function loadTick(b, final) { var n = b.origin, part = b.want / 3; b.ticks++; tankWrite(n, b.prod, n.lv[b.prod] - part, final ? b.unit + " carga " + PROD[b.prod].name + " en " + n.name : null);
     b.load = r1(b.load + part); traced(TRP(b) + ".load", b.load, null); }
   function unloadTick(b, final) { var n = b.dest, part = b.drop / 3; b.ticks++; b.load = r1(Math.max(0, b.load - part)); traced(TRP(b) + ".load", b.load, null);
-    if (n.kind === "station") { n.del = r1(n.del + part); traced("stations." + n.s + ".delivered", n.del, final ? b.unit + " delivers " + PROD[b.prod].name + " to " + n.name + " station" : null, { kind: "delivery" }); }
-    else tankWrite(n, b.prod, n.lv[b.prod] + part, final ? b.unit + " unloads " + PROD[b.prod].name + " at " + n.name : null); }
+    if (n.kind === "station") { n.del = r1(n.del + part); traced("stations." + n.s + ".delivered", n.del, final ? b.unit + " entrega " + PROD[b.prod].name + " en la estación " + n.name : null, { kind: "delivery" }); }
+    else tankWrite(n, b.prod, n.lv[b.prod] + part, final ? b.unit + " descarga " + PROD[b.prod].name + " en " + n.name : null); }
   function arrive(b) { var n = b.path[b.path.length - 1]; b.x = n.x; b.y = n.y; b.at = n; b.path = null;
     if (b.state === "towed") { return; }
-    if (b.leg === "return" || !b.load) { b.state = "idle"; b.wait = .4; return; }
+    if (b.leg === "return" || !b.load) { b.state = "idle"; b.wait = .4; setMotion(b); return; }
     if (n.inbound) n.inbound[b.prod] = Math.max(0, n.inbound[b.prod] - 1);
-    b.state = "unloading"; b.wait = 1.8; b.ticks = 0; b.drop = b.load; }
+    b.state = "unloading"; b.wait = 1.8; b.ticks = 0; b.drop = b.load; setMotion(b); }
   function posOn(b) { var A = b.path[b.seg], B = b.path[b.seg + 1], L = dxy(A, B) || 1, f = Math.min(1, b.d / L); return { x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f, ang: Math.atan2(B.y - A.y, B.x - A.x) }; }
   function advance(o, dt, speed) { // move along o.path (nodes or points); returns true on arrival
     var A = o.path[o.seg], B = o.path[o.seg + 1]; if (!B) return true; var L = dxy(A, B) || .001; o.d += dt * speed;
@@ -167,7 +177,7 @@
   var WOS = [];
   function fault(b, ck) {
     if (!K.me || !b || b.state !== "transit" || !b.path) return null;
-    var c = CK[ck] || CODES[codeTurn++ % CODES.length]; b.state = "fault"; b.fault = c; b.pulse = performance.now(); b.faultAt = performance.now(); K.stats.faults++;
+    var c = CK[ck] || CODES[codeTurn++ % CODES.length]; b.state = "fault"; setMotion(b); b.fault = c; b.pulse = performance.now(); b.faultAt = performance.now(); K.stats.faults++;
     // 1 · telemetry: the DTC's readings are kernel writes (coolant, volts); 2 · one pointer write, the kernel derives skill, std time, tow and part
     var telTr = []; Object.keys(c.tel).forEach(function (f) { b[f] = c.tel[f]; var t0 = traced(TRP(b) + "." + f, c.tel[f], null); if (t0) telTr.push(t0); });
     var tr = traced(TRP(b) + ".code", "codes." + c.k, b.unit + " · " + c.spn + " " + c.what, { ptr: true, kind: "fault" });
@@ -191,33 +201,33 @@
     // reserve the part: stock - 1, reserved + 1 (the WO holds it until the repair closes)
     write("codes." + c.k + ".stock", (read("codes." + c.k + ".stock") || 0) - 1); write("codes." + c.k + ".reserved", (read("codes." + c.k + ".reserved") || 0) + 1); wo.reserved = true;
     traced("techs." + t.id + ".busy", 1, null); write("techs." + t.id + ".dist", pick.r.km);
-    traced(TRP(b) + ".tech", "techs." + t.id, "WO-" + wo.id + " · " + SKILL[t.skill] + " " + t.name + " (" + t.zone.name + ") · " + pick.r.km + " km", { ptr: true, kind: "dispatch" });
+    traced(TRP(b) + ".tech", "techs." + t.id, "OT-" + wo.id + " · " + SKILL[t.skill] + " " + t.name + " (" + t.zone.name + ") · " + pick.r.km + " km", { ptr: true, kind: "dispatch" });
     wo.eta = Math.round(read(TRP(b) + ".eta")); wo.status = "rescue"; wo.assigned = performance.now();
     var v = { id: ++VAN_SEQ, tech: t, truck: b, wo: wo, zone: t.zone, path: pick.r.pts, seg: 0, d: 0, x: t.zone.x, y: t.zone.y, ang: 0, phase: "toTruck", t: 0, hold: 1.1 }; VANS.push(v); b.van = v;
     return true;
   }
   function stepVan(v, dt) {
     var b = v.truck;
-    if (v.hold > 0) { v.hold -= dt; if (v.hold <= 0 && b.state === "fault") { b.state = "rescue"; emit(); } return; }
-    if (v.phase === "toTruck") { if (advance(v, dt, 55)) { if (v.wo.tow) { v.phase = "tow"; v.wo.status = "tow"; b.state = "towed"; var z = v.zone, from = { x: b.x, y: b.y }; v.path = [from].concat(route(nearestNode(from).i, z.i).map(function (n) { return { x: n.x, y: n.y }; })); v.seg = 0; v.d = 0; }
-      else { v.phase = "repair"; v.wo.status = "repair"; b.state = "repair"; v.t = 0; v.dur = Math.max(3.5, v.wo.std * .05); } emit(); } return; }
+    if (v.hold > 0) { v.hold -= dt; if (v.hold <= 0 && b.state === "fault") { b.state = "rescue"; setMotion(b); emit(); } return; }
+    if (v.phase === "toTruck") { if (advance(v, dt, 55)) { if (v.wo.tow) { v.phase = "tow"; v.wo.status = "tow"; b.state = "towed"; setMotion(b); var z = v.zone, from = { x: b.x, y: b.y }; v.path = [from].concat(route(nearestNode(from).i, z.i).map(function (n) { return { x: n.x, y: n.y }; })); v.seg = 0; v.d = 0; }
+      else { v.phase = "repair"; v.wo.status = "repair"; b.state = "repair"; setMotion(b); v.t = 0; v.dur = Math.max(3.5, v.wo.std * .05); } emit(); } return; }
     if (v.phase === "repair") { v.t += dt; if (v.t >= v.dur) { finishRepair(b, v.wo); v.phase = "back"; v.path = vanRoute(v.zone, b).pts.slice().reverse(); v.seg = 0; v.d = 0; resumeTruck(b); emit(); } return; }
     if (v.phase === "tow") { var arrived = advance(v, dt, 40); b.x = v.x - Math.cos(v.ang || 0) * 9; b.y = v.y - Math.sin(v.ang || 0) * 9; b.ang = v.ang || 0;
-      if (arrived) { v.phase = "shop"; v.wo.status = "workshop"; b.state = "workshop"; b.x = v.zone.x + 12; b.y = v.zone.y + 10; b.at = v.zone; v.t = 0; v.dur = Math.max(4, v.wo.std * .045); emit(); } return; }
+      if (arrived) { v.phase = "shop"; v.wo.status = "workshop"; b.state = "workshop"; setMotion(b); b.x = v.zone.x + 12; b.y = v.zone.y + 10; b.at = v.zone; v.t = 0; v.dur = Math.max(4, v.wo.std * .045); emit(); } return; }
     if (v.phase === "shop") { v.t += dt; if (v.t >= v.dur) { finishRepair(b, v.wo); v.phase = "done"; b.at = v.zone; b.x = v.zone.x; b.y = v.zone.y; var dest = b.dest && b.load ? b.dest : null; if (dest) { b.state = "transit"; b.path = route(v.zone.i, dest.i); b.seg = 0; b.d = 0; if (b.path.length < 2) arrive(b); } else { b.state = "idle"; b.wait = .5; } release(v); emit(); } return; }
     if (v.phase === "back") { if (advance(v, dt, 55)) { v.phase = "done"; release(v); emit(); } return; }
   }
   function nearestNode(p) { var bi = null, bd = 1e9; NODES.forEach(function (n) { var d = Math.hypot(n.x - p.x, n.y - p.y); if (d < bd) { bd = d; bi = n; } }); return bi; }
   // 5 · repair closes the WO: the reserved part is consumed, telemetry returns to normal, the code pointer goes back to codes.none
   function finishRepair(b, wo) { var c = b.fault; if (!c) return; write("codes." + c.k + ".reserved", Math.max(0, (read("codes." + c.k + ".reserved") || 0) - 1)); wo.reserved = false;
-    Object.keys(c.tel).forEach(function (f) { var v = f === "coolant" ? 88 : 13.8; b[f] = v; traced(TRP(b) + "." + f, v, null); });
-    traced(TRP(b) + ".code", "codes.none", b.unit + " back in service · WO-" + wo.id + " closed", { ptr: true, kind: "repair" }); wo.status = "closed"; wo.closed = performance.now(); b.lastWo = wo; b.fault = null; K.stats.repaired++; }
+    Object.keys(c.tel).forEach(function (f) { var v = f === "coolant" ? 88 : f === "rail" ? 1100 + (b.id * 13) % 120 : 13.8; b[f] = v; traced(TRP(b) + "." + f, v, null); });
+    traced(TRP(b) + ".code", "codes.none", b.unit + " de vuelta a servicio · OT-" + wo.id + " cerrada", { ptr: true, kind: "repair" }); wo.status = "closed"; wo.closed = performance.now(); b.lastWo = wo; b.fault = null; K.stats.repaired++; }
   function restock(ck, auto) { var c = CK[ck]; if (!c || !K.me) return null; var cur = read("codes." + c.k + ".stock") || 0, add = c.stock;
     var w = WOS.filter(function (x) { return x.status === "blocked" && x.code === c; })[0], pr = w ? TRP(w.b) + ".partOk" : null;
-    var tr = traced("codes." + c.k + ".stock", cur + add, (auto ? "Auto restock" : "Warehouse restock") + " · " + c.part + " +" + add, { probe: pr, kind: "restock" });
+    var tr = traced("codes." + c.k + ".stock", cur + add, (auto ? "Reabastecimiento automático" : "Reabastecimiento de almacén") + " · " + c.part + " +" + add, { probe: pr, kind: "restock" });
     if (!tr) write("codes." + c.k + ".stock", cur + add);   // nothing pending reads it: a plain write
     WOS.forEach(function (x) { if (x.status === "blocked" || x.status === "waiting") tryAssign(x); }); emit(); return tr; }
-  function resumeTruck(b) { b.state = "transit"; b.van = null; b.wo = null; }
+  function resumeTruck(b) { b.state = "transit"; b.van = null; b.wo = null; setMotion(b); }
   function pendingTick() { WOS.forEach(function (w) { if (w.status === "blocked" || w.status === "waiting") { tryAssign(w); if (w.status === "blocked" && performance.now() - w.opened > 30000 && !w.autoRe) { w.autoRe = true; restock(w.code.k, true); } } });
     if (WOS.length > 30) WOS = WOS.filter(function (w, i) { return w.status !== "closed" || i < 30; }); }
   function release(v) { var t = v.tech; t.busy = false; t.job = null; traced("techs." + t.id + ".busy", 0, null); if (v.truck.van === v) { v.truck.van = null; if (v.truck.wo && v.truck.wo.closed) v.truck.wo = null; } v.gone = true; }
@@ -226,7 +236,7 @@
   var BANNER = { v: null }, COORD = { v: null };
   function falseReport(b) {
     if (!K.me) return null; b = b && b.state === "transit" ? b : TRUCKS.filter(function (x) { return x.state === "transit" && !x.fault; })[0]; if (!b) return null;
-    var tr = traced(TRP(b) + ".report", 1, b.unit + " · driver reports overheating", { kind: "report" }), fr = read(TRP(b) + ".falseReport");
+    var tr = traced(TRP(b) + ".report", 1, b.unit + " · el operador reporta sobrecalentamiento", { kind: "report" }), fr = read(TRP(b) + ".falseReport");
     if (fr === true) K.stats.falseStops++;
     COORD.v = { kind: "report", b: b, t: performance.now(), k: tr ? tr.recomputed.length : 0, rec: tr ? tr.recomputed : [], coolant: read(TRP(b) + ".coolant"), limit: read("policy.maxCoolant"), overheat: read(TRP(b) + ".overheat"), falseReport: fr };
     BANNER.v = { b: b, t: performance.now(), coolant: read(TRP(b) + ".coolant"), limit: read("policy.maxCoolant"), overheat: read(TRP(b) + ".overheat"), falseReport: fr };
@@ -240,7 +250,7 @@
     TRUCKS.forEach(function (b) {
       if (b.state === "idle") { b.wait -= dt; if (b.wait <= 0) nextJob(b); return; }
       if (b.state === "loading") { b.wait -= dt; var due = Math.floor((1.8 - b.wait) / .6); while (b.ticks < Math.min(3, due)) loadTick(b, b.ticks === 2); if (b.wait <= 0) { plan(b, b.origin, b.next); K.stats.trips++; } return; }
-      if (b.state === "unloading") { b.wait -= dt; var du = Math.floor((1.8 - b.wait) / .6); while (b.ticks < Math.min(3, du)) unloadTick(b, b.ticks === 2); if (b.wait <= 0) { K.stats.delivered = r1(K.stats.delivered + b.drop); if (b.dest.kind === "station") b.dest.cnt++; b.state = "idle"; b.wait = .3; b.drop = 0; } return; }
+      if (b.state === "unloading") { b.wait -= dt; var du = Math.floor((1.8 - b.wait) / .6); while (b.ticks < Math.min(3, du)) unloadTick(b, b.ticks === 2); if (b.wait <= 0) { K.stats.delivered = r1(K.stats.delivered + b.drop); if (b.dest.kind === "station") b.dest.cnt++; b.state = "idle"; b.wait = .3; b.drop = 0; setMotion(b); } return; }
       if (b.state === "transit" && b.path) { if (advance(b, dt, b.sp)) arrive(b); }
     });
     VANS.forEach(function (v) { if (!v.gone) stepVan(v, dt); }); VANS = VANS.filter(function (v) { return !v.gone; });
@@ -254,7 +264,7 @@
     fault: function (ck) { var cur = sel.v, b = cur && cur.type === "truck" ? TRUCKS[cur.id - 1] : null; if (!b || b.state !== "transit") b = TRUCKS.filter(function (x) { return x.state === "transit" && x.path; }).sort(function (a, z) { return dxy(a, NK.COR) - dxy(z, NK.COR); })[0]; return fault(b, ck); },
     restock: function (ck) { return restock(ck); },
     report: function () { var cur = sel.v; return falseReport(cur && cur.type === "truck" ? TRUCKS[cur.id - 1] : null); },
-    reset: function () { if (!ME_CLASS) return; VANS = []; WOS = []; BANNER.v = null; COORD.v = null; FX.length = 0; TRUCKS.forEach(function (b, i) { var home = SUP[i % SUP.length]; Object.assign(b, { x: home.x, y: home.y, at: home, path: null, state: "idle", wait: .3 + (i % 6) * .4, load: 0, fault: null, wo: null, lastWo: null, van: null, coolant: 84 + (i * 3) % 9, volts: (136 + i % 4) / 10 }); });
+    reset: function () { if (!ME_CLASS) return; VANS = []; WOS = []; BANNER.v = null; COORD.v = null; FX.length = 0; TRUCKS.forEach(function (b, i) { var home = SUP[i % SUP.length]; Object.assign(b, { x: home.x, y: home.y, at: home, path: null, state: "idle", wait: .3 + (i % 6) * .4, load: 0, fault: null, wo: null, lastWo: null, van: null, coolant: 84 + (i * 3) % 9, volts: (136 + i % 4) / 10, rail: 1050 + (i * 17) % 280, speed: 0, rpm: 0 }); });
       TER.forEach(function (n) { n.inbound = [0, 0, 0, 0]; }); T.fault = 5; codeTurn = 0; seed(ME_CLASS); select(null); emit(); },
   };
 
@@ -277,7 +287,7 @@
     ".fd-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}.fd-btn{font:inherit;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:8px;border:1px solid var(--mui-palette-divider,rgba(128,128,128,.4));background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.fd-btn:hover{border-color:" + PRI + "}.fd-btn.on{color:" + PRI + ";border-color:currentColor}.fd-btn:disabled{opacity:.5;cursor:default}.fd-btn.alert{border-color:color-mix(in srgb," + BAD + " 60%,transparent)}.fd-sep{flex:1}",
     ".fd-seg{display:inline-flex;border:1px solid " + DIV + ";border-radius:8px;overflow:hidden}.fd-seg .fd-btn{border:0;border-radius:0}.fd-seg .fd-btn+.fd-btn{border-left:1px solid " + DIV + "}",
     ".fd-legend{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 2px 0;font-size:11.5px;color:" + TX2 + ";align-items:center}.fd-legend span{display:inline-flex;align-items:center;gap:5px}.fd-sw{display:inline-block;width:12px;height:8px;border-radius:2px}",
-    ".fd-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}@media (max-width:760px){.fd-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}.fd-kpi{display:flex;flex-direction:column;padding:6px 9px;border:1px solid " + DIV + ";border-radius:9px;min-width:0}.fd-kpi b{font-size:1.2rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25}.fd-kpi small{font-size:11px;color:" + TX2 + ";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fd-kpi.bad b{color:" + BAD + "}",
+    ".fd-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:10px}@media (max-width:760px){.fd-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}.fd-kpi{display:flex;flex-direction:column;padding:6px 9px;border:1px solid " + DIV + ";border-radius:9px;min-width:0}.fd-kpi b{font-size:1.2rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.25}.fd-kpi small{font-size:11px;color:" + TX2 + ";line-height:1.25}.fd-kpi.bad b{color:" + BAD + "}",
     ".fd-card{border:1px solid " + DIV + ";border-radius:12px;background:" + PAPER + ";font-size:13px;padding:10px 12px;min-width:0;margin-bottom:12px}.fd-h{margin:0 0 6px;font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:" + TX2 + ";display:flex;justify-content:space-between;gap:8px}",
     ".fd-row{display:flex;justify-content:space-between;gap:10px;line-height:1.65;min-width:0}.fd-row>span:first-child{color:" + TX2 + ";white-space:nowrap}.fd-row>span:last-child{text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis}.fd-num{font-family:" + MONO + ";font-variant-numeric:tabular-nums;font-size:12px}",
     ".fd-note{margin-top:6px;font-size:12px;line-height:1.5;color:" + TX2 + "}.fd-note a,.fd-card a,.fd-how a{color:" + PRI + ";text-decoration:none}.fd-note a:hover,.fd-card a:hover,.fd-how a:hover{text-decoration:underline}",
@@ -291,6 +301,12 @@
     ".fd-tank{display:grid;grid-template-columns:62px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:12px;margin:4px 0}.fd-tank .bar{height:9px;border-radius:5px;border:1px solid " + DIV + ";overflow:hidden}.fd-tank .bar i{display:block;height:100%}",
     ".fd-feed{display:flex;flex-direction:column;gap:6px}.fd-ev{border:1px solid " + DIV + ";border-radius:9px;padding:6px 8px}.fd-ev .t{font-size:12px;font-weight:600}.fd-ev .p{font:11px " + MONO + ";color:" + TX2 + ";overflow-wrap:anywhere}.fd-chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}.fd-chip{font:10.5px " + MONO + ";padding:0 5px;border-radius:5px;border:1px solid " + DIV + ";color:" + TX2 + "}.fd-chip.ch{color:" + PRI + ";border-color:color-mix(in srgb," + PRI + " 50%,transparent)}",
     ".fd-json{margin:6px 0 0;padding:8px;max-height:220px;overflow:auto;border-radius:8px;border:1px solid " + DIV + ";font:11px/1.5 " + MONO + ";white-space:pre-wrap;overflow-wrap:anywhere}.fd-xt{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.fd-xb{font:11px " + MONO + ";padding:2px 7px;border-radius:999px;border:1px solid " + DIV + ";background:transparent;color:" + TX2 + ";cursor:pointer}.fd-xb.on{color:var(--mui-palette-text-primary,inherit);border-color:" + PRI + "}",
+        ".fd-hint{position:absolute;top:12px;left:12px;z-index:4;font-size:11.5px;line-height:1.4;color:" + TX2 + ";background:" + PAPER + ";border:1px solid " + DIV + ";border-radius:8px;padding:5px 9px;pointer-events:none;max-width:min(290px,calc(100% - 24px));box-shadow:0 4px 16px rgba(0,0,0,.18)}",
+    ".fd-tmodal{position:absolute;top:12px;left:12px;z-index:6;width:min(336px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;border:1px solid " + DIV + ";border-radius:12px;background:color-mix(in srgb," + PAPER + " 94%, transparent);box-shadow:0 10px 32px rgba(0,0,0,.3);padding:10px 12px 11px;font-size:12.5px}@media (max-width:700px){.fd-tmodal{top:auto;bottom:12px;width:auto;right:12px}}",
+    ".fd-tmodal-h{display:flex;align-items:center;gap:8px;margin-bottom:2px}.fd-tmodal-h .id{font-size:15px;font-weight:800;letter-spacing:-.02em;min-width:0}.fd-tmodal-x{margin-left:auto;flex:none;border:0;background:transparent;color:inherit;cursor:pointer;width:28px;height:28px;border-radius:8px;font-size:20px;line-height:1;display:grid;place-items:center}.fd-tmodal-x:hover{background:var(--mui-palette-action-hover,rgba(128,128,128,.12))}",
+    ".fd-tsec{margin-top:8px;padding-top:8px;border-top:1px solid " + DIV + "}.fd-tsec .lab{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:" + TX2 + ";margin:0 0 4px}",
+    ".fd-tbar{height:7px;border-radius:5px;border:1px solid " + DIV + ";overflow:hidden;margin:5px 0 3px}.fd-tbar i{display:block;height:100%}",
+    ".fd-top{margin:1px 0 0;font-size:12.5px;line-height:1.45}",
     ".fd-how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}@media (max-width:900px){.fd-how{grid-template-columns:1fr}}.fd-how section{border:1px solid " + DIV + ";border-radius:12px;padding:10px 12px;background:" + PAPER + "}.fd-how h3{margin:0 0 4px;font-size:14px;font-weight:800}.fd-how p{margin:0 0 8px;font-size:13px;line-height:1.55;color:" + TX2 + "}.fd-how pre{margin:0;padding:8px;border-radius:8px;border:1px solid " + DIV + ";font:11.5px/1.55 " + MONO + ";white-space:pre-wrap;overflow-wrap:anywhere}",
     ".fd-k summary{cursor:pointer;list-style:none;font:11.5px/1.5 " + MONO + ";color:" + TX2 + "}.fd-k summary::-webkit-details-marker{display:none}.fd-k .ok{color:" + OK + "}.fd-k .bad{color:" + BAD + "}.fd-k div{font:11px/1.6 " + MONO + ";color:" + TX2 + ";overflow-wrap:anywhere}.fd-me{font-family:" + MONO + ";font-size:12px}",
     ".sc-rel{margin:32px 0 8px}.sc-rel h2{margin:0 0 10px;font-size:1.35rem;font-weight:800}.sc-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}@media (max-width:900px){.sc-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:480px){.sc-cards{grid-template-columns:1fr}}",
@@ -306,12 +322,65 @@
   var sel = { v: null, subs: [] }; function select(x) { sel.v = x; if (x && x.type) tabSel.set(x.type === "wo" ? "wo" : "inspect"); sel.subs.forEach(function (f) { f(x); }); }
   function useSel() { var s = useState(sel.v), set = s[1]; useEffect(function () { sel.subs.push(set); return function () { sel.subs = sel.subs.filter(function (g) { return g !== set; }); }; }, []); return s[0]; }
   var tabSel = { v: "inspect", subs: [], set: function (t) { tabSel.v = t; tabSel.subs.forEach(function (f) { f(t); }); } };
-  var STATE_LABEL = { idle: "Idle", loading: "Loading", transit: "In Transit", unloading: "Delivering", fault: "Fault Alert", rescue: "Rescue En Route", repair: "Repair On Site", towed: "Towing to Workshop", workshop: "In Workshop" };
-  var WO_LABEL = { rescue: "Rescue En Route", repair: "In Repair", tow: "Towing", workshop: "In Workshop", blocked: "Blocked · part shortage", waiting: "Waiting for technician", closed: "Closed", "new": "Opening" };
+  var STATE_LABEL = { idle: "Disponible", loading: "Cargando", transit: "En ruta", unloading: "Descargando", fault: "Falla", rescue: "Rescate en camino", repair: "En reparación", towed: "Remolque a taller", workshop: "En taller" };
+  var WO_LABEL = { rescue: "Rescate en camino", repair: "En reparación", tow: "En remolque", workshop: "En taller", blocked: "Sin refacción", waiting: "En espera de técnico", closed: "Cerrada", "new": "Abriendo" };
   var WO_CLS = { rescue: "pri", repair: "warn", tow: "warn", workshop: "warn", blocked: "bad", waiting: "bad", closed: "ok", "new": "mut" };
+  var L = function (m3) { return Math.round((+m3 || 0) * 1000).toLocaleString("es-MX") + " L"; };
+  var fmtN = function (n) { return (+n || 0).toLocaleString("es-MX"); };
   var PDOT = function (p, sz) { var P = PROD[p], s = sz || 10; return h("i", { style: { display: "inline-block", width: s, height: s, borderRadius: "50%", background: P.c, boxShadow: p === 3 ? "inset 0 0 0 2px " + P.c2 : "none", border: p === 3 ? "1px solid " + P.c2 : "0", verticalAlign: "-1px", flex: "none" } }); };
 
   // ── the figure: Mexico, corridors, terminals with three tanks, trucks, rescue units ──
+
+  function TruckModal() {
+    var k = useKernel(), cur = useSel(), close = function () { select(null); };
+    useEffect(function () {
+      var on = function (e) { if (e.key === "Escape") close(); };
+      window.addEventListener("keydown", on);
+      return function () { window.removeEventListener("keydown", on); };
+    }, []);
+    if (!(cur && cur.type === "truck")) {
+      return h("div", { className: "fd-hint", "data-fd": "truck-hint" }, "Haz clic en una pipa para ver al operador, la carga y la telemetría en vivo.");
+    }
+    var b = TRUCKS[cur.id - 1], path = TRP(b), P = PROD[b.prod], wo = b.wo || b.lastWo;
+    var load = read(path + ".load") || 0, pct = Math.round(read(path + ".loadPct") || 0);
+    var cool = read(path + ".coolant"), voltsRaw = read(path + ".volts"), volts = voltsRaw == null ? "–" : (Math.round(voltsRaw * 10) / 10).toFixed(1), rail = read(path + ".rail"), spd = read(path + ".speed") || 0, rpm = read(path + ".rpm") || 0;
+    var over = read(path + ".overheat") === true, lowV = read(path + ".lowVolt") === true, lowR = read(path + ".lowRail") === true, fr = read(path + ".falseReport") === true, rep = read(path + ".report") > 0;
+    var stLab = b.state === "fault" ? "Falla activa" : (STATE_LABEL[b.state] || b.state);
+    var stCls = b.fault ? "bad" : b.state === "transit" ? "pri" : (b.state === "repair" || b.state === "workshop" || b.state === "towed" || b.state === "rescue") ? "warn" : "mut";
+    var eng = rpm === 0 ? "Apagado" : spd > 0 ? "En marcha" : "En ralentí";
+    var showRep = rep || (BANNER.v && BANNER.v.b === b && performance.now() - BANNER.v.t < 7000);
+    var psi = rail != null ? Math.round(rail * 14.5038) : null;
+    var row = function (lab, val, tone) { return h("div", { className: "fd-row" }, h("span", null, lab), h("span", { className: "fd-num", style: tone ? { color: tone } : undefined }, val)); };
+    return h("div", { className: "fd-tmodal", "data-fd": "truck-modal", role: "dialog", "aria-modal": "false", "aria-label": "Unidad " + b.unit,
+      onClick: function (e) { e.stopPropagation(); } },
+      h("div", { className: "fd-tmodal-h" }, PDOT(b.prod, 11), h("span", { className: "id" }, b.unit),
+        h("span", { className: "fd-pill " + stCls }, stLab),
+        h("button", { type: "button", className: "fd-tmodal-x", "data-fd": "modal-close", "aria-label": "Cerrar", title: "Cerrar (Esc)", onClick: close }, "×")),
+      h("div", { className: "fd-top" }, h("b", null, "OP: "), b.op),
+      h("div", { className: "fd-tsec" },
+        h("div", { className: "lab" }, "Carga"),
+        h("div", { style: { display: "flex", alignItems: "center", gap: 6, fontWeight: 700 } }, PDOT(b.prod, 10), P.name),
+        h("div", { className: "fd-tbar" }, h("i", { style: { width: Math.max(0, Math.min(100, pct)) + "%", background: P.c, boxShadow: b.prod === 3 ? "inset 0 2px 0 " + P.c2 : "none" } })),
+        h("div", { className: "fd-num" }, L(load) + " / " + L(TRUCK_CAP) + " · " + pct + " %"),
+        h("div", { style: { marginTop: 4, fontSize: 12.5 } }, (b.origin ? b.origin.name : "—") + " → " + (b.dest ? b.dest.name : "—"))),
+      h("div", { className: "fd-tsec" },
+        h("div", { className: "lab" }, "Códigos y telemetría"),
+        row("Refrigerante", (cool != null ? cool : "–") + " °C", over ? BAD : undefined),
+        row("Voltaje de batería", volts + " V", lowV ? BAD : undefined),
+        row("Presión de riel", rail != null ? fmtN(Math.round(rail)) + " bar · " + fmtN(psi) + " PSI" : "–", lowR ? BAD : undefined),
+        row("Velocidad", spd + " km/h"),
+        row("Estado del motor", eng + (rpm ? " · " + fmtN(rpm) + " rpm" : "")),
+        row("Código DTC", b.fault ? b.fault.spn + " " + b.fault.fmi + " · " + b.fault.what : "Sin códigos activos · OK", b.fault ? BAD : OK),
+        showRep ? row("Reporte", fr ? "Posible reporte falso" : "Verificado por telemetría", fr ? WARN : OK) : row("Reporte", "Sin reporte del operador"),
+        wo ? row("Orden de trabajo", "OT-" + wo.id + " · " + (WO_LABEL[wo.status] || wo.status)) : null,
+        h("div", { className: "fd-note", style: { marginTop: 6, marginBottom: 3 } }, "En vivo desde ", me(".me")),
+        h("div", { className: "fd-chips" }, [path + ".overheat", path + ".falseReport", path + ".lowVolt", path + ".lowRail"].map(function (q) {
+          var val = q.indexOf("overheat") >= 0 ? over : q.indexOf("falseReport") >= 0 ? fr : q.indexOf("lowVolt") >= 0 ? lowV : lowR;
+          var on = val === true;
+          return h("span", { key: q, className: "fd-chip" + (on ? " ch" : "") }, synJ(q + " = " + String(val)));
+        }))));
+  }
+
   function MapFig() {
     var cv = useRef(null), k = useKernel();
     useEffect(function () {
@@ -389,7 +458,7 @@
           var callout = b.fault && (st === "fault" || st === "rescue" || st === "repair" || st === "towed");
           if (isSel) { ctx.strokeStyle = P.ink; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(b.x, b.y, 14, 0, 7); ctx.stroke(); if (!callout) txt(10, b.unit, b.x, b.y - 22, P.ink, "center", 700); }
           // fault callout: code → skill
-          if (callout) { var wo = b.wo, lab = b.unit + " · " + b.fault.spn, lab2 = wo && wo.status === "blocked" ? "part shortage: WO pending" : wo && wo.status === "waiting" ? "waiting for " + SKILL[b.fault.skill] : st === "repair" ? "repair on site · " + (wo.tech ? wo.tech.name : "") : st === "towed" ? "towing to " + (wo.tech ? wo.tech.zone.name : "workshop") : wo && wo.tech ? SKILL[wo.tech.skill] + " · " + wo.km + " km" : SKILL[b.fault.skill];
+          if (callout) { var wo = b.wo, lab = b.unit + " · " + b.fault.spn, lab2 = wo && wo.status === "blocked" ? "sin refacción: OT pendiente" : wo && wo.status === "waiting" ? "en espera de " + SKILL[b.fault.skill] : st === "repair" ? "reparación en sitio · " + (wo.tech ? wo.tech.name : "") : st === "towed" ? "remolque a " + (wo.tech ? wo.tech.zone.name : "taller") : wo && wo.tech ? SKILL[wo.tech.skill] + " · " + wo.km + " km" : SKILL[b.fault.skill];
             ctx.font = "700 " + (10 * FS).toFixed(1) + "px " + MONO; var tw = Math.max(ctx.measureText(lab).width, ctx.measureText(lab2).width) + 14, th = 30 * FS, zz = wo && wo.tech ? wo.tech.zone : null,
               left = zz ? zz.x > b.x : b.x > W - 260, below = b.y < 90, bx2 = left ? b.x - 18 - tw : b.x + 18, by2 = below ? b.y + 14 : b.y - th - 14;
             bx2 = Math.max(6, Math.min(W - tw - 6, bx2)); by2 = Math.max(6, Math.min(H - th - 6, by2));
@@ -398,8 +467,8 @@
         // rescue units
         VANS.forEach(function (v) { var s = 6 * Math.min(FS, 1.4); ctx.fillStyle = P.rescue; rr(v.x - s, v.y - s, 2 * s, 2 * s, 3); ctx.fill(); ctx.strokeStyle = P.bg; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(v.x - s * .55, v.y); ctx.lineTo(v.x + s * .55, v.y); ctx.moveTo(v.x, v.y - s * .55); ctx.lineTo(v.x, v.y + s * .55); ctx.stroke();
         });
-        if (K.status !== "ok") txt(14, K.status === "error" ? "Kernel failed to load: " + (K.error || "") : "Loading " + KL + " …", W / 2, H / 2, P.muted, "center", 600);
-        txt(10, "Illustrative network and volumes · " + KL, W - 14, H - 14, rgba(P.muted, .7), "right", 500);
+        if (K.status !== "ok") txt(14, K.status === "error" ? "No se pudo cargar el núcleo: " + (K.error || "") : "Cargando " + KL + " …", W / 2, H / 2, P.muted, "center", 600);
+        txt(10, "Red y volúmenes ilustrativos · " + KL, W - 14, H - 14, rgba(P.muted, .7), "right", 500);
       }
       function frame(t) { var dt = Math.min(.1, (t - last) / 1000); last = t; if (running.on) step(dt * running.speed); draw(); raf = requestAnimationFrame(frame); }
       raf = requestAnimationFrame(frame);
@@ -412,10 +481,11 @@
       return function () { cancelAnimationFrame(raf); c.removeEventListener("click", pick); };
     }, []);
     var bn = BANNER.v, showB = bn && performance.now() - bn.t < 7000;
-    return h("div", { className: "fd-fig", "data-fd": "map" }, h("canvas", { ref: cv, "aria-label": "Map of Mexico: fuel terminals with Magna, Premium and Diesel tanks, tank trucks on the corridors, response zones and rescue units. Click a truck or a terminal." }),
+    return h("div", { className: "fd-fig", "data-fd": "map" }, h("canvas", { ref: cv, "aria-label": "Mapa de México: terminales con tanques de Magna, Premium y Diésel, pipas en los corredores, zonas de respuesta y unidades de rescate. Haz clic en una unidad o una terminal." }),
+      h(TruckModal),
       showB ? h("div", { className: "fd-toast", "data-fd": "report-toast", style: { borderLeftColor: bn.falseReport ? OK : BAD } },
-        h("b", null, bn.b.unit + " · driver reports engine overheating. "), "Telemetry: coolant ", h("b", null, bn.coolant + " °C"), " (limit " + bn.limit + " °C). ", me("trucks." + bn.b.id + ".falseReport"), " = ", h("b", null, String(bn.falseReport)),
-        bn.falseReport ? " → no stop, no rescue dispatched; the truck keeps its route and the report is logged for review." : " → the reading confirms it.") : null);
+        h("b", null, bn.b.unit + " · el operador reporta sobrecalentamiento del motor. "), "Telemetría: refrigerante ", h("b", null, bn.coolant + " °C"), " (límite " + bn.limit + " °C). ", me("trucks." + bn.b.id + ".falseReport"), " = ", h("b", null, String(bn.falseReport)),
+        bn.falseReport ? " → sin paro, no se despacha auxilio; la unidad sigue su ruta y el reporte queda registrado." : " → la lectura lo confirma.") : null);
   }
 
   // ── controls, legend and KPIs under the map ──
@@ -423,12 +493,12 @@
     var k = useKernel(), ok = k.status === "ok", rs = useState(running.on), run = rs[0], setRun = rs[1], ss = useState(running.speed), spd = ss[0], setSpd = ss[1];
     var nextCode = CODES[codeTurn % CODES.length];
     return h("div", { className: "fd-bar", "data-fd": "toolbar" },
-      h("button", { type: "button", className: "fd-btn", "data-fd": "play", onClick: function () { running.on = !running.on; setRun(running.on); } }, h(Glyph, { kind: run ? "pause" : "play" }), run ? "Pause" : "Play"),
-      h("span", { className: "fd-seg", role: "group", "aria-label": "Speed" }, [1, 2].map(function (n) { return h("button", { key: n, type: "button", className: "fd-btn" + (spd === n ? " on" : ""), "data-fd": "speed-" + n, "aria-pressed": spd === n ? "true" : "false", onClick: function () { running.speed = n; setSpd(n); } }, n + "×"); })),
-      h("button", { type: "button", className: "fd-btn alert", "data-fd": "fault", disabled: !ok, title: "Raises " + nextCode.spn + " on the selected truck (or the one nearest Córdoba) and lets the kernel pick the rescue", onClick: function () { actions.fault(); } }, h(Glyph, { kind: "alert" }), "Inject fault · " + nextCode.spn),
-      h("button", { type: "button", className: "fd-btn", "data-fd": "report", disabled: !ok, title: "A driver reports overheating; the kernel checks it against the truck's live coolant temperature", onClick: function () { actions.report(); } }, h(Glyph, { kind: "check" }), "False report check"),
+      h("button", { type: "button", className: "fd-btn", "data-fd": "play", onClick: function () { running.on = !running.on; setRun(running.on); } }, h(Glyph, { kind: run ? "pause" : "play" }), run ? "Pausar" : "Reproducir"),
+      h("span", { className: "fd-seg", role: "group", "aria-label": "Velocidad" }, [1, 2].map(function (n) { return h("button", { key: n, type: "button", className: "fd-btn" + (spd === n ? " on" : ""), "data-fd": "speed-" + n, "aria-pressed": spd === n ? "true" : "false", onClick: function () { running.speed = n; setSpd(n); } }, n + "×"); })),
+      h("button", { type: "button", className: "fd-btn alert", "data-fd": "fault", disabled: !ok, title: "Dispara " + nextCode.spn + " en la unidad seleccionada (o la más cercana a Córdoba) y el núcleo elige el auxilio", onClick: function () { actions.fault(); } }, h(Glyph, { kind: "alert" }), "Simular falla · " + nextCode.spn),
+      h("button", { type: "button", className: "fd-btn", "data-fd": "report", disabled: !ok, title: "El operador reporta sobrecalentamiento; el núcleo lo contrasta con la temperatura de refrigerante en vivo", onClick: function () { actions.report(); } }, h(Glyph, { kind: "check" }), "Reporte falso"),
       h("span", { className: "fd-sep" }),
-      h("button", { type: "button", className: "fd-btn", "data-fd": "reset", disabled: !ok, onClick: function () { actions.reset(); } }, h(Glyph, { kind: "reset" }), "Reset"));
+      h("button", { type: "button", className: "fd-btn", "data-fd": "reset", disabled: !ok, onClick: function () { actions.reset(); } }, h(Glyph, { kind: "reset" }), "Reiniciar"));
   }
   function Glyph(p) { var d = { play: "M8 5v14l11-7z", pause: "M6 5h4v14H6zM14 5h4v14h-4z", alert: "M12 2 1 21h22L12 2zm1 15h-2v2h2v-2zm0-7h-2v5h2v-5z", check: "M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z", reset: "M17.65 6.35A7.95 7.95 0 0 0 12 4a8 8 0 1 0 7.74 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z" }[p.kind];
     return h("svg", { viewBox: "0 0 24 24", width: 14, height: 14, fill: "currentColor", "aria-hidden": "true" }, h("path", { d: d })); }
@@ -436,42 +506,42 @@
     var sw = function (p) { return h("i", { className: "fd-sw", style: { background: PROD[p].c, boxShadow: p === 3 ? "inset 0 0 0 1.5px " + PROD[3].c2 : "none" } }); };
     var shape = function (st) { return h("i", { style: Object.assign({ display: "inline-block", width: 10, height: 10, flex: "none" }, st) }); };
     return h("div", { className: "fd-legend", "data-fd": "legend" },
-      h("span", null, sw(1), "Magna"), h("span", null, sw(2), "Premium"), h("span", null, sw(3), "Diesel"),
-      h("span", null, shape({ border: "1.5px solid currentColor", borderRadius: 2 }), "Supply terminal"), h("span", null, shape({ border: "1.5px solid currentColor", borderRadius: "50%" }), "Storage terminal"),
-      h("span", null, shape({ border: "1px solid currentColor", transform: "rotate(45deg) scale(.75)" }), "Service station"), h("span", null, shape({ border: "1.5px solid #4fd1c5", borderRadius: "50%" }), "Response zone"),
-      h("span", null, shape({ background: "#4fd1c5", borderRadius: 3 }), "Rescue unit"), h("span", null, shape({ border: "2px solid " + "#f85149", borderRadius: "50%" }), "Fault alert"));
+      h("span", null, sw(1), "Magna"), h("span", null, sw(2), "Premium"), h("span", null, sw(3), "Diésel"),
+      h("span", null, shape({ border: "1.5px solid currentColor", borderRadius: 2 }), "Terminal de abasto"), h("span", null, shape({ border: "1.5px solid currentColor", borderRadius: "50%" }), "Terminal de almacenamiento"),
+      h("span", null, shape({ border: "1px solid currentColor", transform: "rotate(45deg) scale(.75)" }), "Estación de servicio"), h("span", null, shape({ border: "1.5px solid #4fd1c5", borderRadius: "50%" }), "Zona de respuesta"),
+      h("span", null, shape({ background: "#4fd1c5", borderRadius: 3 }), "Unidad de rescate"), h("span", null, shape({ border: "2px solid " + "#f85149", borderRadius: "50%" }), "Alerta de falla"));
   }
   function Kpis() { var k = useKernel(), ok = k.status === "ok", act = WOS.filter(function (w) { return w.status !== "closed"; }), pend = act.filter(function (w) { return w.status === "blocked" || w.status === "waiting"; });
-    var items = [["Delivered to stations", ok ? Math.round(read("network.delivered") || 0) + " m³" : "–", "network.delivered"], ["Trips", k.stats.trips], ["Low tanks", ok ? read("network.lowTanks") : "–", "network.lowTanks", ok && read("network.lowTanks") > 0],
-      ["Active work orders", act.length - pend.length], ["Pending WOs", pend.length, null, pend.length > 0], ["False stops avoided", k.stats.falseStops]];
+    var items = [["Entregas a estaciones", ok ? Math.round(read("network.delivered") || 0) + " m³" : "–", "network.delivered"], ["Viajes", k.stats.trips], ["Tanques bajos", ok ? read("network.lowTanks") : "–", "network.lowTanks", ok && read("network.lowTanks") > 0],
+      ["OTs activas", act.length - pend.length], ["OTs pendientes", pend.length, null, pend.length > 0], ["Paros falsos evitados", k.stats.falseStops]];
     return h("div", { className: "fd-kpis", "data-fd": "kpis" }, items.map(function (x) { return h("div", { key: x[0], className: "fd-kpi" + (x[3] ? " bad" : ""), title: x[2] ? "me(\"" + x[2] + "\")" : undefined }, h("b", null, String(x[1])), h("small", null, x[0])); })); }
 
   // ── the coordination chain: telemetry → kernel → nearest qualified tech → rescue unit → back in service ──
   function Chain() {
     var k = useKernel(), cv = COORD.v;
-    var head = h("div", { className: "fd-h" }, h("span", null, "Telemetry → .me → rescue"), cv ? h("span", null, cv.b.unit) : null);
-    if (!cv) return h("section", { className: "fd-card", "data-fd": "chain" }, head, h("div", { className: "fd-empty" }, "Waiting for the next telemetry alert. Faults also arrive on their own; press ", h("b", null, "Inject fault"), " to raise one now."));
+    var head = h("div", { className: "fd-h" }, h("span", null, "Telemetría → .me → Auxilio"), cv ? h("span", null, cv.b.unit) : null);
+    if (!cv) return h("section", { className: "fd-card", "data-fd": "chain" }, head, h("div", { className: "fd-empty" }, "En espera de la siguiente alerta de telemetría. Las fallas también llegan solas; pulsa ", h("b", null, "Simular falla"), " para disparar una ahora."));
     var steps;
     if (cv.kind === "report") {
-      steps = [["done", "Driver report + telemetry", h(React.Fragment, null, "Report: engine overheating. Live reading ", me("trucks." + cv.b.id + ".coolant"), " = " + cv.coolant + " °C")],
-        ["done", ".me reactive evaluation", h(React.Fragment, null, me("falseReport = report > 0 && !overheat"), " → ", h("b", null, String(cv.falseReport)), " · k = " + cv.k + " node" + (cv.k === 1 ? "" : "s") + " recomputed")],
-        [cv.falseReport ? "done" : "now", cv.falseReport ? "No dispatch needed" : "Confirmed by telemetry", cv.falseReport ? "Coolant is " + cv.coolant + " °C, under the " + cv.limit + " °C limit: no technician is sent." : "The reading confirms the report."],
-        [cv.falseReport ? "done" : "wait", "Truck keeps its route", cv.falseReport ? "No false stop: the delivery continues on time." : ""],
-        ["done", "Logged with explain()", h(React.Fragment, null, me("me.explain(\"trucks." + cv.b.id + ".falseReport\")"), " keeps the inputs and the rule that decided.")]];
+      steps = [["done", "Reporte del operador + telemetría", h(React.Fragment, null, "Reporte: sobrecalentamiento del motor. Lectura en vivo ", me("trucks." + cv.b.id + ".coolant"), " = " + cv.coolant + " °C")],
+        ["done", "Evaluación reactiva de .me", h(React.Fragment, null, me("falseReport = report > 0 && !overheat"), " → ", h("b", null, String(cv.falseReport)), " · k = " + cv.k + " nodo" + (cv.k === 1 ? "" : "s") + " recalculado" + (cv.k === 1 ? "" : "s"))],
+        [cv.falseReport ? "done" : "now", cv.falseReport ? "No se requiere despacho" : "Confirmado por telemetría", cv.falseReport ? "El refrigerante está a " + cv.coolant + " °C, por debajo del límite de " + cv.limit + " °C: no se envía técnico." : "La lectura confirma el reporte."],
+        [cv.falseReport ? "done" : "wait", "La unidad sigue su ruta", cv.falseReport ? "Sin paro en falso: la entrega sigue en tiempo." : ""],
+        ["done", "Registrado con explain()", h(React.Fragment, null, me("me.explain(\"trucks." + cv.b.id + ".falseReport\")"), " conserva las entradas y la regla que decidió.")]];
     } else {
-      var wo = cv.wo, st = wo ? wo.status : "new", t = wo && wo.tech, tel = cv.tel.length ? cv.tel.map(function (x) { return x.path.split(".").pop() + " " + (typeof x.value === "number" ? Math.round(x.value * 10) / 10 : x.value) + (x.path.indexOf("coolant") >= 0 ? " °C" : x.path.indexOf("volts") >= 0 ? " V" : ""); }).join(" · ") : "J1939 DTC";
+      var TELN = { coolant: "refrigerante", volts: "voltaje", rail: "riel" }, wo = cv.wo, st = wo ? wo.status : "new", t = wo && wo.tech, tel = cv.tel.length ? cv.tel.map(function (x) { var f = x.path.split(".").pop(); return (TELN[f] || f) + " " + (typeof x.value === "number" ? Math.round(x.value * 10) / 10 : x.value) + (f === "coolant" ? " °C" : f === "volts" ? " V" : f === "rail" ? " bar" : ""); }).join(" · ") : "J1939 DTC";
       var assigned = !!t, onRoad = st === "rescue", working = st === "repair" || st === "tow" || st === "workshop", closed = st === "closed";
-      steps = [["done", "1 · Telemetry / DTC", h(React.Fragment, null, h("b", null, cv.code.spn + " " + cv.code.fmi), " " + cv.code.what + " · " + tel)],
-        ["done", "2 · .me reactive evaluation", h(React.Fragment, null, me('trucks.' + cv.b.id + '.code -> codes.' + cv.code.k), " → skill ", h("b", null, SKILL[cv.skill] || "–"), ", std " + cv.stdMin + " min" + (cv.towRule === 1 ? ", tow to workshop" : "") + " · k = " + cv.k + " recomputed")],
-        [assigned ? "done" : (st === "blocked" || st === "waiting") ? "stop" : "now", "3 · Nearest qualified tech + parts", assigned ? h(React.Fragment, null, h("b", null, t.name), " · " + SKILL[t.skill] + " · " + t.zone.name + " · " + wo.km + " km of " + (cv.nAvail || 1) + " candidate" + ((cv.nAvail || 1) === 1 ? "" : "s") + " · part ", h("b", null, wo.part), " reserved")
-          : st === "blocked" ? h(React.Fragment, null, h("span", { style: { color: BAD } }, "Part shortage: " + cv.code.part + " "), me("partOk = code.stock > 0"), " is false. ", h("button", { type: "button", className: "fd-btn", "data-fd": "chain-restock", style: { marginTop: 4, padding: "2px 8px" }, onClick: function () { actions.restock(cv.code.k); } }, "Restock " + cv.code.part))
-          : st === "waiting" ? "No free " + SKILL[cv.skill] + " right now; the WO waits and goes out as soon as one is free." : "Scanning response zones…"],
-        [onRoad ? "now" : (working || closed) ? "done" : "wait", "4 · Rescue unit dispatched", assigned ? h(React.Fragment, null, "From " + t.zone.name + " · ETA ", me("trucks." + cv.b.id + ".eta"), " = " + wo.eta + " min" + (onRoad ? " · on the way" : "")) : "–"],
-        [working ? "now" : closed ? "done" : "wait", "5 · Repair and back in service", closed ? h(React.Fragment, null, "WO-" + wo.id + " closed; ", me("trucks." + cv.b.id + ".code -> codes.none"), ", the truck resumes its delivery.") : working ? (st === "repair" ? "Repairing on site (std " + wo.std + " min)" : st === "tow" ? "Towing to " + t.zone.name + " workshop" : "In " + t.zone.name + " workshop (std " + wo.std + " min)") : "–"]];
+      steps = [["done", "1 · Telemetría / DTC", h(React.Fragment, null, h("b", null, cv.code.spn + " " + cv.code.fmi), " " + cv.code.what + " · " + tel)],
+        ["done", "2 · Evaluación reactiva de .me", h(React.Fragment, null, me('trucks.' + cv.b.id + '.code -> codes.' + cv.code.k), " → especialidad ", h("b", null, SKILL[cv.skill] || "–"), ", estándar " + cv.stdMin + " min" + (cv.towRule === 1 ? ", remolque a taller" : "") + " · k = " + cv.k + " recalculados")],
+        [assigned ? "done" : (st === "blocked" || st === "waiting") ? "stop" : "now", "3 · Técnico calificado más cercano + refacciones", assigned ? h(React.Fragment, null, h("b", null, t.name), " · " + SKILL[t.skill] + " · " + t.zone.name + " · " + wo.km + " km de " + (cv.nAvail || 1) + " candidato" + ((cv.nAvail || 1) === 1 ? "" : "s") + " · refacción ", h("b", null, wo.part), " reservada")
+          : st === "blocked" ? h(React.Fragment, null, h("span", { style: { color: BAD } }, "Faltante de refacción: " + cv.code.part + " "), me("partOk = code.stock > 0"), " es falso. ", h("button", { type: "button", className: "fd-btn", "data-fd": "chain-restock", style: { marginTop: 4, padding: "2px 8px" }, onClick: function () { actions.restock(cv.code.k); } }, "Reabastecer " + cv.code.part))
+          : st === "waiting" ? "No hay un " + SKILL[cv.skill] + " libre ahora; la OT espera y sale en cuanto se libera uno." : "Explorando zonas de respuesta…"],
+        [onRoad ? "now" : (working || closed) ? "done" : "wait", "4 · Unidad de rescate despachada", assigned ? h(React.Fragment, null, "Desde " + t.zone.name + " · ETA ", me("trucks." + cv.b.id + ".eta"), " = " + wo.eta + " min" + (onRoad ? " · en camino" : "")) : "–"],
+        [working ? "now" : closed ? "done" : "wait", "5 · Reparación y vuelta a servicio", closed ? h(React.Fragment, null, "OT-" + wo.id + " cerrada; ", me("trucks." + cv.b.id + ".code -> codes.none"), ", la unidad retoma su entrega.") : working ? (st === "repair" ? "Reparación en sitio (estándar " + wo.std + " min)" : st === "tow" ? "Remolque al taller de " + t.zone.name : "En taller de " + t.zone.name + " (estándar " + wo.std + " min)") : "–"]];
     }
     return h("section", { className: "fd-card", "data-fd": "chain" }, head,
       h("ol", { className: "fd-chain" }, steps.map(function (s, i) { return h("li", { key: i, className: s[0], "data-fd": "chain-" + (i + 1) }, h("span", { className: "dot" }, s[0] === "done" ? "✓" : s[0] === "stop" ? "!" : String(i + 1)), h("div", null, h("b", null, String(s[1]).replace(/^\d · /, "")), h("div", { className: "d" }, s[2]))); })),
-      h("div", { className: "fd-note" }, "Every step reads what the kernel derived. ", link(L_EXP, "explain()"), " · ", link(L_PTR, "pointers"), " · ", link(L_OK, "O(k)")));
+      h("div", { className: "fd-note" }, "Cada paso lee lo que derivó el núcleo. ", link(L_EXP, "explain()"), " · ", link(L_PTR, "pointers"), " · ", link(L_OK, "O(k)")));
   }
 
   // ── the tabbed panel: Inspector · Work orders · Staff · Kernel ──
@@ -479,45 +549,46 @@
   function ExplainBox(p) { var ts = useState(null), tab = ts[0], setTab = ts[1]; useEffect(function () { setTab(p.initial || null); }, [p.id, p.initial]);
     var path = tab && p.tabs.indexOf(tab) >= 0 ? tab : p.tabs[0], ex = path && K.me ? K.me.explain(path) : null, d = ex && ex.derivation, m = ex && ex.meta;
     return h("div", { "data-fd": "explain" }, h("div", { className: "fd-sub" }, "me.explain()"), h("div", { className: "fd-xt" }, p.tabs.map(function (t) { return h("button", { key: t, type: "button", className: "fd-xb" + (t === path ? " on" : ""), onClick: function () { setTab(t); } }, t.split(".").slice(-1)[0]); })),
-      ex ? h("pre", { className: "fd-json me-code" }, h("code", null, synJ([path + " = " + V(ex.value), d && d.expression ? "rule:   " + d.expression : null].concat(d && d.inputs ? d.inputs.map(function (x) { return "  " + x.path + " = " + V(x.value); }) : [])
-        .concat(m && m.recomputed ? ["last write: " + m.sourcePath, "k = " + m.recomputed.length + " recomputed"] : []).filter(Boolean).join("\n")))) : null);
+      ex ? h("pre", { className: "fd-json me-code" }, h("code", null, synJ([path + " = " + V(ex.value), d && d.expression ? "regla:  " + d.expression : null].concat(d && d.inputs ? d.inputs.map(function (x) { return "  " + x.path + " = " + V(x.value); }) : [])
+        .concat(m && m.recomputed ? ["última escritura: " + m.sourcePath, "k = " + m.recomputed.length + " recalculados"] : []).filter(Boolean).join("\n")))) : null);
   }
   function Inspector() {
     var k = useKernel(), cur = useSel(), ok = k.status === "ok";
-    if (!ok) return h("div", { className: "fd-empty" }, "Loading the kernel…");
-    if (!cur) return h("div", { className: "fd-empty", "data-fd": "inspect-empty" }, "Click a truck, a terminal or a station on the map. Trucks show their operator, cargo, route, telemetry and work order; terminals show their three tanks.");
+    if (!ok) return h("div", { className: "fd-empty" }, "Cargando el núcleo…");
+    if (!cur) return h("div", { className: "fd-empty", "data-fd": "inspect-empty" }, "Selecciona una pipa, una terminal o una estación en el mapa. En las unidades verás al operador, la carga, la ruta, la telemetría y la orden de trabajo; en las terminales, sus tres tanques.");
     if (cur.type === "truck") { var b = TRUCKS[cur.id - 1], p = TRP(b), wo = b.wo || b.lastWo, P = PROD[b.prod];
       return h("div", { "data-fd": "inspect-truck" },
-        h("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 4 } }, PDOT(b.prod, 12), h("b", { style: { fontSize: 15 } }, "Unit " + b.unit), h("span", { className: "fd-pill " + (b.fault ? "bad" : b.state === "transit" ? "pri" : "mut") }, STATE_LABEL[b.state] || b.state)),
-        h("div", { className: "fd-row" }, h("span", null, "Operator"), h("span", null, b.op)),
-        h("div", { className: "fd-row" }, h("span", null, "Cargo"), h("span", { className: "fd-num" }, P.name + " · " + r1(read(p + ".load") || 0) + " / " + TRUCK_CAP + " m³ (" + Math.round(read(p + ".loadPct") || 0) + " %)")),
-        h("div", { className: "fd-row" }, h("span", null, "Route"), h("span", null, (b.origin ? b.origin.name : "–") + " → " + (b.dest ? b.dest.name : "–"))),
-        h("div", { className: "fd-row" }, h("span", null, "Telemetry"), h("span", { className: "fd-num" }, "coolant " + read(p + ".coolant") + " °C · " + V(read(p + ".volts")) + " V")),
-        h("div", { className: "fd-row" }, h("span", null, "Fault code"), h("span", { className: "fd-num", style: { color: b.fault ? BAD : undefined } }, b.fault ? b.fault.spn + " " + b.fault.fmi + " · " + b.fault.what : "none")),
-        wo ? h("div", { className: "fd-row" }, h("span", null, "Work order"), h("span", null, "WO-" + wo.id + " · ", h("span", { className: "fd-pill " + WO_CLS[wo.status] }, WO_LABEL[wo.status]))) : null,
-        wo && wo.tech ? h("div", { className: "fd-row" }, h("span", null, "Assigned"), h("span", null, wo.tech.name + " · " + SKILL[wo.tech.skill] + " (" + wo.tech.zone.name + ")")) : null,
-        wo ? h("div", { className: "fd-row" }, h("span", null, "Std time · part"), h("span", null, wo.std + " min · " + wo.part)) : null,
+        h("div", { style: { display: "flex", alignItems: "center", gap: 8, marginBottom: 4 } }, PDOT(b.prod, 12), h("b", { style: { fontSize: 15 } }, "Unidad " + b.unit), h("span", { className: "fd-pill " + (b.fault ? "bad" : b.state === "transit" ? "pri" : "mut") }, STATE_LABEL[b.state] || b.state)),
+        h("div", { className: "fd-row" }, h("span", null, "Operador"), h("span", null, "OP: " + b.op)),
+        h("div", { className: "fd-row" }, h("span", null, "Carga"), h("span", { className: "fd-num" }, P.name + " · " + L(read(p + ".load") || 0) + " / " + L(TRUCK_CAP) + " (" + Math.round(read(p + ".loadPct") || 0) + " %)")),
+        h("div", { className: "fd-row" }, h("span", null, "Ruta"), h("span", null, (b.origin ? b.origin.name : "–") + " → " + (b.dest ? b.dest.name : "–"))),
+        h("div", { className: "fd-row" }, h("span", null, "Telemetría"), h("span", { className: "fd-num" }, "refrigerante " + read(p + ".coolant") + " °C · " + (function (v) { return v == null ? "–" : (Math.round(v * 10) / 10).toFixed(1); })(read(p + ".volts")) + " V")),
+        h("div", { className: "fd-row" }, h("span", null, "Riel · velocidad"), h("span", { className: "fd-num" }, V(read(p + ".rail")) + " bar · " + (read(p + ".speed") || 0) + " km/h")),
+        h("div", { className: "fd-row" }, h("span", null, "Código de falla"), h("span", { className: "fd-num", style: { color: b.fault ? BAD : undefined } }, b.fault ? b.fault.spn + " " + b.fault.fmi + " · " + b.fault.what : "Sin códigos activos · OK")),
+        wo ? h("div", { className: "fd-row" }, h("span", null, "Orden de trabajo"), h("span", null, "OT-" + wo.id + " · ", h("span", { className: "fd-pill " + WO_CLS[wo.status] }, WO_LABEL[wo.status]))) : null,
+        wo && wo.tech ? h("div", { className: "fd-row" }, h("span", null, "Asignado"), h("span", null, wo.tech.name + " · " + SKILL[wo.tech.skill] + " (" + wo.tech.zone.name + ")")) : null,
+        wo ? h("div", { className: "fd-row" }, h("span", null, "Tiempo estándar · refacción"), h("span", null, wo.std + " min · " + wo.part)) : null,
         h("div", { className: "fd-row" }, h("span", null, ".me path"), h("span", { className: "fd-num" }, me(p))),
-        h(ExplainBox, { id: "t" + b.id, initial: cur.tab, tabs: b.fault ? [p + ".skill", p + ".stdMin", p + ".partOk", p + ".eta", p + ".overheat"] : [p + ".loadPct", p + ".overheat", p + ".falseReport", p + ".lowVolt"] })); }
+        h(ExplainBox, { id: "t" + b.id, initial: cur.tab, tabs: b.fault ? [p + ".skill", p + ".stdMin", p + ".partOk", p + ".eta", p + ".overheat", p + ".lowRail"] : [p + ".loadPct", p + ".overheat", p + ".falseReport", p + ".lowVolt", p + ".lowRail", p + ".speed"] })); }
     if (cur.type === "node") { var n = NK[cur.k];
       if (n.kind === "station") { var inb = TRUCKS.filter(function (b) { return b.dest === n && (b.state === "transit" || b.state === "loading"); });
-        return h("div", { "data-fd": "inspect-station" }, h("b", { style: { fontSize: 15 } }, n.name + " · service station"),
-          h("div", { className: "fd-row" }, h("span", null, "Delivered"), h("span", { className: "fd-num" }, r1(read("stations." + n.s + ".delivered") || 0) + " m³ · " + n.cnt + " deliveries")),
-          h("div", { className: "fd-row" }, h("span", null, "Inbound"), h("span", null, inb.length ? inb.map(function (b) { return b.unit + " (" + PROD[b.prod].name + ")"; }).join(", ") : "none")),
+        return h("div", { "data-fd": "inspect-station" }, h("b", { style: { fontSize: 15 } }, n.name + " · estación de servicio"),
+          h("div", { className: "fd-row" }, h("span", null, "Entregado"), h("span", { className: "fd-num" }, r1(read("stations." + n.s + ".delivered") || 0) + " m³ · " + n.cnt + " entregas")),
+          h("div", { className: "fd-row" }, h("span", null, "En llegada"), h("span", null, inb.length ? inb.map(function (b) { return b.unit + " (" + PROD[b.prod].name + ")"; }).join(", ") : "ninguna")),
           h("div", { className: "fd-row" }, h("span", null, ".me path"), h("span", { className: "fd-num" }, me("stations." + n.s))), h(ExplainBox, { id: n.k, tabs: ["network.delivered"] })); }
       if (n.kind === "base" && !n.t) { var tz = TECHS.filter(function (t) { return t.zone === n; });
-        return h("div", { "data-fd": "inspect-base" }, h("b", { style: { fontSize: 15 } }, "Córdoba · workshop base"), h("div", { className: "fd-note" }, "Main response zone and workshop. Technicians on site:"),
-          tz.map(function (t) { return h("div", { key: t.id, className: "fd-row" }, h("span", null, SKILL[t.skill]), h("span", null, t.name + " · ", h("span", { className: "fd-pill " + (t.busy ? "warn" : "ok") }, t.busy ? "on a job" : "available"))); })); }
+        return h("div", { "data-fd": "inspect-base" }, h("b", { style: { fontSize: 15 } }, "Córdoba · base de taller"), h("div", { className: "fd-note" }, "Zona de respuesta principal y taller. Personal en sitio:"),
+          tz.map(function (t) { return h("div", { key: t.id, className: "fd-row" }, h("span", null, SKILL[t.skill]), h("span", null, t.name + " · ", h("span", { className: "fd-pill " + (t.busy ? "warn" : "ok") }, t.busy ? "en servicio" : "disponible"))); })); }
       var tp = TP(n), inb2 = TRUCKS.filter(function (b) { return b.dest === n && b.state !== "idle"; }), outb = TRUCKS.filter(function (b) { return b.origin === n && (b.state === "loading" || b.state === "transit"); });
-      return h("div", { "data-fd": "inspect-terminal" }, h("b", { style: { fontSize: 15 } }, n.name), h("span", { className: "fd-pill mut", style: { marginLeft: 8 } }, n.kind === "supply" ? "supply terminal" : "storage terminal" + (n.zone ? " · response zone" : "")),
-        h("div", { className: "fd-sub" }, "Tanks"),
+      return h("div", { "data-fd": "inspect-terminal" }, h("b", { style: { fontSize: 15 } }, n.name), h("span", { className: "fd-pill mut", style: { marginLeft: 8 } }, n.kind === "supply" ? "terminal de abasto" : "terminal de almacenamiento" + (n.zone ? " · zona de respuesta" : "")),
+        h("div", { className: "fd-sub" }, "Tanques"),
         [1, 2, 3].map(function (q) { var lv = read(tp + ".tanks." + q + ".level"), pct = read(tp + ".tanks." + q + ".pct") || 0, low = read(tp + ".tanks." + q + ".low") === true;
           return h("div", { key: q, className: "fd-tank", "data-fd": "tank-" + PROD[q].k }, h("span", { style: { display: "inline-flex", alignItems: "center", gap: 5 } }, PDOT(q), PROD[q].name),
             h("span", { className: "bar", style: { borderColor: low ? "var(--mui-palette-error-main,#e5534b)" : undefined } }, h("i", { style: { width: Math.max(0, Math.min(100, pct)) + "%", background: PROD[q].c, boxShadow: q === 3 ? "inset 0 2px 0 " + PROD[3].c2 : "none" } })),
             h("span", { className: "fd-num", style: { textAlign: "right", color: low ? BAD : undefined } }, Math.round(lv) + " m³ · " + Math.round(pct) + "%")); }),
-        h("div", { className: "fd-row" }, h("span", null, "Low tanks (< " + read("network.lowPct") + " %)"), h("span", { className: "fd-num" }, String(read(tp + ".lowN")))),
-        h("div", { className: "fd-row" }, h("span", null, "Inbound"), h("span", null, inb2.length ? inb2.map(function (b) { return b.unit; }).join(", ") : "none")),
-        h("div", { className: "fd-row" }, h("span", null, "Outbound"), h("span", null, outb.length ? outb.map(function (b) { return b.unit; }).join(", ") : "none")),
+        h("div", { className: "fd-row" }, h("span", null, "Tanques bajos (< " + read("network.lowPct") + " %)"), h("span", { className: "fd-num" }, String(read(tp + ".lowN")))),
+        h("div", { className: "fd-row" }, h("span", null, "En llegada"), h("span", null, inb2.length ? inb2.map(function (b) { return b.unit; }).join(", ") : "ninguna")),
+        h("div", { className: "fd-row" }, h("span", null, "En salida"), h("span", null, outb.length ? outb.map(function (b) { return b.unit; }).join(", ") : "ninguna")),
         h("div", { className: "fd-row" }, h("span", null, ".me path"), h("span", { className: "fd-num" }, me(tp))),
         h(ExplainBox, { id: n.k, tabs: [tp + ".tanks.1.pct", tp + ".tanks.2.low", tp + ".lowN", tp + ".stock", "network.lowTanks"] })); }
     return null;
@@ -525,75 +596,75 @@
   function WorkOrders() {
     var k = useKernel(), act = WOS.filter(function (w) { return ["rescue", "repair", "tow", "workshop", "new"].indexOf(w.status) >= 0; }), pend = WOS.filter(function (w) { return w.status === "blocked" || w.status === "waiting"; }), done = WOS.filter(function (w) { return w.status === "closed"; }).slice(0, 4);
     var row = function (w) { return h("tr", { key: w.id, className: "click", onClick: function () { select({ type: "truck", id: w.b.id }); } },
-      h("td", null, h("b", null, "WO-" + w.id), h("br"), h("span", { style: { display: "inline-flex", gap: 4, alignItems: "center" } }, PDOT(w.b.prod, 8), w.b.unit)),
+      h("td", null, h("b", null, "OT-" + w.id), h("br"), h("span", { style: { display: "inline-flex", gap: 4, alignItems: "center" } }, PDOT(w.b.prod, 8), w.b.unit)),
       h("td", null, h("span", { className: "fd-num" }, w.code.spn), h("br"), h("small", { style: { color: TX2 } }, SKILL[w.code.skill])),
-      h("td", null, w.tech ? w.tech.name : h("span", { style: { color: TX2 } }, "unassigned"), w.tech ? h("br") : null, w.tech ? h("small", { style: { color: TX2 } }, w.tech.zone.name) : null),
-      h("td", null, h("span", { className: "fd-pill " + WO_CLS[w.status] }, WO_LABEL[w.status]), h("br"), h("small", { className: "fd-num", style: { color: TX2 } }, "std " + w.std + " min"))); };
-    var table = function (list, empty) { return list.length ? h("table", { className: "fd-tbl" }, h("thead", null, h("tr", null, h("th", null, "WO · unit"), h("th", null, "DTC"), h("th", null, "Tech"), h("th", null, "Status"))), h("tbody", null, list.map(row))) : h("div", { className: "fd-empty" }, empty); };
+      h("td", null, w.tech ? w.tech.name : h("span", { style: { color: TX2 } }, "sin asignar"), w.tech ? h("br") : null, w.tech ? h("small", { style: { color: TX2 } }, w.tech.zone.name) : null),
+      h("td", null, h("span", { className: "fd-pill " + WO_CLS[w.status] }, WO_LABEL[w.status]), h("br"), h("small", { className: "fd-num", style: { color: TX2 } }, "est. " + w.std + " min"))); };
+    var table = function (list, empty) { return list.length ? h("table", { className: "fd-tbl" }, h("thead", null, h("tr", null, h("th", null, "OT · unidad"), h("th", null, "DTC"), h("th", null, "Técnico"), h("th", null, "Estado"))), h("tbody", null, list.map(row))) : h("div", { className: "fd-empty" }, empty); };
     return h("div", { "data-fd": "workorders" },
-      h("div", { className: "fd-sub", style: { marginTop: 0 } }, "Active work orders"), table(act, "No active work orders."),
-      h("div", { className: "fd-sub" }, "Pending · no activity"), table(pend, "Nothing pending: every WO has a technician and its part."),
-      h("div", { className: "fd-sub" }, "Warehouse ↔ required parts"),
-      h("table", { className: "fd-tbl", "data-fd": "parts" }, h("thead", null, h("tr", null, h("th", null, "Part (code)"), h("th", null, "On hand"), h("th", null, "Reserved"), h("th", null, "Match"))),
+      h("div", { className: "fd-sub", style: { marginTop: 0 } }, "Órdenes de trabajo activas"), table(act, "No hay órdenes de trabajo activas."),
+      h("div", { className: "fd-sub" }, "Pendientes sin actividad"), table(pend, "Nada pendiente: cada OT tiene técnico y refacción."),
+      h("div", { className: "fd-sub" }, "Match de almacén"),
+      h("table", { className: "fd-tbl", "data-fd": "parts" }, h("thead", null, h("tr", null, h("th", null, "Refacción (código)"), h("th", null, "En existencia"), h("th", null, "Reservada"), h("th", null, "Match"))),
         h("tbody", null, CODES.map(function (c) { var stock = read("codes." + c.k + ".stock") || 0, resv = read("codes." + c.k + ".reserved") || 0, need = pend.filter(function (w) { return w.code === c && w.status === "blocked"; }).length;
           return h("tr", { key: c.k, "data-fd": "part-" + c.k }, h("td", null, c.part, h("br"), h("small", { className: "fd-num", style: { color: TX2 } }, c.spn)), h("td", { className: "fd-num" }, String(stock)), h("td", { className: "fd-num" }, String(resv)),
-            h("td", null, need ? h(React.Fragment, null, h("span", { className: "fd-pill bad" }, "Shortage · " + need + " WO"), h("br"), h("button", { type: "button", className: "fd-btn", "data-fd": "restock-" + c.k, style: { marginTop: 4, padding: "2px 8px", fontSize: 11.5 }, onClick: function () { actions.restock(c.k); } }, "Restock +" + c.stock))
-              : resv ? h("span", { className: "fd-pill pri" }, "Reserved") : stock > 0 ? h("span", { className: "fd-pill ok" }, "In stock") : h("span", { className: "fd-pill warn" }, "Empty"))); }))),
-      h("div", { className: "fd-note" }, "A WO goes out only when ", me("trucks[i].partOk = code.stock > 0"), " is true; dispatch reserves the part. Restock writes ", me("codes.sNNN.stock"), " and the blocked WO is released by the same rule."),
-      done.length ? h(React.Fragment, null, h("div", { className: "fd-sub" }, "Recently closed"), table(done, "")) : null);
+            h("td", null, need ? h(React.Fragment, null, h("span", { className: "fd-pill bad" }, "Faltante · " + need + " OT"), h("br"), h("button", { type: "button", className: "fd-btn", "data-fd": "restock-" + c.k, style: { marginTop: 4, padding: "2px 8px", fontSize: 11.5 }, onClick: function () { actions.restock(c.k); } }, "Reabastecer +" + c.stock))
+              : resv ? h("span", { className: "fd-pill pri" }, "Reservada") : stock > 0 ? h("span", { className: "fd-pill ok" }, "En existencia") : h("span", { className: "fd-pill warn" }, "Sin existencias"))); }))),
+      h("div", { className: "fd-note" }, "Una OT sale solo cuando ", me("trucks[i].partOk = code.stock > 0"), " es verdadero; el despacho reserva la refacción. Reabastecer escribe ", me("codes.sNNN.stock"), " y la OT bloqueada se libera con la misma regla."),
+      done.length ? h(React.Fragment, null, h("div", { className: "fd-sub" }, "Cerradas recientemente"), table(done, "")) : null);
   }
   function Staff() {
     var k = useKernel(), act = VANS.filter(function (v) { return v.phase === "toTruck" || v.phase === "repair" || v.phase === "tow"; }), shop = TRUCKS.filter(function (b) { return b.state === "workshop" || b.state === "towed"; });
     return h("div", { "data-fd": "staff" },
-      h("div", { className: "fd-sub", style: { marginTop: 0 } }, "Active rescues"), act.length ? act.map(function (v) { return h("div", { key: v.id, className: "fd-row", style: { cursor: "pointer" }, onClick: function () { select({ type: "truck", id: v.truck.id }); } }, h("span", null, v.tech.name + " · " + SKILL[v.tech.skill]), h("span", null, "→ " + v.truck.unit + " · ", h("span", { className: "fd-pill " + WO_CLS[v.wo.status] }, WO_LABEL[v.wo.status]))); }) : h("div", { className: "fd-empty" }, "None right now."),
-      h("div", { className: "fd-sub" }, "Trucks in workshop"), shop.length ? shop.map(function (b) { return h("div", { key: b.id, className: "fd-row", style: { cursor: "pointer" }, onClick: function () { select({ type: "truck", id: b.id }); } }, h("span", null, b.unit + " · " + (b.van ? b.van.zone.name : "")), h("span", null, STATE_LABEL[b.state])); }) : h("div", { className: "fd-empty" }, "None right now."),
-      h("div", { className: "fd-sub" }, "Mechanics and electrical techs by response zone"),
+      h("div", { className: "fd-sub", style: { marginTop: 0 } }, "Rescates activos"), act.length ? act.map(function (v) { return h("div", { key: v.id, className: "fd-row", style: { cursor: "pointer" }, onClick: function () { select({ type: "truck", id: v.truck.id }); } }, h("span", null, v.tech.name + " · " + SKILL[v.tech.skill]), h("span", null, "→ " + v.truck.unit + " · ", h("span", { className: "fd-pill " + WO_CLS[v.wo.status] }, WO_LABEL[v.wo.status]))); }) : h("div", { className: "fd-empty" }, "Ninguno por ahora."),
+      h("div", { className: "fd-sub" }, "Unidades en taller"), shop.length ? shop.map(function (b) { return h("div", { key: b.id, className: "fd-row", style: { cursor: "pointer" }, onClick: function () { select({ type: "truck", id: b.id }); } }, h("span", null, b.unit + " · " + (b.van ? b.van.zone.name : "")), h("span", null, STATE_LABEL[b.state])); }) : h("div", { className: "fd-empty" }, "Ninguna por ahora."),
+      h("div", { className: "fd-sub" }, "Personal mecánico y eléctrico por zona de respuesta"),
       h("table", { className: "fd-tbl" }, h("tbody", null, ZONES.map(function (z) { return h("tr", { key: z.k, className: "click", onClick: function () { select({ type: "node", k: z.k }); } }, h("td", null, h("b", null, z.name)),
-        h("td", null, TECHS.filter(function (t) { return t.zone === z; }).map(function (t) { return h("div", { key: t.id, style: { display: "flex", justifyContent: "space-between", gap: 6 } }, h("span", null, t.name, h("small", { style: { color: TX2 } }, " · " + SKILL[t.skill].replace(" Tech", ""))), h("span", { className: "fd-pill " + (t.busy ? "warn" : "ok") }, t.busy ? "on job" : "free")); }))); }))));
+        h("td", null, TECHS.filter(function (t) { return t.zone === z; }).map(function (t) { return h("div", { key: t.id, style: { display: "flex", justifyContent: "space-between", gap: 6 } }, h("span", null, t.name, h("small", { style: { color: TX2 } }, " · " + SKILL[t.skill])), h("span", { className: "fd-pill " + (t.busy ? "warn" : "ok") }, t.busy ? "en servicio" : "disponible")); }))); }))));
   }
   function Feed() {
     var k = useKernel();
-    return h("div", { "data-fd": "feed" }, h("div", { className: "fd-note", style: { marginTop: 0, marginBottom: 6 } }, k.writes + " writes · " + k.recomputes + " recomputations so far. Each event lists ", me("me.explain(path).meta.recomputed"), ": only the dependents (k), never the whole network."),
+    return h("div", { "data-fd": "feed" }, h("div", { className: "fd-note", style: { marginTop: 0, marginBottom: 6 } }, k.writes + " escrituras · " + k.recomputes + " recálculos hasta ahora. Cada evento lista ", me("me.explain(path).meta.recomputed"), ": solo los dependientes (k), nunca toda la red."),
       h("div", { className: "fd-feed" }, k.traces.length ? k.traces.map(function (tr) { return h("div", { key: tr.id, className: "fd-ev" }, h("div", { className: "t" }, tr.label), h("div", { className: "p" }, synJ(tr.path + (tr.ptr ? " " : " = ") + V(tr.value)), " · k = " + tr.recomputed.length),
-        h("div", { className: "fd-chips" }, tr.recomputed.slice(0, 12).map(function (p, x) { return h("span", { key: x, className: "fd-chip" + (tr.changed.indexOf(p) >= 0 ? " ch" : "") }, p); }).concat(tr.recomputed.length > 12 ? [h("span", { key: "m", className: "fd-chip" }, "+" + (tr.recomputed.length - 12))] : []))); }) : h("div", { className: "fd-empty" }, "Waiting for the first load…")));
+        h("div", { className: "fd-chips" }, tr.recomputed.slice(0, 12).map(function (p, x) { return h("span", { key: x, className: "fd-chip" + (tr.changed.indexOf(p) >= 0 ? " ch" : "") }, p); }).concat(tr.recomputed.length > 12 ? [h("span", { key: "m", className: "fd-chip" }, "+" + (tr.recomputed.length - 12))] : []))); }) : h("div", { className: "fd-empty" }, "En espera de la primera carga…")));
   }
   function Panel() {
     var ts = useState(tabSel.v), tab = ts[0], setTab = ts[1], k = useKernel(); useEffect(function () { tabSel.subs.push(setTab); return function () { tabSel.subs = tabSel.subs.filter(function (g) { return g !== setTab; }); }; }, []);
     var nAct = WOS.filter(function (w) { return w.status !== "closed"; }).length;
-    var T = [["inspect", "Inspector"], ["wo", "Work orders", nAct], ["staff", "Staff"], ["kernel", "Kernel"]];
+    var T = [["inspect", "Inspector"], ["wo", "Órdenes de trabajo", nAct], ["staff", "Personal"], ["kernel", "Núcleo"]];
     return h("section", { className: "fd-card", "data-fd": "panel" }, h("div", { className: "fd-tabs", role: "tablist" }, T.map(function (t) { return h("button", { key: t[0], type: "button", role: "tab", "aria-selected": tab === t[0] ? "true" : "false", className: "fd-tab" + (tab === t[0] ? " on" : ""), "data-fd": "tab-" + t[0], onClick: function () { tabSel.set(t[0]); } }, t[1], t[2] ? h("span", { className: "n" }, t[2]) : null); })),
       tab === "inspect" ? h(Inspector) : tab === "wo" ? h(WorkOrders) : tab === "staff" ? h(Staff) : h(Feed));
   }
   function KernelCard() { var k = useKernel(), st = MK.state;
     return h("section", { className: "fd-card" }, h("details", { className: "fd-k", "data-fd": "kernel" },
-      h("summary", null, "Kernel · ", link(MK.KERNEL.npm, KL), " · ", st.state === "ok" ? h("span", { className: "ok" }, "sha256 verified") : st.state === "error" ? h("span", { className: "bad" }, "failed: " + st.text) : "loading…"),
-      st.state === "ok" ? [h("div", { key: "h" }, "sha256 " + st.hash), h("div", { key: "u" }, "from ", link(st.url, st.url.replace("https://", ""))), h("div", { key: "s" }, "page source: ", link(SRC_URL, SRC_NAME))] : null)); }
+      h("summary", null, "Núcleo · ", link(MK.KERNEL.npm, KL), " · ", st.state === "ok" ? h("span", { className: "ok" }, "sha256 verificado") : st.state === "error" ? h("span", { className: "bad" }, "falló: " + st.text) : "cargando…"),
+      st.state === "ok" ? [h("div", { key: "h" }, "sha256 " + st.hash), h("div", { key: "u" }, "desde ", link(st.url, st.url.replace("https://", ""))), h("div", { key: "s" }, "código de la página: ", link(SRC_URL, SRC_NAME))] : null)); }
   var HOW = [
-    { t: "Tanks drain and fill", p: "A load or a delivery is one write to a tank level. Its percentage, its low flag, the terminal's count of low tanks and the network total recompute; nothing else does.",
+    { t: "Los tanques se vacían y se llenan", p: "Una carga o una entrega es una sola escritura al nivel de un tanque. Su porcentaje, su bandera de bajo, el conteo de tanques bajos de la terminal y el total de la red se recalculan; nada más lo hace.",
       c: 'terminals[1].tanks["[i]"]["="]("pct", "level / cap * 100")\nterminals[1].tanks["[i]"]["="]("low", "pct < network.lowPct")\nterminals["[i]"]["="]("lowN", "terminals[i].tanks[].low")' },
-    { t: "A fault is one pointer", p: "Telemetry raises a J1939 code. The truck points at it, and the skill, standard time, towing and part check are read through the pointer. Dispatch picks the nearest free tech with that skill.",
+    { t: "Una falla es un puntero", p: "La telemetría dispara un código J1939. La unidad apunta a él, y la especialidad, el tiempo estándar, el remolque y la verificación de refacción se leen a través del puntero. El despacho elige al técnico libre más cercano con esa especialidad.",
       c: 'trucks[7].code["->"]("codes.s110")\ntrucks["[i]"]["="]("skill", "code.skill")\ntrucks["[i]"]["="]("partOk", "code.stock > 0")\ntrucks["[i]"]["="]("eta", "tech.dist / tech.speed * 60")' },
-    { t: "Reports checked against telemetry", p: "A driver report does not stop a truck by itself. The kernel compares it with the live reading, and explain() shows the inputs behind the answer.",
+    { t: "Los reportes se contrastan con la telemetría", p: "Un reporte del operador no detiene una unidad por sí solo. El núcleo lo compara con la lectura en vivo, y explain() muestra las entradas detrás de la respuesta.",
       c: 'trucks["[i]"]["="]("overheat", "coolant > policy.maxCoolant")\ntrucks["[i]"]["="]("falseReport", "report > 0 && !overheat")\nme.explain("trucks.7.falseReport")' }];
   function How() { return h("div", { className: "fd-how", "data-fd": "how" }, HOW.map(function (x, i) { return h("section", { key: i }, h("h3", null, x.t), h("p", null, x.p), h("pre", { className: "me-code" }, h("code", null, synJ(x.c)))); })); }
   function Dashboard() { return h(React.Fragment, null, h("div", { className: "fd-dash" },
       h("div", { className: "fd-main" }, h(MapFig), h(Toolbar), h(Legend), h(Kpis)),
       h("div", { className: "fd-side" }, h(Chain), h(Panel), h(KernelCard))), h(How)); }
   var RELATED = [
-    ["https://neurons-me.github.io/.me/Demos/SmartCities/Veracruz.Port/", "https://neurons-me.github.io/.me/docs/assets/VERACRUZ-PORT-ME.png", "Port of Veracruz", "3 ships, 1 train and 500 trucks on a real OSM map."],
-    ["https://neurons-me.github.io/.me/Demos/Robots/Swarm/", "https://neurons-me.github.io/.me/Demos/Robots/Swarm/assets/swarm-og.png", "Rescue Swarm", "Drones search a disaster zone under fog; a lost drone recomputes only what depends on it."],
-    ["https://neurons-me.github.io/.me/Demos/Robots/Warehouse/", "https://neurons-me.github.io/.me/Demos/Robots/Warehouse/assets/warehouse-og.png", "Warehouse Fleet", "Robots pick orders; drain a battery or block an aisle."],
-    ["https://neurons-me.github.io/smart-cities/", "https://neurons-me.github.io/.me/Demos/SmartCities/AI-Decides/assets/ai-decides-og.png", "Smart Cities", "All the city demos on .me."]];
+    ["https://neurons-me.github.io/.me/Demos/SmartCities/Veracruz.Port/", "https://neurons-me.github.io/.me/docs/assets/VERACRUZ-PORT-ME.png", "Puerto de Veracruz", "3 buques, 1 tren y 500 camiones en un mapa OSM real."],
+    ["https://neurons-me.github.io/.me/Demos/Robots/Swarm/", "https://neurons-me.github.io/.me/Demos/Robots/Swarm/assets/swarm-og.png", "Rescue Swarm", "Los drones buscan una zona de desastre bajo niebla; un dron perdido solo recalcula lo que depende de él."],
+    ["https://neurons-me.github.io/.me/Demos/Robots/Warehouse/", "https://neurons-me.github.io/.me/Demos/Robots/Warehouse/assets/warehouse-og.png", "Warehouse Fleet", "Los robots surten pedidos; agota una batería o bloquea un pasillo."],
+    ["https://neurons-me.github.io/smart-cities/", "https://neurons-me.github.io/.me/Demos/SmartCities/AI-Decides/assets/ai-decides-og.png", "Smart Cities", "Todos los demos de ciudad en .me."]];
   function Related() {
-    return h("section", { className: "sc-rel", "data-fd": "related" }, h("h2", null, "Related"),
+    return h("section", { className: "sc-rel", "data-fd": "related" }, h("h2", null, "Relacionados"),
       h("div", { className: "sc-cards" }, RELATED.map(function (c) { return h("a", { key: c[0], className: "sc-card2", href: c[0] },
         h("span", { className: "img" }, h("img", { src: c[1], alt: "", loading: "lazy" })), h("span", { className: "tx" }, h("b", null, c[2]), h("small", null, c[3]))); })));
   }
   function SibSlot(p) { var f = React.useState(0)[1]; React.useEffect(function () { if (window.MeSiblings) return; var on = function () { f(1); }; addEventListener("me-siblings", on); if (!document.getElementById("me-siblings")) { var s = document.createElement("script"); s.id = "me-siblings"; s.src = "/assets/me-siblings.js?v=4"; document.head.appendChild(s); } return function () { removeEventListener("me-siblings", on); }; }, []); return window.MeSiblings ? window.MeSiblings.node(p.path, p.i) : null; }
-  var PATH = [{ text: "me://", href: "https://neurons-me.github.io/.me/", title: ".me" }, { text: "Demos", href: "https://neurons-me.github.io/.me/Demos/", title: ".me demos" },
-    { text: "SmartCities", href: "https://neurons-me.github.io/smart-cities/", title: "Smart Cities" }, { text: "FuelDistribution", href: null, title: "This page" }];
-  var PAGE = { kicker: "Smart Cities · Fleet · " + KL, title: "Fuel Distribution and Fleet Maintenance",
-    lede: h(React.Fragment, null, "Tank trucks load Magna, Premium and Diesel at supply terminals, refill storage terminals and deliver to service stations. When telemetry raises a fault code, the kernel reads what it needs, sends the nearest technician with that skill and the part on hand, and tracks the work order until the truck is back on the road. Every number on this page is a path in ", me(".me"), "."),
+  var PATH = [{ text: "me://", href: "https://neurons-me.github.io/.me/", title: ".me" }, { text: "Demos", href: "https://neurons-me.github.io/.me/Demos/", title: "Demos de .me" },
+    { text: "SmartCities", href: "https://neurons-me.github.io/smart-cities/", title: "Smart Cities" }, { text: "FuelDistribution", href: null, title: "Esta página" }];
+  var PAGE = { kicker: "Smart Cities · Flota · " + KL, title: "Distribución de combustible y mantenimiento de flota",
+    lede: h(React.Fragment, null, "Las pipas cargan Magna, Premium y Diésel en las terminales de abasto, reponen las terminales de almacenamiento y entregan en estaciones de servicio. Cuando la telemetría dispara un código de falla, el núcleo lee lo que necesita, envía al técnico más cercano con esa especialidad y la refacción en existencia, y da seguimiento a la orden de trabajo hasta que la unidad vuelve a carretera. Cada número en esta página es una ruta en ", me(".me"), "."),
     api: function () { return window.FuelKernel; }, global: "__fd", expose: function () { return { K: K, TRUCKS: TRUCKS, TECHS: TECHS, NODES: NODES, WOS: function () { return WOS; }, VANS: function () { return VANS; }, COORD: COORD, select: select, actions: actions, running: running, read: read }; } };
   MK.load().then(function (ME) { ME_CLASS = ME; seed(ME); K.status = "ok"; emit(); }, function (e) { K.status = "error"; K.error = String(e && e.message || e); emit(); });
   var LOGO = "https://res.cloudinary.com/dkwnxf6gm/image/upload/v1760629064/neurons.me_b50f6a.png";
