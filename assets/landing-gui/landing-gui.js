@@ -588,6 +588,9 @@
     if (t === "strong" || t === "b") return N("Box", { component: "strong", sx: { fontWeight: 700, color: "text.primary" } }, inl(n));
     if (t === "em" || t === "i") return N("Box", { component: "em" }, inl(n));
     if (t === "br") return N("Box", { component: "br" });
+    // <kbd>: a control named in the prose ("press <kbd>▶ Run</kbd>"), drawn like the .me-run button (assets/me-run/me-run.js)
+    if (t === "kbd") return N("Box", { component: "kbd", sx: { display: "inline-block", fontFamily: MONO, fontSize: 11, fontWeight: 600, lineHeight: 1, px: "9px", py: "5px", borderRadius: "6px", whiteSpace: "nowrap", verticalAlign: "middle",
+      color: "primary.main", bgcolor: "background.paper", border: "1px solid color-mix(in srgb, var(--mui-palette-primary-main, #58a6ff) 45%, transparent)" } }, inl(n));
     // Images (and <picture> with its dark/light sources) keep their own markup.
     if (t === "img" || t === "picture") return N("ModeHtml", { inline: true, html: n.outerHTML, sx: { display: "inline-block", maxWidth: "100%", "& img": { maxWidth: "100%", height: "auto", verticalAlign: "middle" } } });
     return N("Box", { component: "span" }, inl(n));

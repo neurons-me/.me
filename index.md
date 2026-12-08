@@ -32,7 +32,7 @@ scripts:
 
 ## READ.me
 
-A declarative language for building an infinite semantic tree, a universe of meaning, and querying it by path. Every snippet below runs live on this.me 4.2.1 (npm, sha256 checked) in your browser: press <span class="me-run-chip">▶ Run</span>.
+A declarative language for building an infinite semantic tree, a universe of meaning, and querying it by path. Every snippet below runs live on this.me 4.2.1 (npm, sha256 checked) in your browser: press <kbd class="me-run-chip">▶ Run</kbd>.
 
 </div>
 
