@@ -42,13 +42,23 @@ A declarative language for building an infinite semantic tree, a universe of mea
 
 ### Declare & resolve meaning
 
-Any path is valid: you invent the graph as you write it, then resolve it inside a namespace.
+Any path is valid: you invent the graph as you write it, then resolve it inside a namespace. Writing a path again replaces its value; a path you never wrote resolves to `undefined`.
 
 ```ts
 me.profile.name("Abella.e")
+me.profile.city("Vancouver")
+me.profile.city("CDMX")
+me.profile.languages(["es", "en"])
+me.trips.japan.year(2027)
 me("profile.name")
+me("profile.city")
+me("profile.languages")
+me("trips.japan.year")
+me("profile.age")
 ```
 {: .me-run .me-solo}
+
+Values are only half: [operators](https://neurons-me.github.io/.me/docs/Operators.html) (`@`, `_`, `->`, `=`) give paths identity, privacy, links and rules.
 
 <p class="me-intro-more"><a href="https://neurons-me.github.io/Namespace.html">Read more: Namespace →</a></p>
 
