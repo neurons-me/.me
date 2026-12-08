@@ -8,6 +8,7 @@ scripts:
   - /assets/me-kernel/me-kernel.js?v=1
   - /assets/me-run/me-run.js?v=3
   - /assets/audience-venn/audience-venn.js?v=2
+  - /assets/me-ops/me-ops.js?v=1
 ---
 
 <div class="me-landing-hero" markdown="0">
@@ -68,7 +69,7 @@ Values are only half: [operators](https://neurons-me.github.io/.me/docs/Operator
 
 ### me.whatever(what) operators
 
-Subject-Verb-Object plus an operator table: `@` identity, `_` secret, `->` link (not a copy), `=` derived rule.
+Subject-Verb-Object plus a handful of operators: each one changes what a path *means*. Pick one to see it in the code, read what it does, and prove it on the kernel.
 
 ```ts
 me["@"]("jabellae")
@@ -81,6 +82,8 @@ me("friends.ana.isAdult")
 me.as(null)("wallet.balance")
 ```
 {: .me-run .me-solo}
+
+<div data-live="MeOps" markdown="0"></div>
 
 <p class="me-intro-more"><a href="https://neurons-me.github.io/.me/docs/Operators.html">Operators</a> · <a href="https://neurons-me.github.io/me.whatever.what.html">Read more: me.whatever(what) →</a></p>
 
