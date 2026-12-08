@@ -12,12 +12,13 @@
  * any script with localStorage access on that origin, and silently
  * overwriting whatever anonymous fallback seed was cached there.
  *
- * The fix: `persistSeed()`/localStorage is now reached ONLY by the true
- * anonymous fallback path (`new ME()` with no seed and no compound
- * secret) — see src/me.ts's `resolveSeed()`. This battery proves both
- * halves: explicit-seed construction never touches storage, and the
- * anonymous fallback (read AND write) is completely unchanged, including
- * reading a seed a pre-fix runtime already persisted (no migration break).
+ * Then (2026-12-08) the anonymous path stopped using storage too: `new ME()`
+ * no longer invents a random seed nor caches it in localStorage. The
+ * seedless kernel is ONE public constant identity (ANONYMOUS_SEED, "void",
+ * same as `new ME(null)`); randomness is explicit: `new ME(randomHash)`.
+ * Same identity is not the same tree: each instance keeps its own state.
+ * Anyone can derive the void identity, so it proves nothing (never an
+ * authority credential). Old `this.me.seed:v1` values are ignored, not deleted.
  */
 import { MEConstructor as ME, assert, assertNoMarkers, makeSuite } from "./helpers.ts";
 
@@ -99,42 +100,45 @@ async function main() {
     });
   });
 
-  // Deliberately runs BEFORE any other test in this file constructs an
-  // anonymous `new ME()`: `readStoredSeed()`'s cache (`runtimeDefaultSeed`,
-  // src/me.ts) is a MODULE-level singleton that outlives any one test's own
-  // storage stub, so once one anonymous construction has happened anywhere
-  // in this process, later ones short-circuit to that cached value instead
-  // of re-reading storage — same as a real long-lived runtime, but it means
-  // this specific "does it read what storage already had" proof only holds
-  // before that cache is first populated.
-  await test("new ME() — reads a seed a pre-fix runtime already persisted (no migration break)", () => {
+  // `new ME()` has no random seed and no storage: the seedless kernel is the ONE
+  // public constant identity (ANONYMOUS_SEED). "void" and "null" are the same name.
+  await test("new ME() — never reads nor writes localStorage (a pre-fix value is ignored, not deleted)", () => {
     withStubStorage((storage) => {
       const preExistingAnonymousSeed = "seed-persistence-pre-existing-anonymous-seed-04";
       storage.setItem(STORAGE_KEY, preExistingAnonymousSeed);
       const me: any = new ME();
-      // No standalone seed getter is part of the public surface, so the
-      // observable proof is indirect: the stored value must be completely
-      // untouched (same exact string, not regenerated/overwritten), and the
-      // kernel's own identityHash must be deterministic for that seed —
-      // constructing a second anonymous ME right after must derive the
-      // SAME identity, proving both read the same persisted value rather
-      // than each generating its own random one.
-      assert.equal(storage.getItem(STORAGE_KEY), preExistingAnonymousSeed, "pre-existing anonymous seed must be preserved verbatim");
-      const meAgain: any = new ME();
-      const first = identityHashOf(me);
-      const second = identityHashOf(meAgain);
-      assert.ok(first, "first anonymous kernel must resolve an identity");
-      assert.equal(first, second, "two anonymous kernels reading the same persisted seed must derive the same identity");
+      assert.equal(storage.getItem(STORAGE_KEY), preExistingAnonymousSeed, "the old value stays byte-for-byte (ignored, not deleted)");
+      assert.equal(storage.length, 1, "nothing else was written");
+      assert.notEqual(identityHashOf(me), identityHashOf(new ME(preExistingAnonymousSeed)), "the stored value is NOT used as the seed");
+    });
+    withStubStorage((storage) => {
+      void new ME();
+      assert.equal(storage.length, 0, "an empty storage stays empty after new ME()");
     });
   });
 
-  await test("new ME() — anonymous fallback still persists (existing behavior, unchanged)", () => {
-    withStubStorage((storage) => {
-      const me: any = new ME();
-      void me;
-      const stored = storage.getItem(STORAGE_KEY);
-      assert.ok(stored, "anonymous construction must still persist a fallback seed");
-    });
+  await test("new ME() === new ME(undefined) === new ME(null): one constant identity, every runtime", () => {
+    const a = identityHashOf(new ME());
+    assert.ok(a, "the seedless kernel resolves an identity");
+    assert.equal(identityHashOf(new ME()), a, "two seedless kernels share the identity");
+    assert.equal(identityHashOf(new (ME as any)(undefined)), a, "undefined is the void seed");
+    assert.equal(identityHashOf(new (ME as any)(null)), a, "null is the void seed");
+    assert.equal(identityHashOf(new ME("this.me/anonymous:v1")), a, "it is exactly ANONYMOUS_SEED");
+  });
+
+  await test("named seeds are deterministic and distinct: a, b, c, ab", () => {
+    const hashes = ["a", "b", "c", "ab"].map((seed) => identityHashOf(new ME(seed)));
+    ["a", "b", "c", "ab"].forEach((seed, i) => assert.equal(identityHashOf(new ME(seed)), hashes[i], `new ME("${seed}") is stable`));
+    const all = new Set([identityHashOf(new ME()), ...hashes]);
+    assert.equal(all.size, 5, "void, a, b, c, ab are five different identities");
+  });
+
+  await test("the same identity is not the same tree: two seedless kernels keep separate state", () => {
+    const one: any = new ME();
+    const two: any = new ME();
+    one.profile.name("one");
+    assert.equal(one("profile.name"), "one");
+    assert.equal(two("profile.name"), undefined, "a write in one seedless kernel is not visible in another");
   });
 
   await test("new ME(explicitSeed) never clobbers a pre-existing anonymous fallback entry", () => {

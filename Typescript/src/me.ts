@@ -119,29 +119,12 @@ import * as Utils from "./utils.ts";
 
 export type { MEProxy } from "./types.ts";
 
-const DEFAULT_SEED_STORAGE_KEY = "this.me.seed:v1";
 const IDENTITY_HASH_DOMAIN = "this.me/identity:v1::";
+/** The seed of `new ME()`. A fixed, public name: every seedless kernel has the SAME IDENTITY (same hash, derivable by anyone). It is not the same state: each instance keeps its own tree. */
+export const ANONYMOUS_SEED = "this.me/anonymous:v1";
 const COMPOUND_SEED_DOMAIN = "me.seed/compound:v1::";
 
 const { keccak256 } = sha3;
-
-let runtimeDefaultSeed: string | null = null;
-
-function bytesToHex(bytes: Uint8Array): string {
-  let out = "";
-  for (const byte of bytes) out += byte.toString(16).padStart(2, "0");
-  return out;
-}
-
-function generateSeed(): string {
-  const cryptoRef = globalThis.crypto;
-  if (!cryptoRef?.getRandomValues) {
-    throw new Error("Secure random values are required to initialize .me.");
-  }
-  const bytes = new Uint8Array(32);
-  cryptoRef.getRandomValues(bytes);
-  return bytesToHex(bytes);
-}
 
 function normalizeSeedInput(seed: unknown): string | undefined {
   if (seed === undefined || seed === null) return undefined;
@@ -165,58 +148,12 @@ function normalizeRootNamespace(rootNamespace: string): string {
     .replace(/\.+$/g, "");
 }
 
-function readStoredSeed(): string | undefined {
-  if (runtimeDefaultSeed !== null) return runtimeDefaultSeed;
-  try {
-    const stored = globalThis.localStorage?.getItem(DEFAULT_SEED_STORAGE_KEY);
-    if (stored !== null) {
-      runtimeDefaultSeed = stored;
-      return stored;
-    }
-  } catch {
-    // Storage access is best-effort only; ephemeral runtimes fall back to memory.
-  }
-  return undefined;
-}
-
-function persistSeed(seed: string): void {
-  runtimeDefaultSeed = seed;
-  try {
-    globalThis.localStorage?.setItem(DEFAULT_SEED_STORAGE_KEY, seed);
-  } catch {
-    // Ignore storage failures; the current runtime still retains the active seed.
-  }
-}
-
 function resolveSeed(seed: unknown): string {
   const normalized = normalizeSeedInput(seed);
-  // An explicit seed — either the raw 1-arg `new ME(seed)` form, or the
-  // compound seed `new ME(who, secret)` derives before ever reaching here
-  // (see the constructor: `resolveSeed(deriveCompoundSeed(...))`) — IS the
-  // caller's private identity root. It must never be written to
-  // `DEFAULT_SEED_STORAGE_KEY`: that key is a single, unnamespaced,
-  // plaintext localStorage slot meant only to give an ANONYMOUS `new ME()`
-  // (no seed, no compound secret) a stable identity across page reloads —
-  // every explicit-seed construction used to fall through the same
-  // `persistSeed()` call and silently overwrite it with real key material
-  // in plaintext, readable by any script with localStorage access on that
-  // origin. Returning immediately here also leaves `runtimeDefaultSeed`
-  // (the in-memory cache backing the anonymous path) untouched, so an
-  // explicit identity can never leak into becoming a later anonymous
-  // `new ME()`'s fallback seed either.
   if (normalized !== undefined) return normalized;
-
-  // Anonymous fallback only: no seed and no compound secret were given, so
-  // this instance's identity IS whatever was previously cached for this
-  // origin (or a freshly generated one) — persisting it here is the whole
-  // point, and is unchanged from before this fix. `readStoredSeed()` keeps
-  // reading the SAME `DEFAULT_SEED_STORAGE_KEY` a pre-fix runtime already
-  // wrote to, so an anonymous kernel created before this fix still resolves
-  // to its same seed after upgrading — no migration step needed for that
-  // case, only explicit-seed callers stop being persisted going forward.
-  const resolved = readStoredSeed() ?? generateSeed();
-  persistSeed(resolved);
-  return resolved;
+  // No seed: the one anonymous name. Deterministic, never stored, never random. Anyone can derive it, so it proves
+  // nothing; randomness is the caller's to ask for: new ME(randomHash).
+  return ANONYMOUS_SEED;
 }
 
 /**
