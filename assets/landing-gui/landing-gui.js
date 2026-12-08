@@ -575,6 +575,9 @@
     return h("img", { src, alt: alt || "", loading: "lazy", "data-gui-node-id": id, style: { display: "block", width: "100%", height: 140, objectFit: "cover" } });
   }
   const tagOf = (el) => el.tagName.toLowerCase();
+  // inline code that is .me without a me. prefix: a bare operator, a collection selector (x[], x[].f, []), a kernel value
+  const BARE_OP = /^(?:@|_|__|->|=|~|\?|-|!|\[i\])$/;
+  const SEL_OR_VALUE = /^(?:\[\]|[\p{L}_$][\p{L}\p{N}_$]*(?:\.[\p{L}\p{N}_$]+)*\[\](?:\.[\p{L}\p{N}_$]+)*|undefined|null|true|false)$/u;
   const inl = (el) => [...el.childNodes].map((n) => {
     if (n.nodeType === 3) return n.textContent;
     if (n.nodeType !== 1) return null;
@@ -583,7 +586,10 @@
     // an inline live element (<code data-live="MeLive" data-me="identityHash">): a component a page script put on window.LandingLive
     if (n.dataset && n.dataset.live && window.LandingLive && window.LandingLive[n.dataset.live]) return N(n.dataset.live, { ...n.dataset, text: n.textContent });
     // Inline code that is .me code (starts with me. / me( / me[) goes through the .me highlighter too.
-    if (t === "code") { const tx = n.textContent, isMe = SYN && (isMeCode(tx) || (meTable && /^[\p{L}_$][\p{L}\p{N}_$]*(\.[\p{L}\p{N}_$]+|\[\d+\])+$/u.test(tx)));
+    // a bare operator in prose (`@`, `_`, `->`, `=`, `[i]` …) is drawn as the operator token it is in code
+    if (t === "code" && SYN && BARE_OP.test(n.textContent)) return N("Box", { component: "code", className: "me-code", sx: { fontFamily: MONO, fontSize: ".86em", px: .5, py: .125, borderRadius: "4px", bgcolor: "action.hover", whiteSpace: "nowrap" } },
+      [N("Box", { component: "span", className: "mes-op" }, [n.textContent])]);
+    if (t === "code") { const tx = n.textContent, isMe = SYN && (isMeCode(tx) || SEL_OR_VALUE.test(tx) || (meTable && /^[\p{L}_$][\p{L}\p{N}_$]*(\.[\p{L}\p{N}_$]+|\[\d+\])+$/u.test(tx)));
       return N("Box", { component: "code", className: isMe ? "me-code" : undefined, sx: { fontFamily: MONO, fontSize: ".86em", px: .5, py: .125, borderRadius: "4px", bgcolor: "action.hover", color: "text.primary", overflowWrap: "anywhere" } }, isMe ? SYN.render(h, tx) : [tx]); }
     if (t === "strong" || t === "b") return N("Box", { component: "strong", sx: { fontWeight: 700, color: "text.primary" } }, inl(n));
     if (t === "em" || t === "i") return N("Box", { component: "em" }, inl(n));
