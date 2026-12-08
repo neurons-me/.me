@@ -589,7 +589,7 @@
     // a bare operator in prose (`@`, `_`, `->`, `=`, `[i]` …) is drawn as the operator token it is in code
     if (t === "code" && SYN && BARE_OP.test(n.textContent)) return N("Box", { component: "code", className: "me-code", sx: { fontFamily: MONO, fontSize: ".86em", px: .5, py: .125, borderRadius: "4px", bgcolor: "action.hover", whiteSpace: "nowrap" } },
       [N("Box", { component: "span", className: "mes-op" }, [n.textContent])]);
-    if (t === "code") { const tx = n.textContent, isMe = SYN && (isMeCode(tx) || SEL_OR_VALUE.test(tx) || (meTable && /^[\p{L}_$][\p{L}\p{N}_$]*(\.[\p{L}\p{N}_$]+|\[\d+\])+$/u.test(tx)));
+    if (t === "code") { const tx = n.textContent, isMe = SYN && (isMeCode(tx) || SEL_OR_VALUE.test(tx) || /^ME\.[\p{L}_$][\p{L}\p{N}_$]*$/u.test(tx) || (meTable && /^[\p{L}_$][\p{L}\p{N}_$]*(\.[\p{L}\p{N}_$]+|\[\d+\])+$/u.test(tx)));
       return N("Box", { component: "code", className: isMe ? "me-code" : undefined, sx: { fontFamily: MONO, fontSize: ".86em", px: .5, py: .125, borderRadius: "4px", bgcolor: "action.hover", color: "text.primary", overflowWrap: "anywhere" } }, isMe ? SYN.render(h, tx) : [tx]); }
     if (t === "strong" || t === "b") return N("Box", { component: "strong", sx: { fontWeight: 700, color: "text.primary" } }, inl(n));
     if (t === "em" || t === "i") return N("Box", { component: "em" }, inl(n));
