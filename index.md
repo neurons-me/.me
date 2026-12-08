@@ -32,7 +32,7 @@ scripts:
 
 ## READ.me
 
-A declarative language for building an infinite semantic tree, a universe of meaning, and querying it by path. Every snippet below runs live on this.me 4.2.1 (npm, sha256 checked) in your browser: press ▶ Run.
+A declarative language for building an infinite semantic tree, a universe of meaning, and querying it by path. Every snippet below runs live on this.me 4.2.1 (npm, sha256 checked) in your browser: press <span class="me-run-chip">▶ Run</span>.
 
 </div>
 
@@ -173,7 +173,7 @@ me.explain("robots.surgeon.canProceed").meta.dependsOn
 
 </div>
 
-<style>.me-intro-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px} .me-intro{border:1px solid rgba(127,127,127,.35);border-radius:12px;padding:14px;min-width:0} .me-intro.wide{grid-column:1/-1} .me-intro-more{text-align:right;font-weight:700}</style>
+<style>.me-intro-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px} .me-intro{border:1px solid rgba(127,127,127,.35);border-radius:12px;padding:14px;min-width:0} .me-intro.wide{grid-column:1/-1} .me-intro-more{text-align:right;font-weight:700} .me-run-chip{display:inline-block;font:600 11px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:5px 9px;border-radius:6px;color:var(--mui-palette-primary-main,#58a6ff);background:var(--mui-palette-background-paper,transparent);border:1px solid color-mix(in srgb,var(--mui-palette-primary-main,#58a6ff) 45%,transparent);vertical-align:middle;white-space:nowrap}</style>
 
 ---
 
