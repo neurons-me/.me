@@ -13,7 +13,7 @@ scripts:
   - /assets/me-kernel/me-kernel.js?v=3
   - /assets/me-run/me-run.js?v=3
   - /assets/audience-venn/audience-venn.js?v=5
-  - /assets/audience-ops/audience-ops.js?v=4
+  - /assets/audience-ops/audience-ops.js?v=5
 related:
   - Algebra-of-Contexts.html
   - Seed.html
