@@ -43,7 +43,7 @@
   const docsIndex = SRC.dataset.layout === "docs-index", docPage = SRC.dataset.layout === "doc";
   const demosIndex = !docsIndex && !docPage && !!SRC.querySelector(".page .grid .card");
   const header = SRC.querySelector("header");
-  const page = docPage ? { path, docs: SRC.querySelector(".topnav a[data-topbar=docs]")?.getAttribute("href"), github: SRC.querySelector(".topnav a[href*='github.com']")?.getAttribute("href"), body: SRC.querySelector("main.doc") } : docsIndex ? (() => {
+  const page = docPage ? { path, docs: SRC.querySelector(".topnav a[data-topbar=docs]")?.getAttribute("href"), github: SRC.querySelector(".topnav a[href*='github.com']")?.getAttribute("href"), qr: SRC.querySelector(".topnav a[data-topbar=qr]")?.getAttribute("href"), body: SRC.querySelector("main.doc") } : docsIndex ? (() => {
     const t = SRC.querySelector(".page-title"), mark = t.querySelector("img"), foot = SRC.querySelector("footer a");
     return {
       path, docs: null, github: SRC.querySelector(".topnav a[href*='github.com']")?.getAttribute("href"),
@@ -216,7 +216,16 @@
         h(TopSearch),
         page.docs && h(Link, { href: page.docs, underline: "hover", sx: { fontFamily: MONO, fontSize: 12, color: "text.secondary", mx: { xs: 1, sm: 0 } } }, "Docs"),
         page.github && h(Link, { href: page.github, underline: "none", target: "_blank", rel: "noopener", title: "GitHub · " + page.github.replace(/^https?:\/\/github\.com\//, ""), "aria-label": "GitHub", sx: { display: "inline-flex", lineHeight: 0, color: "text.secondary", "&:hover": { color: "text.primary" } } }, h(Ico, { kind: "github", size: 18 })),
-        h(Box, { "data-gui-inspector-control": "true", sx: { display: "inline-flex", alignItems: "center", gap: .25 } }, h(ThemePicker), h(ModeToggle), h(SettingsMenu))));
+        h(Box, { "data-gui-inspector-control": "true", sx: { display: "inline-flex", alignItems: "center", gap: .25 } }, h(ThemePicker), h(ModeToggle), h(SettingsMenu)),
+        page.qr && G.QRme && h(TopQR, { href: page.qr })));
+  }
+  // The identity QR at the bar's end, as on the neurons.me index (GUI.QRme, variant "topbar"): it holds cleaker.me with
+  // this page as where you came from (?at=), and opens cleaker.me. Only on pages whose front matter sets topbar_qr.
+  function TopQR({ href }) {
+    const value = href.replace(/\/?$/, "/") + "?at=" + encodeURIComponent(location.origin);
+    return h(Link, { href, target: "_blank", rel: "noopener", underline: "none", title: href.replace(/^https?:\/\/|\/$/g, ""), "aria-label": href.replace(/^https?:\/\/|\/$/g, ""),
+        "data-gui-node-id": "GUI.window.layout.marks.identity", sx: { display: "inline-flex", lineHeight: 0, flexShrink: 0, ml: { xs: .25, sm: .5 } } },
+      h(G.QRme, { variant: "topbar", value, clickFlip: false, hoverFlip: false, cursor: "pointer" }));
   }
 
   // /.me/docs/ card cover: <picture> with the page's own <source>s (AVIF first) and the <img> with its width/height,
