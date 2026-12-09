@@ -1201,15 +1201,35 @@ function brandBarSpec(s = "brand") {
     ]),
   ]);
 }
+// the person's QR.me (GUI.CleakerMark, this.gui >= 4.4.6): theme, light/dark, inspector and grid live in its panel
+// (QR settings). The person picks its corner there; the neurons.me logo takes the other end of the bar. Without
+// CleakerMark the bar keeps its own theme controls.
+function useQrCorner() {
+  const [c, setC] = React.useState(() => (G.readQrMePosition ? G.readQrMePosition(undefined, "top-right") : "top-right"));
+  React.useEffect(() => { const on = (e) => setC(e.detail); addEventListener("me-qr-corner", on); return () => removeEventListener("me-qr-corner", on); }, []);
+  return c;
+}
+const qrLeft = (corner) => Boolean(G.CleakerMark) && /left$/.test(corner);
+function QrMe({ corner }) {
+  return h(G.CleakerMark, { namespace: "cleaker.me", corner, slot: /left$/.test(corner) ? "top.start" : "top.end", brand: { label: "neurons.me" },
+    onMoveTo: (c) => { if (G.writeQrMePosition) G.writeQrMePosition(c); dispatchEvent(new CustomEvent("me-qr-corner", { detail: c })); } });
+}
 function BrandLogo(p) {
+  const corner = useQrCorner();
+  if (qrLeft(corner)) return h(Box, { ...nodeAttrs(p), sx: { display: "inline-flex", flexShrink: 0 } }, h(QrMe, { corner }));
   return h(Link, { ...nodeAttrs(p), href: "https://neurons-me.github.io/", title: "neurons.me", underline: "none",
     sx: { display: "inline-flex", alignItems: "center", flexShrink: 0, lineHeight: 0 } },
     h("img", { src: LOGO, alt: ".me", width: 34, height: 34, style: { display: "block", objectFit: "contain" } }));
 }
 function BrandActions(p) {
+  const corner = useQrCorner();
   return h(Box, { ...nodeAttrs(p), sx: { display: "inline-flex", alignItems: "center", gap: 1.25 } },
     INSPECTOR_ACTION,
-    h(ThemeControls, { "data-gui-node-id": "brand/theme" }));
+    G.CleakerMark ? (qrLeft(corner) ? h(BrandLogoMark) : h(QrMe, { corner })) : h(ThemeControls, { "data-gui-node-id": "brand/theme" }));
+}
+function BrandLogoMark() {
+  return h(Link, { href: "https://neurons-me.github.io/", title: "neurons.me", underline: "none", sx: { display: "inline-flex", alignItems: "center", flexShrink: 0, lineHeight: 0 } },
+    h("img", { src: LOGO, alt: ".me", width: 34, height: 34, style: { display: "block", objectFit: "contain" } }));
 }
 // Theme picker + light/dark toggle, both .GUI's own: GUI.ThemesCatalog (the 8-theme catalog, compact row layout)
 // in a GUI.Menu, and GUI.ThemeModeToggle. They act on the Theme that GUI.mount wraps the page in (PageTheme), which

@@ -768,16 +768,30 @@ const PATH_SEGMENTS = [
   { text: "Robots", href: "https://neurons-me.github.io/robots/", title: "Robots" },
   { text: "Space", href: null, title: "This page" },
 ];
+// the person's QR.me (GUI.CleakerMark, this.gui >= 4.4.6): theme, light/dark, inspector and grid live in its panel
+// (QR settings). The person picks its corner there; the neurons.me logo takes the other end of the bar. Without
+// CleakerMark the bar keeps its own theme controls.
+function useQrCorner() {
+  const [c, setC] = React.useState(() => (G.readQrMePosition ? G.readQrMePosition(undefined, "top-right") : "top-right"));
+  React.useEffect(() => { const on = (e) => setC(e.detail); addEventListener("me-qr-corner", on); return () => removeEventListener("me-qr-corner", on); }, []);
+  return c;
+}
+const qrLeft = (corner) => Boolean(G.CleakerMark) && /left$/.test(corner);
+function QrMe({ corner }) {
+  return h(G.CleakerMark, { namespace: "cleaker.me", corner, slot: /left$/.test(corner) ? "top.start" : "top.end", brand: { label: "neurons.me" },
+    onMoveTo: (c) => { if (G.writeQrMePosition) G.writeQrMePosition(c); dispatchEvent(new CustomEvent("me-qr-corner", { detail: c })); } });
+}
 function BrandBar(p) {
+  const corner = useQrCorner(), logoEl = h(Link, { key: "logo", href: "https://neurons-me.github.io/", title: "neurons.me", underline: "none", sx: { display: "inline-flex", lineHeight: 0, flexShrink: 0 } }, h("img", { src: LOGO, alt: ".me", width: 34, height: 34, style: { display: "block", objectFit: "contain" } }));
   const seg = (s, i) => [i > 0 && !PATH_SEGMENTS[i - 1].text.endsWith("://") ? h(Box, { component: "span", key: `sep${i}`, sx: { color: "text.disabled", mx: .15 } }, "/") : null,
     s.href ? h(Link, { key: s.text, href: s.href, underline: "hover", title: s.title, sx: { color: "primary.main", fontFamily: MONO, fontSize: 13 } }, s.text)
       : h(Box, { component: "span", key: s.text, "aria-current": "page", sx: { color: "text.primary", fontFamily: MONO, fontSize: 13, fontWeight: 600 } }, s.text), h(SibSlot, { key: "sib" + i, path: PATH_SEGMENTS, i: i })];
   return h(Box, { component: "header", "data-gui-node-id": p["data-gui-node-id"], sx: { position: "relative", display: "flex", alignItems: "center", gap: 1.25, flexWrap: "wrap", px: 1.75, py: .85, borderBottom: 1, borderColor: "divider", bgcolor: "background.paper" } },
-    h(Link, { href: "https://neurons-me.github.io/", title: "neurons.me", underline: "none", sx: { display: "inline-flex", lineHeight: 0, flexShrink: 0 } }, h("img", { src: LOGO, alt: ".me", width: 34, height: 34, style: { display: "block", objectFit: "contain" } })),
+    qrLeft(corner) ? h(QrMe, { corner }) : logoEl,
     h(Box, { component: "nav", "aria-label": "me path", sx: { display: "inline-flex", alignItems: "center", flexWrap: "wrap", minWidth: 0 } }, ...PATH_SEGMENTS.flatMap(seg)),
     h(Box, { sx: { ml: "auto", display: "inline-flex", alignItems: "center", gap: 1.25 } },
       h(TopSearch),
-      h(ThemeControls)));
+      G.CleakerMark ? (qrLeft(corner) ? logoEl : h(QrMe, { corner })) : h(ThemeControls)));
 }
 function ThemeControls() {
   const [anchor, setAnchor] = React.useState(null); const { themeId } = G.useThemeContext(); const close = () => setAnchor(null);
