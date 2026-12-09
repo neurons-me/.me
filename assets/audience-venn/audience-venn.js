@@ -1,10 +1,10 @@
-/*! audience-venn 1.1.0 · a live OR audience on the real this.me 5.0.0 · MIT · neurons.me
+/*! audience-venn 1.2.0 · a live OR audience on the real this.me 5.0.0 · MIT · neurons.me
  * Three identities (ana, bob, eve) around one content key. Toggling a circle changes the audience; every change runs, in
  * this browser, the unmodified this.me 5.0.0 from npm (window.MeKernel: jsDelivr, unpkg fallback, sha256 checked before
  * import): one P-256 key pair per party (ME.generateP256KeyPair, made once), a fresh random content key, one
  * ME.wrapSecretV1 per member (OR), then every party tries ME.unwrapSecretV1. Members open their own wrap; non-members try
  * a member's wrap with their own key and the kernel's real error is shown. Nothing on the figure is pre-computed.
- * The kernel version and its sha256 check are stated once on the page (the kernel line); the log shows only the calls.
+ * The kernel log is folded under "kernel log" at every size. The kernel version and its sha256 check are stated once on the page (the kernel line); the log shows only the calls.
  * Markup: <div class="audience-venn"></div> on a gui-doc page loading /assets/me-kernel/me-kernel.js; landing-gui.js
  * mounts window.AudienceVenn in its place.
  */
@@ -93,7 +93,7 @@
       h("svg", { style: compact ? { maxWidth: 300 } : null, viewBox: "40 10 440 330", role: "group", "aria-label": "OR audience: click a circle to add or remove that identity" }, circles, lock, labels),
       h("div", { className: "av-bar" }, NAMES.map(function (n) { return h("button", { key: n, type: "button", className: "av-btn", "aria-pressed": !!sel[n], onClick: function () { toggle(n); } }, (sel[n] ? "✓ " : "+ ") + n); })),
       h("div", { className: "av-k" }, res ? h(React.Fragment, null, "K = ", h("b", null, short(res.K)), " · audience { " + res.members.join(", ") + " } · " + res.ms.toFixed(1) + " ms") : st),
-      compact ? h("details", { className: "av-more" }, h("summary", { className: "av-k", style: { cursor: "pointer" } }, "kernel log"), log) : log);
+      h("details", { className: "av-more" }, h("summary", { className: "av-k", style: { cursor: "pointer" } }, "kernel log"), log));
   }
   root.AudienceVenn = AudienceVenn;
 })(window);

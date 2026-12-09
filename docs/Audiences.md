@@ -12,8 +12,8 @@ image: https://neurons-me.github.io/.me/docs/assets/me-og.jpg
 scripts:
   - /assets/me-kernel/me-kernel.js?v=3
   - /assets/me-run/me-run.js?v=3
-  - /assets/audience-venn/audience-venn.js?v=4
-  - /assets/audience-ops/audience-ops.js?v=1
+  - /assets/audience-venn/audience-venn.js?v=5
+  - /assets/audience-ops/audience-ops.js?v=2
 related:
   - Algebra-of-Contexts.html
   - Seed.html
@@ -34,7 +34,7 @@ Kernel: **this.me 5.0.0** ([npm](https://www.npmjs.com/package/this.me)) · Rust
 Each circle you toggle wraps a fresh content key `K` for every member (`ME.wrapSecretV1`), then every party tries to open it (`ME.unwrapSecretV1`): members get `K`, the others the kernel's real error. Everything on this page runs the unmodified kernel from npm in your browser, its sha256 checked before import. P-256 key pairs are random, not derived from the seed; delivering each member's public key is not the kernel's job. Theory: [Encrypted Audiences](https://neurons-me.github.io/encrypted-audiences/), [Cryptographic Set-Chemistry](https://suign.github.io/SetChemistry.html).
 {: .doc-kernel-more}
 
-<div class="audience-venn compact"></div>
+<div class="audience-venn"></div>
 
 ## Operators
 
