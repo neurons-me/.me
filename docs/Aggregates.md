@@ -19,7 +19,7 @@ view_content_category: "Docs"
 
 > An empty `[]` after a collection reads an aggregate over its members: `robots[]` is how many there are, `robots[].battery` is the sum of their `battery`. Put either in a formula and it stays live.
 
-Kernel: **this.me 5.0.0** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.4.0** ([crates.io](https://crates.io/crates/this-me)) ⓘ
+NPM: [**.me 5.0.0**](https://www.npmjs.com/package/this.me/v/5.0.0) · Rust: [**.me 0.4.0**](https://crates.io/crates/this-me/0.4.0) ⓘ
 {: .doc-kernel}
 
 Source: the parser [`AggregateOp` / `AggregateRef` in path-expr.ts](https://github.com/neurons-me/.me/blob/v4.2.1/Typescript/src/path-expr.ts#L41-L67), the evaluator [`evaluateAggregate` in aggregate.ts](https://github.com/neurons-me/.me/blob/v4.2.1/Typescript/src/aggregate.ts#L110-L197), change tracking [aggregate-index.ts](https://github.com/neurons-me/.me/blob/v4.2.1/Typescript/src/aggregate-index.ts). TypeScript reference: [Aggregates (TypeScript)](https://neurons-me.github.io/.me/Typescript/typedocs/Aggregates.html).

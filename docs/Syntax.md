@@ -18,7 +18,7 @@ view_content_category: "Docs"
 
 > A path is an address, a call is an operation on it. Meaning comes from the words and from the structure that connects them.
 
-Kernel: **this.me 5.0.0** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.4.0** ([crates.io](https://crates.io/crates/this-me)) ⓘ
+NPM: [**.me 5.0.0**](https://www.npmjs.com/package/this.me/v/5.0.0) · Rust: [**.me 0.4.0**](https://crates.io/crates/this-me/0.4.0) ⓘ
 {: .doc-kernel}
 
 Every example below was run against the published 4.2.1 and 5.0.0 builds; both return the output shown.

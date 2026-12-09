@@ -586,7 +586,7 @@
   // Kernel note: a paragraph marked {: .doc-kernel} ("Kernel: **this.me 5.0.0** ([npm](…)) ⓘ") stays visible as one short line
   // with an ⓘ button; the paragraph right after it, marked {: .doc-kernel-more} (how the examples ran, source links), moves
   // into the tooltip, shown on hover, focus or tap (Escape / outside tap closes). Without JS both paragraphs show.
-  function KernelBadge({ html, tip, "data-gui-node-id": id }) {
+  function KernelBadge({ html, tip, label = "About this kernel", "data-gui-node-id": id }) {
     const [open, setOpen] = React.useState(false), [pin, setPin] = React.useState(false), ref = React.useRef(null);
     React.useEffect(() => {
       if (!pin) return undefined;
@@ -606,7 +606,7 @@
     return h(Box, { component: "p", ref, "data-gui-node-id": id, className: "doc-kernel-badge", sx: { position: "relative", m: 0, mb: 2, fontSize: ".95rem", lineHeight: 1.7, color: "text.secondary", "& strong": { color: "text.primary" }, ...linkSx } },
       h(Box, { component: "span", dangerouslySetInnerHTML: { __html: html } }),
       tip && h(Box, { component: "span", sx: { display: "inline-block", position: "relative" }, onMouseEnter: () => setOpen(true), onMouseLeave: () => setOpen(false) },
-        h(Box, { component: "button", type: "button", "aria-label": "About this kernel", "aria-expanded": show, "aria-describedby": show ? "doc-kernel-tip" : undefined,
+        h(Box, { component: "button", type: "button", "aria-label": label, "aria-expanded": show, "aria-describedby": show ? "doc-kernel-tip" : undefined,
           onClick: () => setPin((v) => !v), onFocus: () => setOpen(true), onBlur: () => { setOpen(false); },
           sx: { ml: .75, p: "0 2px", border: 0, background: "none", cursor: "pointer", color: "primary.main", fontSize: "1rem", lineHeight: 1, verticalAlign: "baseline", borderRadius: "4px", "&:focus-visible": { outline: "2px solid", outlineColor: "primary.main" } } }, "ⓘ"),
         show && h(Box, { ref: tipRef, id: "doc-kernel-tip", role: "tooltip", style: { transform: `translateX(${dx}px)` }, sx: { position: "absolute", zIndex: 20, top: "calc(100% + 6px)", left: "-12px", width: "max-content", maxWidth: "min(520px, calc(100vw - 32px))",
@@ -699,9 +699,11 @@
             window.MeSyntax ? window.MeSyntax.render(h, c) : [c]),
         ]); }));
     if (b.classList.contains("me-demo-all")) return T(inl(b), { fontSize: ".9rem", mb: 4, textAlign: "center", "& a": { fontWeight: 700 } }, { component: "p" });
-    if (t === "p" && b.classList.contains("doc-kernel")) { const more = b.nextElementSibling && b.nextElementSibling.classList.contains("doc-kernel-more") ? b.nextElementSibling : null;
-      return N("KernelBadge", { html: b.innerHTML.replace(/\s*ⓘ\s*$/, ""), tip: more ? more.innerHTML : "" }); }
-    if (b.classList.contains("doc-kernel-more") && b.previousElementSibling && b.previousElementSibling.classList.contains("doc-kernel")) return null;
+    // {: .doc-info}: the same ⓘ line, about a demo on the page (placed beside it) instead of the kernel
+    const badge = (x) => x && (x.classList.contains("doc-kernel") || x.classList.contains("doc-info"));
+    if (t === "p" && badge(b)) { const more = b.nextElementSibling && b.nextElementSibling.classList.contains("doc-kernel-more") ? b.nextElementSibling : null;
+      return N("KernelBadge", { html: b.innerHTML.replace(/\s*ⓘ\s*$/, ""), tip: more ? more.innerHTML : "", ...(b.classList.contains("doc-info") ? { label: "How this runs" } : {}) }); }
+    if (b.classList.contains("doc-kernel-more") && badge(b.previousElementSibling)) return null;
     if (H[t]) return T(inl(b), { ...H[t], scrollMarginTop: "64px" }, { component: t, id: b.id || undefined });
     // a formula paragraph marked {: .doc-expr}: monospace lines, no prose styling
     if (t === "p" && b.classList.contains("doc-expr")) return T(inl(b), { fontFamily: MONO, fontSize: { xs: ".8rem", sm: ".9rem" }, lineHeight: 2, color: "text.primary", mb: 2, overflowWrap: "anywhere" }, { component: "p", className: "doc-expr" });

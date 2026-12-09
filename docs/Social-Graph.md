@@ -26,7 +26,7 @@ view_content_category: "Docs"
 
 > Relationships, policies, and privacy are not separate systems. They are paths in the same graph.
 
-Kernel: **this.me 5.0.0** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.4.0** ([crates.io](https://crates.io/crates/this-me)) ⓘ
+NPM: [**.me 5.0.0**](https://www.npmjs.com/package/this.me/v/5.0.0) · Rust: [**.me 0.4.0**](https://crates.io/crates/this-me/0.4.0) ⓘ
 {: .doc-kernel}
 
 Every ▶ Run below executes the code shown, on **one shared `new ME()`** on this page (this.me 5.0.0 from jsDelivr, sha256-checked). Running a step first runs any earlier step that has not run yet. Source: [Social_Graph.ts](https://github.com/neurons-me/.me/blob/main/Typescript/tests/Demos/Social_Graph.ts).

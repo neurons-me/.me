@@ -13,7 +13,7 @@ view_content_category: "Docs"
 
 # .me Operators
 
-Kernel: **this.me 5.0.0** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.4.0** ([crates.io](https://crates.io/crates/this-me)) ⓘ
+NPM: [**.me 5.0.0**](https://www.npmjs.com/package/this.me/v/5.0.0) · Rust: [**.me 0.4.0**](https://crates.io/crates/this-me/0.4.0) ⓘ
 {: .doc-kernel}
 
 Each example ran on 4.2.1 in a fresh `new ME()`; the result is what it returned.

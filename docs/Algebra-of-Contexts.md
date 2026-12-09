@@ -28,7 +28,7 @@ Spaces inside spaces.
 
 > A **space** is a region of meaning that can contain other spaces. Where it lives, who can read it and what may be done to it are properties of that same space, not three separate systems.
 
-Kernel: **this.me 5.0.0** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.4.0** ([crates.io](https://crates.io/crates/this-me)) ⓘ
+NPM: [**.me 5.0.0**](https://www.npmjs.com/package/this.me/v/5.0.0) · Rust: [**.me 0.4.0**](https://crates.io/crates/this-me/0.4.0) ⓘ
 {: .doc-kernel}
 
 Theory: [Digital Space Algebra](https://neurons-me.github.io/digital-space-algebra/). Source map and tests: [TypeScript implementation](https://neurons-me.github.io/.me/Typescript/typedocs/Algebra-of-Contexts.html).
