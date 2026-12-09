@@ -12,7 +12,7 @@ image: https://neurons-me.github.io/.me/docs/assets/me-og.jpg
 scripts:
   - /assets/me-kernel/me-kernel.js?v=3
   - /assets/me-run/me-run.js?v=3
-  - /assets/audience-venn/audience-venn.js?v=3
+  - /assets/audience-venn/audience-venn.js?v=4
   - /assets/audience-ops/audience-ops.js?v=1
 related:
   - Algebra-of-Contexts.html
@@ -26,27 +26,21 @@ view_content_category: "Docs"
 
 # ∪ Audiences
 
-Who can open a value.
-
-> An **audience** is the set of identities that can read a value. It is not a list checked at the door: it is the set of keys that can decrypt it.
+Who can open a value: the set of keys that can decrypt it, not a list checked at the door.
 
 Kernel: **this.me 5.0.0** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.4.0** ([crates.io](https://crates.io/crates/this-me)) ⓘ
 {: .doc-kernel}
 
-Every figure and button on this page runs the unmodified kernel from npm in your browser, its sha256 checked before import. Theory: [Encrypted Audiences](https://neurons-me.github.io/encrypted-audiences/) and [Cryptographic Set-Chemistry](https://suign.github.io/SetChemistry.html).
+Each circle you toggle wraps a fresh content key `K` for every member (`ME.wrapSecretV1`), then every party tries to open it (`ME.unwrapSecretV1`): members get `K`, the others the kernel's real error. Everything on this page runs the unmodified kernel from npm in your browser, its sha256 checked before import. P-256 key pairs are random, not derived from the seed; delivering each member's public key is not the kernel's job. Theory: [Encrypted Audiences](https://neurons-me.github.io/encrypted-audiences/), [Cryptographic Set-Chemistry](https://suign.github.io/SetChemistry.html).
 {: .doc-kernel-more}
 
-Click a circle to add or remove that identity. Each change wraps a fresh content key `K` for every member (`ME.wrapSecretV1`), then every party tries to open it (`ME.unwrapSecretV1`). Members get `K`; the others get the kernel's real error.
-
-<div class="audience-venn"></div>
+<div class="audience-venn compact"></div>
 
 ## Operators
 
-Pick one, read what it does, and prove it: the kernel seals one value to that audience (`ME.sealAudience`) and tries to open it with every set of keys (`ME.openAudience`).
-
 <div data-live="AudienceOps" markdown="0"></div>
 
-There is no NOT and no threshold-k (Shamir). A key, once read, cannot be un-read: removal works forward, by sealing again. The sealed value is an envelope, `{ version, audience, epoch, ciphertext, tree }`, whose tree nodes are `leaf` (one wrap), `or` and `and`. Source: [audience.ts](https://github.com/neurons-me/.me/blob/v4.5.0/Typescript/src/audience.ts), tested by [audience-algebra.test.ts](https://github.com/neurons-me/.me/blob/v4.5.0/Typescript/tests/Security/audience-algebra.test.ts). P-256 key pairs are random, not derived from the seed; getting each member's public key to the sender is not solved by the kernel.
+No NOT and no threshold-k; removing someone means sealing again with a new key. [Source](https://github.com/neurons-me/.me/blob/v4.5.0/Typescript/src/audience.ts) · [tests](https://github.com/neurons-me/.me/blob/v4.5.0/Typescript/tests/Security/audience-algebra.test.ts)
 
 ## The smallest audience: `{self}`
 
@@ -70,6 +64,8 @@ me.as(null)("wallet.note")     // undefined (guest)
 | **TypeScript** this.me 5.0.0 | implemented, tested, exported (`sealAudience`, `openAudience`, `minus`, `group`, `audienceId`, `canonicalize`) | exported (`ME.wrapSecretV1`, `ME.unwrapSecretV1`) |
 | **Rust** this-me 0.4.0 | none | implemented and tested |
 | **Python** | no implementation yet | no implementation yet |
+
+Sealed format: `{ version, audience, epoch, ciphertext, tree }`, tree nodes `leaf` (one wrap), `or`, `and`.
 
 ## Implementations
 
