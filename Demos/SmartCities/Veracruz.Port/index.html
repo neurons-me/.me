@@ -25,13 +25,13 @@
   } catch (e) {}
 </script>
 <!-- Pinned dependencies (jsDelivr, exact versions, Subresource Integrity). React 18 = last React with UMD builds. -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/this.gui@4.4.5/dist/material-symbols.css" integrity="sha384-dvUfVVY6nb2ef6F+dRTsSozZpefoOvMox4Ay4fQP86bSU+6yHovoYYKaRtwS+mca" crossorigin="anonymous"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/this.gui@4.5.1/dist/material-symbols.css" integrity="sha384-dvUfVVY6nb2ef6F+dRTsSozZpefoOvMox4Ay4fQP86bSU+6yHovoYYKaRtwS+mca" crossorigin="anonymous"/>
 <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
-<!-- .GUI: this.gui@4.4.5 from npm (neurons-me/GUI main @48bd8f4; GUI.OpenStreetMap since 4.1.0), SRI-pinned below;
+<!-- .GUI: this.gui@4.5.1 from npm (neurons-me/GUI main @48bd8f4; GUI.OpenStreetMap since 4.1.0), SRI-pinned below;
      port-gui.js also re-checks its sha256 in the browser before the page runs (same as the kernel).
      The previous self-hosted branch build (vendor/this.gui-ed06869.umd.js) is kept in the repo, unused. -->
-<script src="https://cdn.jsdelivr.net/npm/this.gui@4.4.5/dist/this.gui.umd.js" integrity="sha384-VHXWVjH6v0Gm95tlBwrpUMvDh+qemyoMyZO7qU+rhKP8uw4jaVAZ6e78JF9q5/BS" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/this.gui@4.5.1/dist/this.gui.umd.js" integrity="sha384-l+5jdm+bMqjo9fIefuAYw5kT1GYcTsorbSunyj9uERbkGQAzcm0/LhcSH2ICpjDj" crossorigin="anonymous"></script>
 <style>
   /* Page shell only. GUI.OpenStreetMap themes the basemap, pins, legend, chips, pin list, controls and the traffic canvas
      from the page theme; the few page SVG layers below (flow edges, exit labels, spotlight) use the map's theme variables. */
@@ -78,7 +78,7 @@
 </head>
 <body>
 <div id="root"></div>
-<div id="boot-error">.GUI (this.gui@4.4.5) or React failed to load, so this page cannot render. The <a href="/.me/docs/Tests/veracruz-port.html" style="color:inherit">classic page</a> runs without .GUI.</div>
+<div id="boot-error">.GUI (this.gui@4.5.1) or React failed to load, so this page cannot render. The <a href="/.me/docs/Tests/veracruz-port.html" style="color:inherit">classic page</a> runs without .GUI.</div>
 <!-- Basemap data: the existing output of veracruz-port/build_basemap.py (same geometry as basemap.svg), kept as data.
      GUI.OpenStreetMap presents it; the page only reads it into layers. -->
 <template id="basemap-tpl">
@@ -322,6 +322,6 @@
 </svg>
 </template>
 <script>if (!window.GUI || !window.React || !window.ReactDOM) document.getElementById("boot-error").style.display = "block";</script>
-<script type="module" src="/.me/docs/Tests/veracruz-port/port-gui.js?v=sib3"></script>
+<script type="module" src="/.me/docs/Tests/veracruz-port/port-gui.js?v=qr1"></script>
 </body>
 </html>
