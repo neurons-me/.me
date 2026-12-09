@@ -17,7 +17,7 @@
   <meta name="twitter:description" content="Documentation for .me: a semantic identity runtime for owning your knowledge graph." />
   <meta name="twitter:image" content="https://neurons-me.github.io/.me/docs/assets/card-me.webp" />
   <meta name="twitter:image:alt" content=".me: three nodes on one path" />
-  <!-- .GUI (this.gui@4.5.1) renders this page from the static markup below (/.me/assets/landing-gui/landing-gui.js); the static page stays as the no-JS / CDN-failure fallback.
+  <!-- .GUI (this.gui@4.5.2) renders this page from the static markup below (/.me/assets/landing-gui/landing-gui.js); the static page stays as the no-JS / CDN-failure fallback.
        Page-scoped theme keys, neurons.me, dark by default. -->
   <script>
     window.__thisGuiThemeScope = { scopeId: "me-docs", themeModeKey: "me-docs.themeMode", themeIdKey: "me-docs.themeId", defaultMode: "dark" };
@@ -33,8 +33,8 @@
   <script src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
 <!-- .GUI's icons (Material Symbols Rounded): what its own components draw with (QR.me's panel: close, QR settings) -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/this.gui@4.5.1/dist/material-symbols.css" integrity="sha384-dvUfVVY6nb2ef6F+dRTsSozZpefoOvMox4Ay4fQP86bSU+6yHovoYYKaRtwS+mca" crossorigin="anonymous"/>
-  <script src="https://cdn.jsdelivr.net/npm/this.gui@4.5.1/dist/this.gui.umd.js" integrity="sha384-l+5jdm+bMqjo9fIefuAYw5kT1GYcTsorbSunyj9uERbkGQAzcm0/LhcSH2ICpjDj" crossorigin="anonymous"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/this.gui@4.5.2/dist/material-symbols.css" integrity="sha384-dvUfVVY6nb2ef6F+dRTsSozZpefoOvMox4Ay4fQP86bSU+6yHovoYYKaRtwS+mca" crossorigin="anonymous"/>
+  <script src="https://cdn.jsdelivr.net/npm/this.gui@4.5.2/dist/this.gui.umd.js" integrity="sha384-eTLpBB1No3QmGIn4Ierf0RRmEQPeBzix6KE9aP/ZFG0d5vzAvF5ZR6dLsyDAFlXm" crossorigin="anonymous"></script>
   <!-- .me syntax colours for the inline .me expressions in card descriptions (shared: /.me/assets/me-syntax/) -->
   <link rel="stylesheet" href="/.me/assets/me-syntax/me-syntax.css">
   <script src="/.me/assets/me-syntax/me-syntax.js"></script>
@@ -507,7 +507,7 @@
   </footer>
 </div>
 <div id="root"></div>
-<script src="/.me/assets/landing-gui/landing-gui.js?v=62" onerror="document.documentElement.classList.remove('gui-boot')"></script>
+<script src="/.me/assets/landing-gui/landing-gui.js?v=63" onerror="document.documentElement.classList.remove('gui-boot')"></script>
 <!-- Static fallback only: the standalone SearchBar bundle, loaded when .GUI did not render the page. -->
 <script>
   if (!document.documentElement.classList.contains("gui-on")) {

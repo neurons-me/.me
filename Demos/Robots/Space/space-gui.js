@@ -1,4 +1,4 @@
-// Autonomous Robotics in Space: .GUI page (this.gui@4.5.1, SRI-pinned in index.html, sha256-checked below)
+// Autonomous Robotics in Space: .GUI page (this.gui@4.5.2, SRI-pinned in index.html, sha256-checked below)
 // over the real, unmodified this.me@4.2.0 kernel from npm (jsDelivr, unpkg fallback; sha256-checked below before import).
 //
 // Who owns what:
@@ -13,8 +13,8 @@ import * as M from "./space-model.js";
 
 const KERNEL = { version: "4.2.0", label: "this.me@4.2.0", build: "from npm (unmodified)", sha256: "8cc94d5273b05728713e7c06bcba6ab0d88c85d2a748dc885e7bca745605a61a",
   urls: ["https://cdn.jsdelivr.net/npm/this.me@4.2.0/dist/me.es.js", "https://unpkg.com/this.me@4.2.0/dist/me.es.js"] };
-const GUI_PIN = { label: "this.gui@4.5.1", repo: "https://github.com/neurons-me/GUI", npm: "https://www.npmjs.com/package/this.gui/v/4.5.1",
-  url: "https://cdn.jsdelivr.net/npm/this.gui@4.5.1/dist/this.gui.umd.js", sha256: "58bda7881ee2bcd861bc5f49fdfef5968b25bbf00e5093213ac5487e1b9001af" };
+const GUI_PIN = { label: "this.gui@4.5.2", repo: "https://github.com/neurons-me/GUI", npm: "https://www.npmjs.com/package/this.gui/v/4.5.2",
+  url: "https://cdn.jsdelivr.net/npm/this.gui@4.5.2/dist/this.gui.umd.js", sha256: "fd75d5617878220d3367954f0c7e228c6bce09a168b2584bddc14f836a924eda" };
 const SRC = "https://github.com/neurons-me/.me/blob/main/Demos/Robots/Space/";
 const BUILD_NOTES = "https://github.com/neurons-me/.me/tree/main/Demos/Robots/Space";
 
