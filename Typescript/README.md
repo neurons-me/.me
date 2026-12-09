@@ -146,6 +146,10 @@ You can also create a kernel from an explicit seed:
 const me = Me("already-derived-seed");
 ```
 
+With no seed, `Me()` is the void seed: one fixed public name (`"this.me/anonymous:v1"`), the same
+identity everywhere, nothing random and nothing stored. Each instance keeps its own tree, but anyone can derive
+that identity, so it proves nothing. Pass your own seed when you need your own root.
+
 The callable kernel can still be reseeded later with the same math:
 
 ```ts

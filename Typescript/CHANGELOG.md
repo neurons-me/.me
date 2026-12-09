@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Breaking — `new ME()` is the void seed, one public constant.** With no seed (`new ME()`, `new ME(undefined)`,
+  `new ME(null)`) the kernel uses `ANONYMOUS_SEED = "this.me/anonymous:v1"` (defined in `src/me.ts`, not exported from the package entry) instead of
+  generating a random 32-byte seed and keeping it in plaintext `localStorage` (`this.me.seed:v1`). Every runtime
+  gets the same `identityHash`; each instance still keeps its own tree. The kernel now reads and writes no storage
+  for seeds; a value an older version left under `this.me.seed:v1` is ignored, not deleted. The void identity,
+  like any public seed, proves nothing: anyone can derive it and sign as it. Randomness is explicit:
+  `new ME(randomHex)`. Migration: code that relied on a per-browser anonymous identity must generate and keep its
+  own seed. Covered by `tests/Security/seed-persistence.test.ts` (void == undefined == null, `"a"`, `"b"`, `"c"`,
+  `"ab"` deterministic and distinct, separate state, no storage). Checked against monad (vitest) and GUI
+  (`test:runtime`, browser tests included). Docs: `docs/Seed.md`.
 - **Exported:** the audience API that 4.2.1–4.4.0 had in `src/audience.ts` but did not export: `sealAudience`,
   `openAudience`, `audienceId`, `canonicalize`, `group`, `minus` (named exports, and `sealAudience`/`openAudience`/
   `audienceId` on the default export), plus their types. No behavior change; covered by

@@ -12,11 +12,11 @@
 //   afterwards from a real kernel instance, debounced, and only when an active name exists.
 // The kernel is the unmodified this.me 4.2.1 through window.MeKernel (assets/me-kernel, sha256 checked); identity is read
 // from me[Symbol.for("me.identity")] → { hash, expression }.
-// Which .me is "running here": the last input typed into that is not empty; with none, the anonymous .me of this browser.
-// Anonymous: same path as the kernel's `new ME()` — reuse localStorage["this.me.seed:v1"] if present, otherwise
-// generate 32 random bytes, persist that key once, and derive identityHash from it. The intro QR/Hash always shows
-// this anonymous identity (there is no intro Seed field). Determinism and Sensitivity have their own seed inputs.
-// The anonymous seed itself is never displayed — only the public identityHash and QR.
+// Which .me is "running here": the last input typed into that is not empty; with none, the void .me.
+// Void: the kernel's `new ME()` from the release after 4.5.0 — one public constant seed, ANONYMOUS_SEED
+// ("this.me/anonymous:v1"): nothing random, nothing stored, the same identityHash in every browser. The page passes it
+// explicitly (new ME(ANON_SEED)) so the 4.2.1 kernel it loads gives the same identity. The intro QR/Hash always shows
+// this void identity (there is no intro Seed field). Determinism and Sensitivity have their own seed inputs.
 // Explicit and compound seeds are never persisted by the kernel. Typed values stay in the masked fields only: they
 // are never shown, logged or stored. Only public data is kept: identityHash, the expression (username), and for a
 // held name the public key and namespace returned by a real prove() call.
@@ -25,7 +25,7 @@
   var G = window.GUI, R = window.React;
   if (!G || !R) return;
   var h = R.createElement, MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
-  var SEED_KEY = "this.me.seed:v1", ID = Symbol.for("me.identity");
+  var ANON_SEED = "this.me/anonymous:v1", ID = Symbol.for("me.identity");
   var ROOT_NS = (location.hostname || "neurons-me.github.io").replace(/^www\./, "");
   var IDENTITY_HASH_DOMAIN = "this.me/identity:v1::";
   var COMPOUND_SEED_DOMAIN = "me.seed/compound:v1::";
@@ -144,28 +144,12 @@
     for (var i = order.length - 1; i >= 0; i--) if (typed[order[i]]) return typed[order[i]];
     return anon;
   }
-  function hasStoredAnon() { try { return !!window.localStorage && Object.prototype.hasOwnProperty.call(window.localStorage, SEED_KEY); } catch (e) { return false; } }
-  function freshHex() { var b = new Uint8Array(32); crypto.getRandomValues(b); var s = ""; for (var i = 0; i < b.length; i++) s += b[i].toString(16).padStart(2, "0"); return s; }
-  function readStoredAnonSeed() {
-    try {
-      if (!window.localStorage) return null;
-      var stored = window.localStorage.getItem(SEED_KEY);
-      return stored === null ? null : stored;
-    } catch (e) { return null; }
-  }
-  // Kernel path for anonymous new ME(): readStoredSeed() ?? generateSeed(), then persistSeed once.
-  // The raw seed stays in this closure and in localStorage under SEED_KEY. It is never put on a
-  // live object, in the DOM, or on window.MeLive — only the identityHash is public.
+  // Kernel path for the void new ME(): the public constant seed. Nothing is read from or written to storage.
   var anonIdentity = null;
   function ensureAnonIdentity() {
     if (anonIdentity && anonIdentity.hash) return anonIdentity;
-    var seed = readStoredAnonSeed();
-    if (seed === null) {
-      seed = freshHex();
-      try { window.localStorage.setItem(SEED_KEY, seed); } catch (e) {}
-    }
-    anonIdentity = { state: "ok", source: "anonymous", hash: identityHashOf(seed), expression: null,
-      prove: { ok: false, error: "ACTIVE_EXPRESSION_REQUIRED" }, reused: hasStoredAnon() };
+    anonIdentity = { state: "ok", source: "anonymous", hash: identityHashOf(ANON_SEED), expression: null,
+      prove: { ok: false, error: "ACTIVE_EXPRESSION_REQUIRED" } };
     return anonIdentity;
   }
   function kernel() { return window.MeKernel ? window.MeKernel.load() : Promise.reject(new Error("kernel loader missing (assets/me-kernel)")); }
@@ -180,7 +164,7 @@
     if (anonStarted) return; anonStarted = true;
     var local = ensureAnonIdentity();
     anon = local; emit();
-    kernel().then(function (ME) { return facts(new ME(), "anonymous", { reused: hasStoredAnon() }); })
+    kernel().then(function (ME) { return facts(new ME(ANON_SEED), "anonymous"); })
       .then(function (f) {
         if (f && local && f.hash && local.hash && f.hash !== local.hash) f = Object.assign({}, f, { hash: local.hash });
         if (f) { anon = f; emit(); }
@@ -212,7 +196,7 @@
   function statusOf(L) {
     if (L.source === "seed") return "seed typed here · not stored";
     if (L.source === "compound") return "held as " + L.expression + " · not stored";
-    return L.expression ? "held as " + L.expression : L.reused ? "anonymous · seed kept by this browser" : "anonymous · this page load only, not stored";
+    return L.expression ? "held as " + L.expression : "void · the public seed, same everywhere, not stored";
   }
   function proveOf(L) {
     var p = L.prove || {};
@@ -1000,9 +984,9 @@
   function MeCtorRecap() {
     var tok = useCtorTokens(), bind = tok.bind;
     var lines = [
-      { comment: "// anonymous seed, reused or generated", parts: [
+      { comment: "// the void seed: one public constant", parts: [
         { t: "new ", cls: "mes-kw" },
-        { t: "ME()", k: "anon", cls: "mes-root", label: "new ME() — the anonymous root QR" }
+        { t: "ME()", k: "anon", cls: "mes-root", label: "new ME() — the void root QR" }
       ] },
       { comment: "// literal seed", parts: [
         { t: "new ", cls: "mes-kw" },
@@ -1041,5 +1025,5 @@
   }
 
   window.LandingLive = Object.assign(window.LandingLive || {}, { MeLive: MeLive, MeTerm: MeTerm, MeSeedInput: MeSeedInput, MeSeedDemo: MeSeedDemo, MeCtorRecap: MeCtorRecap, MeCtorIntro: MeCtorIntro });
-  window.MeLive = { get state() { var L = current(); return { state: L.state, source: L.source, hash: L.hash, expression: L.expression, reused: L.reused, prove: L.prove && { ok: L.prove.ok, pending: L.prove.pending, error: L.prove.error, publicKey: L.prove.publicKey, namespace: L.prove.namespace } }; }, start: startAnon, identityHashOf: identityHashOf, compoundSeedOf: compoundSeedOf };
+  window.MeLive = { get state() { var L = current(); return { state: L.state, source: L.source, hash: L.hash, expression: L.expression, prove: L.prove && { ok: L.prove.ok, pending: L.prove.pending, error: L.prove.error, publicKey: L.prove.publicKey, namespace: L.prove.namespace } }; }, start: startAnon, identityHashOf: identityHashOf, compoundSeedOf: compoundSeedOf };
 })();

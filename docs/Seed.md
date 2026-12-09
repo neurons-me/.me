@@ -9,7 +9,7 @@ mepath:
 crumb: Seed
 scripts:
   - /assets/me-kernel/me-kernel.js?v=1
-  - /assets/me-live/me-live.js?v=39
+  - /assets/me-live/me-live.js?v=40
 related:
   - me.html
   - Primitives.html
@@ -41,7 +41,7 @@ Change one character, and the Hash changes completely.
 <div data-live="MeSeedInput" data-mode="compound">
 <div data-me-ctor-fallback>
 <h3 id="the-three-constructors">The three constructors</h3>
-<pre><code class="language-ts">new ME()                  // anonymous seed, reused or generated
+<pre><code class="language-ts">new ME()                  // the void seed: one public constant
 new ME("seed")            // literal seed
 new ME(username, secret)  // compound seed, derived
 </code></pre>
@@ -94,11 +94,25 @@ An existing kernel can be re-seeded the same way at runtime through the internal
 
 This is one way to obtain a seed, not the only one. In this form the name and the secret are the recipe for the seed: whoever knows both can rebuild it, and changing the secret changes the identity. That is different from a name that *identifies* and a secret that *unlocks* a root created earlier (see [Recoverable identity](#a-generated-identity-recoverable-by-phrase) below).
 
-### `new ME()` — anonymous seed
+### `new ME()` — the void seed
 
-With no arguments, the kernel reuses the seed already in memory, then `localStorage` under `DEFAULT_SEED_STORAGE_KEY = "this.me.seed:v1"`, or generates one with `generateSeed()`: 32 bytes from `crypto.getRandomValues`, hex-encoded. If secure randomness is unavailable it throws instead of falling back. It then tries to persist that seed so the same browser origin keeps it after a reload.
+With no seed, the kernel uses one fixed, public name: `ANONYMOUS_SEED = "this.me/anonymous:v1"`. `new ME()`, `new ME(undefined)` and `new ME(null)` are the same seed. Nothing is random and nothing is stored: every runtime, on every device, gets the same `identityHash`.
 
-**Anonymous** means no identity recognized by others has been established yet, not that the seed is ephemeral. If `localStorage` is unavailable, the seed lives only in memory for the process.
+```ts
+new ME()        // void:  identityHash of "this.me/anonymous:v1"
+new ME(null)    // void, the same hash
+new ME("a")     // the hash of "a"
+new ME("b")     // the hash of "b"
+new ME("ab")    // the hash of "ab", unrelated to "a" and "b"
+```
+
+**The same identity is not the same tree.** Two `new ME()` share the hash, but each instance keeps its own memories: a write in one is not visible in the other.
+
+**The void identity proves nothing.** Anyone can derive it, and anyone can produce its `prove()` signatures, so it is a local tree to look and compute with, never a credential. The same holds for any public seed (`"a"`, a name, a word): a namespace that accepts such an identity cannot tell who signed, so a claim made with it protects nothing. Randomness is explicit and the caller's: `new ME(randomHex)`.
+
+The root is constant; the tree is not. A runtime that needs its own universe gives the kernel its own seed, as the monad does with `SEED` at start.
+
+Earlier versions (up to 4.5.0) generated a random 32-byte seed for `new ME()` and kept it in plaintext `localStorage` under `this.me.seed:v1`, so each browser origin had its own anonymous identity. The kernel no longer reads or writes that key; a value an older version left there is ignored, not deleted.
 
 ---
 
@@ -134,24 +148,22 @@ In `createCleakerSession`, if no `identityRootHex` is passed, the session falls 
 
 ## Storage: what the kernel persists
 
+Nothing. The kernel never writes a seed anywhere.
+
 ```ts
+export const ANONYMOUS_SEED = "this.me/anonymous:v1";
+
 function resolveSeed(seed: unknown): string {
   const normalized = normalizeSeedInput(seed);
-  // Explicit seed (literal, or compound from deriveCompoundSeed): return it,
-  // never write it to DEFAULT_SEED_STORAGE_KEY.
-  if (normalized !== undefined) return normalized;
-
-  // Anonymous fallback only.
-  const resolved = readStoredSeed() ?? generateSeed();
-  persistSeed(resolved);
-  return resolved;
+  if (normalized !== undefined) return normalized;   // explicit: literal, or compound
+  return ANONYMOUS_SEED;                              // void: deterministic, never stored, never random
 }
 ```
 
-- An explicit seed, literal or compound, is returned directly. It is not written to `localStorage`, and it does not replace the in-memory anonymous seed either, so a later `new ME()` can never pick it up.
-- Only the anonymous path calls `persistSeed()`.
+- An explicit seed, literal or compound, is returned directly and never written to `localStorage`.
+- With no seed, the void constant is returned. No storage is read or written.
 
-Earlier versions passed every seed through `persistSeed(resolved)`, which wrote explicit seeds, including compound seeds, in plaintext to the single shared slot `this.me.seed:v1`, readable by any script on the same origin. That was changed in commit `4b46d1d` and is covered by `tests/Security/seed-persistence.test.ts`. An anonymous seed stored by an older version is still read from the same key, so no migration is needed.
+History: versions before commit `4b46d1d` wrote every seed, explicit and compound included, in plaintext to the shared slot `this.me.seed:v1`. After `4b46d1d` only the anonymous random seed was written there. Since `90832cb` (unreleased after 4.5.0) nothing is. Covered by `tests/Security/seed-persistence.test.ts`.
 
 Keeping an explicit root between sessions is the caller's job, in encrypted form: for example `wrapIdentityRoot` / `unwrapIdentityRoot`, as the `.GUI` vault does.
 
@@ -211,8 +223,8 @@ A seed by itself proves nothing to anyone else — it's just math you can run al
 
 - The seed is the root a `.me` kernel starts from. `identityHash` and the `prove()` signing key are derived from it.
 - Randomness can create a root once; determinism reproduces its results from that root. Both are used.
-- `new ME("text")` uses the text as-is: fine for examples, not private. `new ME(who, secret)` derives the seed with `deriveCompoundSeed`. `new ME()` reuses or generates an anonymous random seed.
-- Only the anonymous seed is persisted by the kernel. Explicit and compound seeds are never written to `localStorage`.
+- `new ME("text")` uses the text as-is: fine for examples, not private. `new ME(who, secret)` derives the seed with `deriveCompoundSeed`. `new ME()` is the void seed, one public constant: the same identity everywhere, a separate tree per instance.
+- The kernel persists no seed. Randomness, and keeping a root between sessions (encrypted), are the caller's.
 - A phrase-generated root (the `.GUI` registration) is created once from randomness, reproduced from the same 12 words, and unlocked locally by a password. Name + secret is a different mechanism, where the two strings are the recipe.
 - The seed does not encrypt secret branches. v3 depends on the scope secrets; v4 also requires an unlocked identity root, which is separate from the seed.
 - Tying a seed to a namespace others can verify is a separate, optional step.
