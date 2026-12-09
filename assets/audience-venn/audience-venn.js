@@ -1,9 +1,10 @@
-/*! audience-venn 1.0.0 · a live OR audience on the real this.me 5.0.0 · MIT · neurons.me
+/*! audience-venn 1.1.0 · a live OR audience on the real this.me 5.0.0 · MIT · neurons.me
  * Three identities (ana, bob, eve) around one content key. Toggling a circle changes the audience; every change runs, in
  * this browser, the unmodified this.me 5.0.0 from npm (window.MeKernel: jsDelivr, unpkg fallback, sha256 checked before
  * import): one P-256 key pair per party (ME.generateP256KeyPair, made once), a fresh random content key, one
  * ME.wrapSecretV1 per member (OR), then every party tries ME.unwrapSecretV1. Members open their own wrap; non-members try
  * a member's wrap with their own key and the kernel's real error is shown. Nothing on the figure is pre-computed.
+ * The kernel version and its sha256 check are stated once on the page (the kernel line); the log shows only the calls.
  * Markup: <div class="audience-venn"></div> on a gui-doc page loading /assets/me-kernel/me-kernel.js; landing-gui.js
  * mounts window.AudienceVenn in its place.
  */
@@ -87,7 +88,7 @@
       h("path", { d: "M6 14 V9 a8 8 0 0 1 16 0 V14", fill: "none", stroke: any ? P : TX2, strokeWidth: 3 }),
       h("rect", { x: 1, y: 14, width: 26, height: 20, rx: 4, fill: any ? P : TX2 }),
       h("circle", { cx: 14, cy: 23, r: 2.6, fill: "var(--mui-palette-background-paper, #fff)" }));
-    var log = h("pre", { className: "av-log", "aria-live": "polite" }, res ? [h("span", { key: "h", className: "dim" }, st + "\n")].concat(res.log.map(function (l, i) { return h("span", { key: i, className: l.c }, l.t + "\n"); })) : st);
+    var log = h("pre", { className: "av-log", "aria-live": "polite" }, res ? res.log.map(function (l, i) { return h("span", { key: i, className: l.c }, l.t + "\n"); }) : st);
     return h("figure", { className: "av" + (compact ? " av-compact" : ""), "data-compact": compact ? "1" : null, style: { margin: compact ? "0 0 12px" : "0 0 28px" } },
       h("svg", { style: compact ? { maxWidth: 300 } : null, viewBox: "40 10 440 330", role: "group", "aria-label": "OR audience: click a circle to add or remove that identity" }, circles, lock, labels),
       h("div", { className: "av-bar" }, NAMES.map(function (n) { return h("button", { key: n, type: "button", className: "av-btn", "aria-pressed": !!sel[n], onClick: function () { toggle(n); } }, (sel[n] ? "✓ " : "+ ") + n); })),
