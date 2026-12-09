@@ -26,7 +26,7 @@ view_content_category: "Docs"
 
 # ∪ Audiences
 
-Who can open a value: the set of keys that can decrypt it, not a list checked at the door.
+Who can open a value: the set of keys that can decrypt it.
 
 Kernel: **this.me 5.0.0** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.4.0** ([crates.io](https://crates.io/crates/this-me)) ⓘ
 {: .doc-kernel}
