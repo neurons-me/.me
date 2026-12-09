@@ -57,7 +57,7 @@ XAI_API_KEY=… npm run eval -- --adapter grok        # grok-4.7 via api.x.ai/v1
 | latency | median 2.97 s, max 25.0 s |
 
 These items are our own and few, so read the numbers as a smoke test, not a benchmark.
-OpenAI and xAI have not been evaluated yet (no key). The xAI card on the LLMS page stores the visitor's key in `localStorage` under `llms-xai-key`, the same way the Meta demo stores `llms-meta-key`, and sends it only in the `Authorization` header.
+OpenAI and xAI have not been evaluated yet (no key). The Grok page (`LLMS/Grok/`) replays a precomputed FullTrailer yard run and, in live mode, stores the visitor's key in `localStorage` under `llms-xai-key`, the same way the Meta demo stores `llms-meta-key`.
 
 ## Open issues
 - Path naming: in Spanish, the model keeps Spanish keys (`inventario`, `perfil.publico`,

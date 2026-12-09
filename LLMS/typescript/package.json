@@ -14,7 +14,7 @@
   "engines": { "node": ">=23.6" },
   "scripts": {
     "test": "node --test \"tests/*.test.ts\"",
-    "build": "node build-card.mjs",
+    "build": "node build-grok.mjs",
     "eval": "node eval/run.ts",
     "prepack": "rm -rf spec && mkdir -p spec/prompt spec/eval && cp ../ops.schema.json ../grammar.md spec/ && cp ../prompt/* spec/prompt/ && cp ../eval/eval.jsonl spec/eval/"
   },
