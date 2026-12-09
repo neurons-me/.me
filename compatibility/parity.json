@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractRevision": 2,
+  "contractRevision": 3,
   "reference": {
     "implementation": "Typescript",
     "version": "4.0.1",
@@ -39,7 +39,7 @@
       "tests": [
         "seed_ladder_contract"
       ],
-      "note": "Void (no seed) = ANONYMOUS_SEED, '' (refused for proofs), a, b, c, ab, abc, ñ, 0xab: identityHash, proof key, message and signature at a fixed timestamp. Fixture from TypeScript src/me.ts via compatibility/generate-seed-vectors.ts."
+      "note": "Void (no seed) = ANONYMOUS_SEED, '' (refused for proofs), a, b, c, ab, abc, \u00f1, 0xab: identityHash, proof key, message and signature at a fixed timestamp. Fixture from TypeScript src/me.ts via compatibility/generate-seed-vectors.ts."
     },
     {
       "id": "wrapped-keys",
@@ -96,6 +96,14 @@
       "status": "pending",
       "tests": [],
       "note": "Rust is not a drop-in backend for monad.ai."
+    },
+    {
+      "id": "snapshot-redaction",
+      "status": "contract-covered",
+      "tests": [
+        "snapshot_redaction_contract"
+      ],
+      "note": "Source-generated TS redaction and locked/reopened observations; Rust formatVersion 2 redacts session keys and encrypts protected memory payloads. Full TS/Rust snapshot codec interoperability remains v4-snapshot-migration, not claimed here."
     }
   ]
 }

@@ -781,13 +781,15 @@ fn owner_snapshot_keeps_encrypted_secret_blob_not_public_redaction() {
 
     let snapshot = kernel.export_snapshot();
     let inspect = kernel.inspect();
-    let restored = Kernel::hydrate(snapshot.clone()).unwrap();
+    let mut restored = Kernel::hydrate(snapshot.clone()).unwrap();
 
     assert!(matches!(
         &snapshot.memories[1].value,
         Value::String(blob) if blob.starts_with("b64u:")
     ));
     assert_eq!(inspect.memories[1].value, Value::from("****"));
+    assert_eq!(restored.read("wallet.note"), None);
+    restored.secret("wallet", "alpha").unwrap();
     assert_eq!(restored.read("wallet.note"), Some(&Value::from("private")));
 }
 
@@ -1016,7 +1018,7 @@ fn noise_scope_replays_through_snapshot_hydration() {
 
     let restored = Kernel::hydrate(kernel.export_snapshot()).unwrap();
 
-    assert_eq!(restored.memories(), kernel.memories());
+    assert_eq!(restored.memories(), kernel.export_snapshot().memories);
     assert!(restored.is_noise_scope("wallet"));
     assert_eq!(
         restored.read_public("wallet.balance"),
@@ -1739,10 +1741,12 @@ fn secret_scope_replays_through_snapshot_hydration() {
     kernel.postulate("wallet.balance", 100_u64).unwrap();
     kernel.postulate("profile.name", "Jabellae").unwrap();
 
-    let restored = Kernel::hydrate(kernel.export_snapshot()).unwrap();
+    let mut restored = Kernel::hydrate(kernel.export_snapshot()).unwrap();
 
-    assert_eq!(restored.memories(), kernel.memories());
+    assert_eq!(restored.memories(), kernel.export_snapshot().memories);
     assert!(restored.is_secret_scope("wallet"));
+    assert_eq!(restored.read("wallet.balance"), None);
+    restored.secret("wallet", "vault-key").unwrap();
     assert_eq!(restored.read("wallet.balance"), Some(&Value::from(100_u64)));
     assert_eq!(restored.read_public("wallet.balance"), None);
     assert_eq!(
@@ -1752,7 +1756,7 @@ fn secret_scope_replays_through_snapshot_hydration() {
 }
 
 #[test]
-fn owner_snapshot_preserves_secret_material_for_hydration() {
+fn snapshot_requires_explicit_secret_and_noise_resupply() {
     let mut kernel = Kernel::new();
 
     kernel.secret("wallet", "alpha").unwrap();
@@ -1760,7 +1764,12 @@ fn owner_snapshot_preserves_secret_material_for_hydration() {
     kernel.secret("wallet.hidden", "beta").unwrap();
     kernel.postulate("wallet.hidden.seed", "beta-seed").unwrap();
 
-    let restored = Kernel::hydrate(kernel.export_snapshot()).unwrap();
+    let mut restored = Kernel::hydrate(kernel.export_snapshot()).unwrap();
+
+    assert_eq!(restored.read("wallet.hidden.seed"), None);
+    restored.secret("wallet", "alpha").unwrap();
+    restored.noise("wallet.hidden", "noise-A").unwrap();
+    restored.secret("wallet.hidden", "beta").unwrap();
 
     assert_eq!(
         restored.effective_secret("wallet.hidden.seed").unwrap(),
@@ -1785,14 +1794,7 @@ fn hydration_rejects_tampered_secret_material() {
 
     let error = Kernel::hydrate(snapshot).expect_err("secret material tampering must fail");
 
-    assert!(matches!(
-        error,
-        KernelError::HydrationHashMismatch {
-            path,
-            expected: _,
-            actual: _
-        } if path == vec!["wallet".to_string()]
-    ));
+    assert!(matches!(error, KernelError::HydrationHashMismatch { .. }));
 }
 
 #[test]

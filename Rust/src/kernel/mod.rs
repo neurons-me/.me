@@ -106,6 +106,8 @@ pub struct OperatorDefinition {
 
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct Snapshot {
+    /// Version 2 contains topology placeholders, never session secrets.
+    pub format_version: u32,
     pub memories: Vec<Memory>,
     pub local_secrets: BTreeMap<Path, String>,
     pub local_noises: BTreeMap<Path, String>,
@@ -301,6 +303,8 @@ pub struct Kernel {
     noise_scopes: BTreeSet<Path>,
     local_secrets: BTreeMap<Path, String>,
     local_noises: BTreeMap<Path, String>,
+    locked_scopes: BTreeSet<Path>,
+    locked_noises: BTreeSet<Path>,
     key_spaces: BTreeMap<String, StoredWrappedKey>,
     recipient_keyring: BTreeMap<String, P256PrivateKey>,
     derivations: BTreeMap<Path, DerivationRecord>,
@@ -354,6 +358,8 @@ impl Default for Kernel {
             noise_scopes: BTreeSet::new(),
             local_secrets: BTreeMap::new(),
             local_noises: BTreeMap::new(),
+            locked_scopes: BTreeSet::new(),
+            locked_noises: BTreeSet::new(),
             key_spaces: BTreeMap::new(),
             recipient_keyring: BTreeMap::new(),
             derivations: BTreeMap::new(),
@@ -734,44 +740,42 @@ impl Kernel {
         if noise.trim().is_empty() {
             return Err(KernelError::EmptyNoise);
         }
-
         let path = path.into_path().map_err(KernelError::InvalidPath)?;
         if path.is_empty() {
             return Err(KernelError::EmptyPath);
         }
-
-        let path_for_noise = path.clone();
-        let memory_index = self.memories.len();
-        self.local_noises
-            .insert(path_for_noise.clone(), noise.trim().to_string());
-        self.commit_memory(
-            path,
-            Some("~".to_string()),
-            Value::String("***".to_string()),
-        )?;
-        Ok(&self.memories[memory_index])
+        let mut next = self.clone();
+        let was_locked = next.locked_noises.remove(&path);
+        next.local_noises
+            .insert(path.clone(), noise.trim().to_string());
+        if was_locked {
+            next.reopen_protected_memories()?;
+        }
+        let index = next.memories.len();
+        next.commit_memory(path, Some("~".to_string()), Value::from("***"))?;
+        *self = next;
+        Ok(&self.memories[index])
     }
 
     pub fn secret(&mut self, path: impl IntoPath, secret: &str) -> Result<&Memory, KernelError> {
         if secret.trim().is_empty() {
             return Err(KernelError::EmptySecret);
         }
-
         let path = path.into_path().map_err(KernelError::InvalidPath)?;
         if path.is_empty() {
             return Err(KernelError::EmptyPath);
         }
-
-        let path_for_secret = path.clone();
-        let memory_index = self.memories.len();
-        self.local_secrets
-            .insert(path_for_secret.clone(), secret.trim().to_string());
-        self.commit_memory(
-            path,
-            Some("_".to_string()),
-            Value::String("***".to_string()),
-        )?;
-        Ok(&self.memories[memory_index])
+        let mut next = self.clone();
+        let was_locked = next.locked_scopes.remove(&path);
+        next.local_secrets
+            .insert(path.clone(), secret.trim().to_string());
+        if was_locked {
+            next.reopen_protected_memories()?;
+        }
+        let index = next.memories.len();
+        next.commit_memory(path, Some("_".to_string()), Value::from("***"))?;
+        *self = next;
+        Ok(&self.memories[index])
     }
 
     pub fn pointer(
@@ -937,9 +941,20 @@ impl Kernel {
 
     pub fn export_snapshot(&self) -> Snapshot {
         Snapshot {
+            format_version: 2,
             memories: self.memories.clone(),
-            local_secrets: self.local_secrets.clone(),
-            local_noises: self.local_noises.clone(),
+            local_secrets: self
+                .local_secrets
+                .keys()
+                .cloned()
+                .map(|p| (p, "***".into()))
+                .collect(),
+            local_noises: self
+                .local_noises
+                .keys()
+                .cloned()
+                .map(|p| (p, "***".into()))
+                .collect(),
             key_spaces: self.key_spaces.clone(),
             operators: self.operators.clone(),
         }
@@ -950,6 +965,24 @@ impl Kernel {
         kernel.operators.extend(snapshot.operators.clone());
         kernel.key_spaces = snapshot.key_spaces.clone();
         let mut expected_prev_hash = None;
+        let mut legacy_effective_secrets = Vec::new();
+        let redacted = snapshot.format_version >= 2;
+        if redacted {
+            kernel.local_secrets = snapshot.local_secrets.clone();
+            kernel.local_noises = snapshot.local_noises.clone();
+            kernel.locked_scopes = snapshot
+                .local_secrets
+                .iter()
+                .filter(|(_, v)| *v == "***")
+                .map(|(p, _)| p.clone())
+                .collect();
+            kernel.locked_noises = snapshot
+                .local_noises
+                .iter()
+                .filter(|(_, v)| *v == "***")
+                .map(|(p, _)| p.clone())
+                .collect();
+        }
 
         for (index, memory) in snapshot.memories.into_iter().enumerate() {
             if memory.prev_hash != expected_prev_hash {
@@ -966,6 +999,19 @@ impl Kernel {
                 .and_then(|operator| kernel.operator_kind(operator))
                 .map(ToOwned::to_owned);
             if operator_kind.as_deref() == Some("secret") {
+                if redacted {
+                    kernel
+                        .local_secrets
+                        .entry(memory.path.clone())
+                        .or_insert_with(|| "***".into());
+                    if kernel
+                        .local_secrets
+                        .get(&memory.path)
+                        .is_some_and(|s| s == "***")
+                    {
+                        kernel.locked_scopes.insert(memory.path.clone());
+                    }
+                }
                 if let Some(secret) = snapshot.local_secrets.get(&memory.path) {
                     kernel
                         .local_secrets
@@ -973,6 +1019,19 @@ impl Kernel {
                 }
             }
             if operator_kind.as_deref() == Some("noise") {
+                if redacted {
+                    kernel
+                        .local_noises
+                        .entry(memory.path.clone())
+                        .or_insert_with(|| "***".into());
+                    if kernel
+                        .local_noises
+                        .get(&memory.path)
+                        .is_some_and(|s| s == "***")
+                    {
+                        kernel.locked_noises.insert(memory.path.clone());
+                    }
+                }
                 if let Some(noise) = snapshot.local_noises.get(&memory.path) {
                     kernel
                         .local_noises
@@ -980,15 +1039,22 @@ impl Kernel {
                 }
             }
 
+            let effective_secret = kernel.compute_effective_secret(&memory.path);
+            if !redacted {
+                legacy_effective_secrets.push(effective_secret.clone());
+            }
             let expected = hash_memory(
                 &memory.path,
                 memory.operator.as_deref(),
                 memory.expression.as_ref(),
                 &memory.value,
-                &kernel.compute_effective_secret(&memory.path),
+                &effective_secret,
                 memory.prev_hash.as_deref(),
             );
-            if expected != memory.hash {
+            // Match TS's redacted export without rewriting historical hashes.
+            // An unavailable session key prevents recomputing a protected hash;
+            // check its ciphertext authentication when keys are resupplied.
+            if expected != memory.hash && !(redacted && kernel.has_locked_context(&memory.path)) {
                 return Err(KernelError::HydrationHashMismatch {
                     path: memory.path,
                     expected,
@@ -1014,6 +1080,49 @@ impl Kernel {
                 }
             }
             kernel.memories.push(memory);
+        }
+        // Explicit legacy imports may carry real keys. Verify their original chain first,
+        // then remove plaintext payloads before they can be exported again.
+        if !redacted {
+            let mut migrated = Vec::with_capacity(kernel.memories.len());
+            let mut prev_hash = None;
+            for (index, mut memory) in kernel.memories.clone().into_iter().enumerate() {
+                if kernel.is_under_secret_scope(&memory.path)
+                    && !matches!(memory.operator.as_deref(), Some("_" | "~" | "-"))
+                    && memory.expression != Some(Value::from("***"))
+                {
+                    let opened = kernel.open_memory(&memory)?;
+                    let payload = Value::Object(BTreeMap::from([
+                        ("__me_memory_payload_v1".into(), Value::Bool(true)),
+                        ("value".into(), opened.value),
+                        (
+                            "expression".into(),
+                            opened.expression.unwrap_or(Value::Null),
+                        ),
+                    ]));
+                    let nonce = random_blob_v3_nonce().ok_or(KernelError::RandomUnavailable)?;
+                    memory.value = Value::String(kernel.encrypt_secret_value_v3(
+                        memory.path.clone(),
+                        payload,
+                        nonce,
+                    )?);
+                    memory.expression = Some(Value::from("***"));
+                }
+                // Legacy unsafe records change when their expressions are sealed.
+                // Rechain that explicit migration; normal v2 exports keep hashes.
+                memory.prev_hash = prev_hash;
+                memory.hash = hash_memory(
+                    &memory.path,
+                    memory.operator.as_deref(),
+                    memory.expression.as_ref(),
+                    &memory.value,
+                    &legacy_effective_secrets[index],
+                    memory.prev_hash.as_deref(),
+                );
+                prev_hash = Some(memory.hash.clone());
+                migrated.push(memory);
+            }
+            kernel.memories = migrated;
         }
 
         Ok(kernel)
@@ -1126,7 +1235,29 @@ impl Kernel {
 
         let prev_hash = self.memories.last().map(|memory| memory.hash.clone());
         let effective_secret = self.compute_effective_secret(&path);
-        let stored_value = self.stored_value_for_memory(&path, operator.as_deref(), &value)?;
+        let protected = self.is_under_secret_scope(&path)
+            && !matches!(operator.as_deref(), Some("_" | "~" | "-"));
+        let already_sealed = protected
+            && expression == Some(Value::from("***"))
+            && matches!(&value, Value::String(blob) if blob.starts_with("b64u:"));
+        if protected && self.has_locked_context(&path) && !already_sealed {
+            return Err(KernelError::NoSecretContext(path));
+        }
+        let (stored_value, expression) = if protected && !already_sealed {
+            let payload = Value::Object(BTreeMap::from([
+                ("__me_memory_payload_v1".into(), Value::Bool(true)),
+                ("value".into(), value.clone()),
+                (
+                    "expression".into(),
+                    expression.clone().unwrap_or(Value::Null),
+                ),
+            ]));
+            let nonce = random_blob_v3_nonce().ok_or(KernelError::RandomUnavailable)?;
+            let blob = self.encrypt_secret_value_v3(path.clone(), payload, nonce)?;
+            (Value::String(blob), Some(Value::from("***")))
+        } else {
+            (value.clone(), expression)
+        };
         let hash = hash_memory(
             &path,
             operator.as_deref(),
@@ -1157,6 +1288,17 @@ impl Kernel {
     }
 
     fn apply_memory(&mut self, memory: &Memory) -> Result<(), KernelError> {
+        let decoded = if self.is_under_secret_scope(&memory.path)
+            && !matches!(memory.operator.as_deref(), Some("_" | "~" | "-"))
+        {
+            if self.has_locked_context(&memory.path) {
+                return Ok(());
+            }
+            self.open_memory(memory)?
+        } else {
+            memory.clone()
+        };
+        let memory = &decoded;
         let operator_kind = memory
             .operator
             .as_deref()
@@ -1186,6 +1328,10 @@ impl Kernel {
                     .retain(|scope, _| !path_starts_with(scope, &memory.path));
                 self.local_noises
                     .retain(|scope, _| !path_starts_with(scope, &memory.path));
+                self.locked_scopes
+                    .retain(|scope| !path_starts_with(scope, &memory.path));
+                self.locked_noises
+                    .retain(|scope| !path_starts_with(scope, &memory.path));
                 self.clear_derivations_by_prefix(&memory.path);
             }
             Some("identity") if memory.path.is_empty() => {
@@ -1196,8 +1342,17 @@ impl Kernel {
             }
             _ if self.is_under_secret_scope(&memory.path) => {
                 self.index.remove(&memory.path);
-                let value = self.value_for_private_index(memory)?;
-                self.private_index.insert(memory.path.clone(), value);
+                if operator_kind.as_deref() == Some("eval") {
+                    if let Some(expression) = expression_string_from_memory(memory) {
+                        self.register_derivation(
+                            memory.path.clone(),
+                            parent_path(&memory.path),
+                            expression,
+                        );
+                    }
+                }
+                self.private_index
+                    .insert(memory.path.clone(), memory.value.clone());
             }
             _ => {
                 self.index.insert(memory.path.clone(), memory.value.clone());
@@ -1238,7 +1393,7 @@ impl Kernel {
                     memory.path.clone(),
                     memory.operator.clone(),
                     Value::String("***".to_string()),
-                    memory.expression.clone(),
+                    Some(Value::from("***")),
                     true,
                 )?;
                 debug_assert_eq!(self.memories.len(), memory_index + 1);
@@ -1251,7 +1406,7 @@ impl Kernel {
                     memory.path.clone(),
                     memory.operator.clone(),
                     Value::String("***".to_string()),
-                    memory.expression.clone(),
+                    Some(Value::from("***")),
                     true,
                 )?;
                 debug_assert_eq!(self.memories.len(), memory_index + 1);
@@ -1322,44 +1477,50 @@ impl Kernel {
             .any(|scope| path_starts_with(path, scope))
     }
 
-    fn stored_value_for_memory(
-        &self,
-        path: &[String],
-        operator: Option<&str>,
-        value: &Value,
-    ) -> Result<Value, KernelError> {
-        if !self.should_encrypt_memory_value(path, operator, value) {
-            return Ok(value.clone());
-        }
-        let nonce = random_blob_v3_nonce().ok_or(KernelError::RandomUnavailable)?;
-        let blob = self.encrypt_secret_value_v3(path.to_vec(), value.clone(), nonce)?;
-        Ok(Value::String(blob))
+    fn has_locked_context(&self, path: &[String]) -> bool {
+        self.locked_scopes
+            .iter()
+            .chain(&self.locked_noises)
+            .any(|scope| path_starts_with(path, scope))
     }
 
-    fn should_encrypt_memory_value(
-        &self,
-        path: &[String],
-        operator: Option<&str>,
-        value: &Value,
-    ) -> bool {
-        operator.is_none()
-            && self.is_under_secret_scope(path)
-            && !matches!(value, Value::Pointer(_) | Value::Identity(_))
-    }
-
-    fn value_for_private_index(&self, memory: &Memory) -> Result<Value, KernelError> {
-        if !self.should_encrypt_memory_value(
-            &memory.path,
-            memory.operator.as_deref(),
-            &memory.value,
-        ) {
-            return Ok(memory.value.clone());
+    fn open_memory(&self, memory: &Memory) -> Result<Memory, KernelError> {
+        let mut opened = memory.clone();
+        if let Value::String(blob) = &memory.value {
+            if blob.starts_with("b64u:") {
+                let value = self
+                    .decrypt_secret_value_v3(memory.path.clone(), blob)?
+                    .ok_or_else(|| KernelError::SecretBlobDecryptFailed(memory.path.clone()))?;
+                if let Value::Object(ref payload) = value {
+                    if payload.get("__me_memory_payload_v1") == Some(&Value::Bool(true)) {
+                        opened.value = payload.get("value").cloned().ok_or_else(|| {
+                            KernelError::SecretBlobDecryptFailed(memory.path.clone())
+                        })?;
+                        opened.expression = payload
+                            .get("expression")
+                            .cloned()
+                            .filter(|v| *v != Value::Null);
+                        return Ok(opened);
+                    }
+                }
+                opened.value = value;
+                return Ok(opened);
+            }
         }
-        let Value::String(blob) = &memory.value else {
+        if memory.expression == Some(Value::from("***")) {
             return Err(KernelError::SecretBlobDecryptFailed(memory.path.clone()));
-        };
-        self.decrypt_secret_value_v3(memory.path.clone(), blob)?
-            .ok_or_else(|| KernelError::SecretBlobDecryptFailed(memory.path.clone()))
+        }
+        Ok(opened)
+    }
+
+    fn reopen_protected_memories(&mut self) -> Result<(), KernelError> {
+        self.private_index.clear();
+        for memory in self.memories.clone() {
+            if self.is_under_secret_scope(&memory.path) && !self.has_locked_context(&memory.path) {
+                self.apply_memory(&memory)?;
+            }
+        }
+        Ok(())
     }
 
     fn compute_effective_secret(&self, path: &[String]) -> String {

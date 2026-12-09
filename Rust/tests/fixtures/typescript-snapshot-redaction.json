@@ -1,0 +1,44 @@
+{
+  "sources": {
+    "Typescript/src/me.ts": "614e52123a3535756c95dbf8a7b412d7b6fee8f7abcea78d50e16710cbd76e2c",
+    "Typescript/src/core-write.ts": "684d957f80f59c62b264959cd6fce8b766a32aba884cbd0d0709c6a71d1e6a04",
+    "Typescript/src/core-snapshot.ts": "f609fae060b680de41aa29ab0734d9947173c66f9549ad54a26ee82a82ea7d82"
+  },
+  "vectors": [
+    {
+      "name": "scope",
+      "secret": "PUBLIC_TEST_SCOPE_KEY_842",
+      "noise": null,
+      "value": "PUBLIC_TEST_PRIVATE_VALUE_617",
+      "localSecrets": {
+        "wallet": "***"
+      },
+      "localNoises": {},
+      "expressions": [
+        "***",
+        "***"
+      ],
+      "locked": null,
+      "opened": "PUBLIC_TEST_PRIVATE_VALUE_617"
+    },
+    {
+      "name": "noise",
+      "secret": "PUBLIC_TEST_SCOPE_KEY_842",
+      "noise": "PUBLIC_TEST_NOISE_953",
+      "value": "PUBLIC_TEST_PRIVATE_VALUE_617",
+      "localSecrets": {
+        "wallet": "***"
+      },
+      "localNoises": {
+        "wallet": "***"
+      },
+      "expressions": [
+        "***",
+        "***",
+        "***"
+      ],
+      "locked": null,
+      "opened": "PUBLIC_TEST_PRIVATE_VALUE_617"
+    }
+  ]
+}

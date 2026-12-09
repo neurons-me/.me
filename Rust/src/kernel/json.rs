@@ -219,16 +219,32 @@ pub fn proof_result_to_json(proof: &ProofResult) -> JsonValue {
 pub fn snapshot_to_json(snapshot: &Snapshot) -> JsonValue {
     JsonValue::Object(Map::from_iter([
         (
+            "formatVersion".to_string(),
+            JsonValue::from(snapshot.format_version),
+        ),
+        (
             "memories".to_string(),
             JsonValue::Array(snapshot.memories.iter().map(memory_to_json).collect()),
         ),
         (
             "localSecrets".to_string(),
-            string_path_map_to_json(&snapshot.local_secrets, "secret"),
+            JsonValue::Object(
+                snapshot
+                    .local_secrets
+                    .iter()
+                    .map(|(p, v)| (p.join("."), JsonValue::String(v.clone())))
+                    .collect(),
+            ),
         ),
         (
             "localNoises".to_string(),
-            string_path_map_to_json(&snapshot.local_noises, "noise"),
+            JsonValue::Object(
+                snapshot
+                    .local_noises
+                    .iter()
+                    .map(|(p, v)| (p.join("."), JsonValue::String(v.clone())))
+                    .collect(),
+            ),
         ),
         (
             "keySpaces".to_string(),
@@ -255,6 +271,10 @@ pub fn snapshot_from_json(raw: &JsonValue) -> Result<Snapshot, JsonCodecError> {
         .collect::<Result<Vec<_>, _>>()?;
 
     Ok(Snapshot {
+        format_version: object
+            .get("formatVersion")
+            .and_then(JsonValue::as_u64)
+            .unwrap_or(0) as u32,
         memories,
         local_secrets: string_path_map_from_json(object.get("localSecrets"), "localSecrets")?,
         local_noises: string_path_map_from_json(object.get("localNoises"), "localNoises")?,
@@ -578,20 +598,6 @@ fn operators_from_json(
             Ok((operator.clone(), OperatorDefinition { kind }))
         })
         .collect()
-}
-
-fn string_path_map_to_json(paths: &BTreeMap<Path, String>, value_key: &'static str) -> JsonValue {
-    JsonValue::Array(
-        paths
-            .iter()
-            .map(|(path, value)| {
-                JsonValue::Object(Map::from_iter([
-                    ("path".to_string(), path_to_json(path)),
-                    (value_key.to_string(), JsonValue::String(value.clone())),
-                ]))
-            })
-            .collect(),
-    )
 }
 
 fn string_path_map_from_json(
