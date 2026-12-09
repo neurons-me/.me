@@ -8,7 +8,7 @@ mepath:
     url: https://neurons-me.github.io/.me/docs/
 crumb: Fan-Out
 scripts:
-  - /assets/fanout-viz/fanout-viz.js?v=3.1.3
+  - /assets/fanout-viz/fanout-viz.js?v=3.1.4
 view_content_name: "Doc - Extreme Fan-Out"
 view_content_category: "Docs"
 ---

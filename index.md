@@ -5,10 +5,10 @@ crumb: .me
 description: A Cryptographic Identity.
 image: https://suign.github.io/assets/imgs/me.png
 scripts:
-  - /assets/me-kernel/me-kernel.js?v=1
-  - /assets/me-run/me-run.js?v=3
-  - /assets/audience-venn/audience-venn.js?v=2
-  - /assets/me-ops/me-ops.js?v=1
+  - /assets/me-kernel/me-kernel.js?v=2
+  - /assets/me-run/me-run.js?v=4
+  - /assets/audience-venn/audience-venn.js?v=3
+  - /assets/me-ops/me-ops.js?v=2
 ---
 
 <div class="me-landing-hero" markdown="0">
@@ -33,7 +33,7 @@ scripts:
 
 ## READ.me
 
-A declarative language for building an infinite semantic tree, a universe of meaning, and querying it by path. Every snippet below runs live on this.me 4.2.1 (npm, sha256 checked) in your browser: press <kbd class="me-run-chip">▶ Run</kbd>.
+A declarative language for building an infinite semantic tree, a universe of meaning, and querying it by path. Every snippet below runs live on this.me 5.0.0 (npm, sha256 checked) in your browser: press <kbd class="me-run-chip">▶ Run</kbd>.
 
 </div>
 
@@ -104,7 +104,7 @@ me.as("keyB")("shared.note")
 ```
 {: .me-run .me-solo}
 
-Live audience: click a circle; each change wraps a fresh key per member with `ME.wrapSecretV1` and every party tries to open it, on 4.2.1.
+Live audience: click a circle; each change wraps a fresh key per member with `ME.wrapSecretV1` and every party tries to open it, on 5.0.0.
 
 <div class="audience-venn compact"></div>
 

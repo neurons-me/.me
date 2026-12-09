@@ -16,7 +16,7 @@ view_content_category: "Docs"
 
 > Why does this path have this value? `me.explain(path)` answers from the kernel: the formula, its inputs as they are now, and the write that last recomputed it.
 
-Kernel: **this.me 4.2.1** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.3.3** ([crates.io](https://crates.io/crates/this-me)) ⓘ
+Kernel: **this.me 5.0.0** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.4.0** ([crates.io](https://crates.io/crates/this-me)) ⓘ
 {: .doc-kernel}
 
 Source: [`explain()` in derivation.ts](https://github.com/neurons-me/.me/blob/v4.2.1/Typescript/src/derivation.ts#L140-L251), the method on the instance [me.ts](https://github.com/neurons-me/.me/blob/v4.2.1/Typescript/src/me.ts#L482-L484), the return type [`MEExplainResult` in types.ts](https://github.com/neurons-me/.me/blob/v4.2.1/Typescript/src/types.ts#L701-L747).

@@ -1,15 +1,15 @@
 ---
 layout: gui-doc
 title: "The Axioms of .me"
-description: "The invariants the .me kernel must always respect (A-struct-0, A0–A9): each stated, then demonstrated live in the page on this.me 4.2.1."
+description: "The invariants the .me kernel must always respect (A-struct-0, A0–A9): each stated, then demonstrated live in the page on this.me 5.0.0."
 image: https://neurons-me.github.io/.me/docs/assets/card-axioms.webp
 mepath:
   - text: Docs
     url: https://neurons-me.github.io/.me/docs/
 crumb: Axioms
 scripts:
-  - /assets/me-kernel/me-kernel.js?v=1
-  - /assets/axioms-live/axioms-live.js?v=4
+  - /assets/me-kernel/me-kernel.js?v=2
+  - /assets/axioms-live/axioms-live.js?v=5
 related:
   - Primitives.html
   - Operators.html
@@ -219,7 +219,7 @@ In short, `.me` gives you a living, programmable personal memory that feels like
 
 ### How the demonstrations run
 
-Each snippet runs on a fresh `new ME()` from the unmodified [this.me 4.2.1](https://www.npmjs.com/package/this.me/v/4.2.1) (jsDelivr, unpkg fallback), whose sha256 is checked in the browser before it is imported. Statements run in order; a line `expression //= expected` is evaluated at that point and compared with `expected`. The helpers (`memories`, `lastMemory`, `secretOf`, `throws`, `rehash`) are listed in the kernel panel at the top. The runner is [axioms-live.js](https://github.com/neurons-me/.me/blob/main/assets/axioms-live/axioms-live.js).
+Each snippet runs on a fresh `new ME()` from the unmodified [this.me 5.0.0](https://www.npmjs.com/package/this.me/v/5.0.0) (jsDelivr, unpkg fallback), whose sha256 is checked in the browser before it is imported. Statements run in order; a line `expression //= expected` is evaluated at that point and compared with `expected`. The helpers (`memories`, `lastMemory`, `secretOf`, `throws`, `rehash`) are listed in the kernel panel at the top. The runner is [axioms-live.js](https://github.com/neurons-me/.me/blob/main/assets/axioms-live/axioms-live.js).
 
 ### The test suite
 
@@ -229,7 +229,7 @@ The same axioms are checked in Node by [`Typescript/tests/axioms.test.ts`](https
 node tests/axioms.test.ts
 ```
 
-**Expected:** `AXIOMS SUMMARY: 13/13 passed`. Run against this.me 4.2.1 from npm: 13/13 passed, exit code 0. Case-by-case: [TypeScript validation](https://neurons-me.github.io/.me/Typescript/typedocs/Axioms.html).
+**Expected:** `AXIOMS SUMMARY: 13/13 passed`. Run against this.me 4.2.1 from npm: 13/13 passed, exit code 0. On 5.0.0 every demonstration on this page passes in the browser. Case-by-case: [TypeScript validation](https://neurons-me.github.io/.me/Typescript/typedocs/Axioms.html).
 
 ---
 

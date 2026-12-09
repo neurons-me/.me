@@ -2,9 +2,9 @@
  * Mounted by landing-gui.js from <div data-live="MeAnatomy"> (window.LandingLive.MeAnatomy) on docs/me-whatever-what.html.
  * Pick (or type) an expression; step through it token by token: each property access extends the path, an index is just
  * a segment, a call declares (or, at the root with one string, reads). "Run on the kernel" executes the exact text on a
- * fresh this.me 4.2.1 (window.MeKernel, sha256-checked) that already holds colony.ants.workers.1.carry = 3, and shows what
+ * fresh this.me 5.0.0 (window.MeKernel, sha256-checked) that already holds colony.ants.workers.1.carry = 3, and shows what
  * it returned and which memories it wrote, so every sentence here is checked by a result.
- * Facts used below were checked on this.me 4.2.1 in the browser (2026-12-08): property access writes 0 memories; a write
+ * Facts used below were checked on this.me 5.0.0 in the browser (2026-12-08): property access writes 0 memories; a write
  * returns a proxy on the same path (a following .x(v) writes path.x); workers[1] and workers.1 read the same value;
  * carry() with no argument writes undefined; me.explain / me.inspect are kernel members; me("colony.ants") is undefined.
  */

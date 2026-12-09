@@ -1,6 +1,6 @@
-/*! audience-venn 1.0.0 · a live OR audience on the real this.me 4.2.1 · MIT · neurons.me
+/*! audience-venn 1.0.0 · a live OR audience on the real this.me 5.0.0 · MIT · neurons.me
  * Three identities (ana, bob, eve) around one content key. Toggling a circle changes the audience; every change runs, in
- * this browser, the unmodified this.me 4.2.1 from npm (window.MeKernel: jsDelivr, unpkg fallback, sha256 checked before
+ * this browser, the unmodified this.me 5.0.0 from npm (window.MeKernel: jsDelivr, unpkg fallback, sha256 checked before
  * import): one P-256 key pair per party (ME.generateP256KeyPair, made once), a fresh random content key, one
  * ME.wrapSecretV1 per member (OR), then every party tries ME.unwrapSecretV1. Members open their own wrap; non-members try
  * a member's wrap with their own key and the kernel's real error is shown. Nothing on the figure is pre-computed.
@@ -31,7 +31,7 @@
     var compact = !!(props && props.compact);
     var _s = useState({ ana: true, bob: true, eve: false }), sel = _s[0], setSel = _s[1];
     var _r = useState(null), res = _r[0], setRes = _r[1];
-    var _st = useState("loading this.me 4.2.1…"), st = _st[0], setSt = _st[1];
+    var _st = useState("loading this.me 5.0.0…"), st = _st[0], setSt = _st[1];
     var keys = useRef(null), runId = useRef(0);
     useEffect(function () {
       if (!document.getElementById("av-css")) { var s = document.createElement("style"); s.id = "av-css"; s.textContent = CSS; document.head.appendChild(s); }
@@ -63,7 +63,7 @@
           }
           if (id !== runId.current) return;
           setRes({ K: K, out: out, log: log, ms: performance.now() - t0, members: members });
-          setSt("this.me 4.2.1 · " + (k && k.url ? k.url.replace(/^https:\/\//, "").split("/")[0] : "npm") + " · sha256 " + (k && k.hash ? k.hash.slice(0, 8) + "…" + k.hash.slice(-6) : "") + " checked");
+          setSt("this.me 5.0.0 · " + (k && k.url ? k.url.replace(/^https:\/\//, "").split("/")[0] : "npm") + " · sha256 " + (k && k.hash ? k.hash.slice(0, 8) + "…" + k.hash.slice(-6) : "") + " checked");
         } catch (e) { if (id === runId.current) setSt("kernel error: " + (e && e.message || e)); }
       })();
     }, [sel.ana, sel.bob, sel.eve]);

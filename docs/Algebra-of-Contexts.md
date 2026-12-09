@@ -1,7 +1,7 @@
 ---
 layout: gui-doc
 title: "Algebra of Contexts"
-description: "Spaces inside spaces: in this.me 4.2.1 a path is a space, a selector picks a subspace, [] counts its members, and a secret scope narrows who can read it. Topology (T), audience (A), capability (C) and path (P) as one space. Every example runs on npm this.me 4.2.1."
+description: "Spaces inside spaces: in this.me a path is a space, a selector picks a subspace, [] counts its members, and a secret scope narrows who can read it. Topology (T), audience (A), capability (C) and path (P) as one space. Every example runs on npm this.me 4.2.1."
 mepath:
   - text: Docs
     url: https://neurons-me.github.io/.me/docs/
@@ -10,8 +10,8 @@ permalink: /docs/Algebra-of-Contexts.html
 crumb: algebra of contexts
 image: https://neurons-me.github.io/.me/docs/assets/me-og.jpg
 scripts:
-  - /assets/me-kernel/me-kernel.js?v=1
-  - /assets/me-run/me-run.js?v=2
+  - /assets/me-kernel/me-kernel.js?v=2
+  - /assets/me-run/me-run.js?v=3
 related:
   - Syntax.html
   - me-whatever-what.html
@@ -28,7 +28,7 @@ Spaces inside spaces.
 
 > A **space** is a region of meaning that can contain other spaces. Where it lives, who can read it and what may be done to it are properties of that same space, not three separate systems.
 
-Kernel: **this.me 4.2.1** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.3.3** ([crates.io](https://crates.io/crates/this-me)) ⓘ
+Kernel: **this.me 5.0.0** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.4.0** ([crates.io](https://crates.io/crates/this-me)) ⓘ
 {: .doc-kernel}
 
 Theory: [Digital Space Algebra](https://neurons-me.github.io/digital-space-algebra/). Source map and tests: [TypeScript implementation](https://neurons-me.github.io/.me/Typescript/typedocs/Algebra-of-Contexts.html).
@@ -142,7 +142,7 @@ A = {me, ana}            readable by me ∪ ana
 I_AB = I_A ∩ I_B         the identities in both
 ```
 
-The OR/AND audience algebra is in the 4.2.1 source with its own tests, but it is not exported by the npm 4.2.1 package ([TypeScript implementation](https://neurons-me.github.io/.me/Typescript/typedocs/Algebra-of-Contexts.html)).
+The OR/AND audience algebra has its own tests and is exported on npm since 4.5.0 (`sealAudience`, `openAudience`; 4.2.1 had it in the source only) ([TypeScript implementation](https://neurons-me.github.io/.me/Typescript/typedocs/Algebra-of-Contexts.html)).
 
 ## T ⊥ A: copying is not reading
 

@@ -1,11 +1,11 @@
-// Shared loader for the live doc pages: the unmodified this.me 4.2.1 from npm (jsDelivr, unpkg fallback), sha256 checked
+// Shared loader for the live doc pages: the unmodified this.me 5.0.0 from npm (jsDelivr, unpkg fallback), sha256 checked
 // in this browser before import (as on the Robots in Space / Affinity pages). window.MeKernel.load() → Promise<ME>;
 // the first call fetches, later calls share it. state: loading | ok | error (+ hash, url, text); subscribe(fn) for changes.
 (function () {
   "use strict";
   if (window.MeKernel) return;
-  var KERNEL = { version: "4.2.1", label: "this.me@4.2.1", sha256: "0bd2cc60d15dfc9ff8942d390c075bbc22b4ae3a24d3cbfe581511ea84478757",
-    urls: ["https://cdn.jsdelivr.net/npm/this.me@4.2.1/dist/me.es.js", "https://unpkg.com/this.me@4.2.1/dist/me.es.js"], npm: "https://www.npmjs.com/package/this.me/v/4.2.1" };
+  var KERNEL = { version: "5.0.0", label: "this.me@5.0.0", sha256: "ed251724cf253480dc53ca6df5eaf5a382bbee6021f09183697ac5286a29d678",
+    urls: ["https://cdn.jsdelivr.net/npm/this.me@5.0.0/dist/me.es.js", "https://unpkg.com/this.me@5.0.0/dist/me.es.js"], npm: "https://www.npmjs.com/package/this.me/v/5.0.0" };
   var state = { state: "idle" }, subs = new Set(), promise = null;
   function set(s) { state = s; subs.forEach(function (f) { f(); }); }
   function sha256Hex(buf) { return crypto.subtle.digest("SHA-256", buf).then(function (d) { return Array.from(new Uint8Array(d)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join(""); }); }

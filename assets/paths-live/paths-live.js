@@ -1,4 +1,4 @@
-// Live path tree for docs/me-whatever-what.html: a real this.me 4.2.1 instance (MeKernel loader, sha256 checked).
+// Live path tree for docs/me-whatever-what.html: a real this.me 5.0.0 instance (MeKernel loader, sha256 checked).
 // The tree is drawn from me.inspect().index (the kernel's own path index); relations come from me.explain(path).
 (function () {
   "use strict";

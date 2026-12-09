@@ -10,9 +10,9 @@ permalink: /docs/Audiences.html
 crumb: audiences
 image: https://neurons-me.github.io/.me/docs/assets/me-og.jpg
 scripts:
-  - /assets/me-kernel/me-kernel.js?v=1
-  - /assets/me-run/me-run.js?v=2
-  - /assets/audience-venn/audience-venn.js?v=1
+  - /assets/me-kernel/me-kernel.js?v=2
+  - /assets/me-run/me-run.js?v=3
+  - /assets/audience-venn/audience-venn.js?v=2
 related:
   - Algebra-of-Contexts.html
   - Seed.html
@@ -29,7 +29,7 @@ Who can open a value.
 
 > An **audience** is the set of identities that can read a value. It is not a list checked at the door: it is the set of keys that can decrypt it.
 
-Kernel: **this.me 4.2.1** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.3.3** ([crates.io](https://crates.io/crates/this-me)) ⓘ
+Kernel: **this.me 5.0.0** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.4.0** ([crates.io](https://crates.io/crates/this-me)) ⓘ
 {: .doc-kernel}
 
 Theory: [Encrypted Audiences](https://neurons-me.github.io/encrypted-audiences/) and [Cryptographic Set-Chemistry](https://suign.github.io/SetChemistry.html). This page is language-neutral; each implementation is linked at the end.
@@ -87,7 +87,7 @@ Run on Node with npm this.me 4.2.1; the outputs above are the real ones. Each wr
 
 ### Live: choose the audience
 
-Click a circle to add or remove that identity. Each change wraps a fresh content key `K` for every member with `ME.wrapSecretV1`, then every party tries `ME.unwrapSecretV1`, here, on this.me 4.2.1 from npm. Members get `K`; the others get the kernel's real error.
+Click a circle to add or remove that identity. Each change wraps a fresh content key `K` for every member with `ME.wrapSecretV1`, then every party tries `ME.unwrapSecretV1`, here, on this.me 5.0.0 from npm. Members get `K`; the others get the kernel's real error.
 
 <div class="audience-venn"></div>
 

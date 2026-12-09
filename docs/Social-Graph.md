@@ -1,7 +1,7 @@
 ---
 layout: gui-doc
 title: "Social Graph"
-description: "Identity, trust and relationships as paths in one graph: a 5-step walkthrough of Social_Graph.ts, runnable on this page on this.me 4.2.1, with a live graph figure (owner and guest views)."
+description: "Identity, trust and relationships as paths in one graph: a 5-step walkthrough of Social_Graph.ts, runnable on this page on this.me 5.0.0, with a live graph figure (owner and guest views)."
 mepath:
   - text: Docs
     url: https://neurons-me.github.io/.me/docs/
@@ -10,9 +10,9 @@ permalink: /docs/Social-Graph.html
 crumb: Social Graph
 image: https://neurons-me.github.io/.me/docs/assets/og-social-graph.jpg
 scripts:
-  - /assets/me-kernel/me-kernel.js?v=1
-  - /assets/me-run/me-run.js?v=3
-  - /assets/social-graph-live/social-graph-live.js?v=3
+  - /assets/me-kernel/me-kernel.js?v=2
+  - /assets/me-run/me-run.js?v=4
+  - /assets/social-graph-live/social-graph-live.js?v=4
 related:
   - me-whatever-what.html
   - Pointer-Composition.html
@@ -26,10 +26,10 @@ view_content_category: "Docs"
 
 > Relationships, policies, and privacy are not separate systems. They are paths in the same graph.
 
-Kernel: **this.me 4.2.1** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.3.3** ([crates.io](https://crates.io/crates/this-me)) ⓘ
+Kernel: **this.me 5.0.0** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.4.0** ([crates.io](https://crates.io/crates/this-me)) ⓘ
 {: .doc-kernel}
 
-Every ▶ Run below executes the code shown, on **one shared `new ME()`** on this page (this.me 4.2.1 from jsDelivr, sha256-checked). Running a step first runs any earlier step that has not run yet. Source: [Social_Graph.ts](https://github.com/neurons-me/.me/blob/main/Typescript/tests/Demos/Social_Graph.ts).
+Every ▶ Run below executes the code shown, on **one shared `new ME()`** on this page (this.me 5.0.0 from jsDelivr, sha256-checked). Running a step first runs any earlier step that has not run yet. Source: [Social_Graph.ts](https://github.com/neurons-me/.me/blob/main/Typescript/tests/Demos/Social_Graph.ts).
 {: .doc-kernel-more}
 
 <div class="doc-sidebar" markdown="0"><div class="social-graph-live"></div></div>

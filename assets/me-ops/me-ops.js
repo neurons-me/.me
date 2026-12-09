@@ -2,8 +2,8 @@
  * Mounted by landing-gui.js from <div data-live="MeOps"> (window.LandingLive.MeOps), inside the "me.whatever(what) operators"
  * card of index.md. One chip per operator in that card's snippet; picking one (the chip, or the operator itself in the code)
  * highlights it in the code, says what it means, and "Prove it" runs the card's snippet plus a few lines on the real kernel
- * (window.MeKernel: this.me 4.2.1, sha256-checked) so the claim is a result, not a sentence.
- * Every probe and its result were checked on this.me 4.2.1 in Node (2026-12-08); keep SNIPPET in sync with index.md.
+ * (window.MeKernel: this.me 5.0.0, sha256-checked) so the claim is a result, not a sentence.
+ * Every probe and its result were checked on this.me 5.0.0 in Node (2026-12-08); keep SNIPPET in sync with index.md.
  */
 (function (root) {
   var React = root.React; if (!React) return;
@@ -129,7 +129,7 @@
             h("a", { href: op.href, style: { fontSize: ".82rem", fontWeight: 700 } }, op.link + " →")),
           mine && h("div", { style: { marginTop: 8, font: "12px/1.6 " + MONO } },
             mine.error ? h("div", { style: { color: "var(--mui-palette-error-main, #e5534b)" } }, "Kernel not loaded: " + mine.error)
-            : mine.out ? [h("div", { key: "k", style: { opacity: .7, fontFamily: "inherit" } }, (op.fresh ? "new ME(), this.me " : "the code above, then, on this.me ") + (root.MeKernel.KERNEL ? root.MeKernel.KERNEL.version : "4.2.1"))]
+            : mine.out ? [h("div", { key: "k", style: { opacity: .7, fontFamily: "inherit" } }, (op.fresh ? "new ME(), this.me " : "the code above, then, on this.me ") + (root.MeKernel.KERNEL ? root.MeKernel.KERNEL.version : "5.0.0"))]
                 .concat(mine.out.map(function (r, i) {
                   return h("div", { key: i, style: { display: "flex", flexWrap: "wrap", columnGap: 10 } }, code(r.src),
                     r.write ? null : h("span", { style: { color: r.error ? "var(--mui-palette-error-main, #e5534b)" : "var(--mui-palette-success-main, #2e9d6e)", overflowWrap: "anywhere" } }, "→ " + (r.error ? "error: " + r.error : r.value)));

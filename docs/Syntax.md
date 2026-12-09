@@ -1,15 +1,15 @@
 ---
 layout: gui-doc
 title: ".me Syntax"
-description: "The syntax of this.me 4.2.1: dot builds the path, [] selects members, () writes, reads or applies an operator. Names are labels in any language. Every example on this page was run against this.me 4.2.1."
+description: "The syntax of this.me: dot builds the path, [] selects members, () writes, reads or applies an operator. Names are labels in any language. Every example on this page was run against this.me 4.2.1 and 5.0.0."
 image: https://neurons-me.github.io/.me/docs/assets/card-syntax-me.webp
 mepath:
   - text: Docs
     url: https://neurons-me.github.io/.me/docs/
 crumb: Syntax
 scripts:
-  - /assets/me-kernel/me-kernel.js?v=1
-  - /assets/me-run/me-run.js?v=2
+  - /assets/me-kernel/me-kernel.js?v=2
+  - /assets/me-run/me-run.js?v=3
 view_content_name: "Doc - .me Syntax"
 view_content_category: "Docs"
 ---
@@ -18,10 +18,10 @@ view_content_category: "Docs"
 
 > A path is an address, a call is an operation on it. Meaning comes from the words and from the structure that connects them.
 
-Kernel: **this.me 4.2.1** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.3.3** ([crates.io](https://crates.io/crates/this-me)) ⓘ
+Kernel: **this.me 5.0.0** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.4.0** ([crates.io](https://crates.io/crates/this-me)) ⓘ
 {: .doc-kernel}
 
-Every example below was run against the published 4.2.1 build; the output shown is what it returned.
+Every example below was run against the published 4.2.1 and 5.0.0 builds; both return the output shown.
 {: .doc-kernel-more}
 
 How a single path is written and read in detail: [me.whatever(what)](./me-whatever-what.html).

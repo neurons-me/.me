@@ -537,7 +537,7 @@
     });
     return body;
   }
-  // Kernel note: a paragraph marked {: .doc-kernel} ("Kernel: **this.me 4.2.1** ([npm](…)) ⓘ") stays visible as one short line
+  // Kernel note: a paragraph marked {: .doc-kernel} ("Kernel: **this.me 5.0.0** ([npm](…)) ⓘ") stays visible as one short line
   // with an ⓘ button; the paragraph right after it, marked {: .doc-kernel-more} (how the examples ran, source links), moves
   // into the tooltip, shown on hover, focus or tap (Escape / outside tap closes). Without JS both paragraphs show.
   function KernelBadge({ html, tip, "data-gui-node-id": id }) {

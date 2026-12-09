@@ -1,4 +1,4 @@
-// Live figure for docs/Social-Graph.md: reads the page's shared this.me 4.2.1 kernel (assets/me-run, window.MeRunShared)
+// Live figure for docs/Social-Graph.md: reads the page's shared this.me 5.0.0 kernel (assets/me-run, window.MeRunShared)
 // after every Run and draws owner, users, friend pointers and the private contact. Owner / guest toggles the reader:
 // guest reads go through me.as(null), so the stealth contact disappears. Every label is a kernel read, nothing is mirrored.
 (function () {
@@ -70,7 +70,7 @@
     var toggles = [pill(!guest, "owner", function () { setGuest(false); }, "owner"), pill(guest, mobile ? "guest" : "guest · me.as(null)", function () { setGuest(true); }, "guest")];
     // panel as on the Smart Cities demos (AntCity .ac-panel): figure, then owner / guest, the live reads and the legend
     return h("aside", { className: "sg-panel", "data-sg": "graph", "aria-label": "Live social graph" },
-      h("div", { className: "sg-sec" }, h("div", { className: "sg-h" }, "Live graph · read on this.me 4.2.1"), figure(mobile ? 200 : null)),
+      h("div", { className: "sg-sec" }, h("div", { className: "sg-h" }, "Live graph · read on this.me 5.0.0"), figure(mobile ? 200 : null)),
       h("div", { className: "sg-sec", style: { display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" } }, h("span", { className: "sg-h", style: { margin: "0 auto 0 0" } }, "Reader"), toggles),
       h("div", { className: "sg-sec", style: { font: "12px/1.6 " + MONO, color: C.ink2 } },
         h("div", { className: "sg-h" }, "Live reads"),

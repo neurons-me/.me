@@ -1,5 +1,5 @@
 /*! fanout-viz 3.1.3 · .me extreme fan-out, driven by a real this.me kernel · MIT · neurons.me
- * Every line is one real dependent of a live this.me 4.2.1 kernel running in a Web Worker (CDN, SRI-checked), at angle
+ * Every line is one real dependent of a live this.me 5.0.0 kernel running in a Web Worker (CDN, SRI-checked), at angle
  * i/N; nothing on the canvas is decorative.
  * - Model (in the worker), per dependent i = 1…N (10,000 by default, 100,000 on request):
  *     dep.i.value, dep.i.limit            facts (seeded: value 10–99, limit = value × 1.2…4.8)
@@ -10,7 +10,7 @@
  * - After each write the worker reads the wave (explain().meta.recomputed in the kernel's real order, meta.changed) and
  *   sends the page only positions and indices (Uint32Arrays): which hots changed, which alarms recomputed, and whether
  *   the levels came in index order. The page REPLAYS that order at the write's measured duration (uniform pace inside
- *   the write; the kernel 4.2.1 has no progress hook): the radar sweep is the levels in index order, then the gold dots
+ *   the write; the kernel 5.0.0 has no progress hook): the radar sweep is the levels in index order, then the gold dots
  *   (hot flips) and pink dots (alarms) appear in their real order. Labelled as a replay.
  * - Stats come from the worker: k recomputed vs changed, m, ms per write, p50/p95 over the last 20, writes/s, drift, and a
  *   heap estimate (a worker's heap is not readable by the page: N × 6.1 KB + log entries × 225 B, calibrated on V8).
@@ -97,7 +97,7 @@
   }
   var ORIG_N = 9000;   // the original illustration's line count; the line density is kept at its look for any N
   var SLICES = 128;
-  var ME_VERSION = "4.2.1", ME_URL = "https://cdn.jsdelivr.net/npm/this.me@" + ME_VERSION + "/dist/me.umd.js", ME_SRI = "sha384-ElnWCZOb324gqFJ2M/Fxy4CZ6Si131WIbR54iYomzEbTloUDLfBzZ05qi1nZ7+4G";
+  var ME_VERSION = "5.0.0", ME_URL = "https://cdn.jsdelivr.net/npm/this.me@" + ME_VERSION + "/dist/me.umd.js", ME_SRI = "sha384-X6E+D0+vc7DUACV7ozQibrFyXzXPJqMQGZisy4CzE0pjWQr/yAwmffG4qbgsZRrk";
   var SMALL_Q = "(max-width: 600px)";
   function smallDevice() {
     if (!root.matchMedia) return false;

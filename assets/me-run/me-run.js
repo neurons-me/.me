@@ -1,5 +1,5 @@
 // Runnable .me code blocks on doc pages: a fenced block marked {: .me-run} gets a Run button. Run executes, on one fresh
-// new ME() from this.me 4.2.1 (assets/me-kernel/me-kernel.js, sha256-checked), every runnable block of the page up to and
+// new ME() from this.me 5.0.0 (assets/me-kernel/me-kernel.js, sha256-checked), every runnable block of the page up to and
 // including this one, in page order (later blocks build on earlier ones, as the page reads); the output panel lists what
 // each read in this block returned (lines starting me(, me.explain(, me.inspect() and any error, line by line.
 // `import …` and `const me = new ME()` lines are shown but not run: the page provides me. landing-gui.js renders the
@@ -68,7 +68,7 @@
     var ks = React.useSyncExternalStore(MK.subscribe, function () { return MK.state; });
     var run = function () { setRes({ running: true }); setOpen(true); runUpTo(idx, p.solo).then(setRes, function (e) { setRes({ fail: String(e && e.message || e) }); }); };
     var errs = res && res.out ? res.out.filter(function (r) { return r.error; }).length + res.pre.length : 0;
-    var btn = h("button", { type: "button", onClick: run, disabled: !!(res && res.running), "data-me-run": "button", "aria-label": "Run this code on this.me 4.2.1",
+    var btn = h("button", { type: "button", onClick: run, disabled: !!(res && res.running), "data-me-run": "button", "aria-label": "Run this code on this.me 5.0.0",
         style: { position: "absolute", top: 8, right: 8, font: "600 11px/1 " + MONO, padding: "5px 9px", borderRadius: 6, cursor: "pointer", color: C.acc,
           background: "var(--mui-palette-background-paper, transparent)", border: "1px solid color-mix(in srgb, " + C.acc + " 45%, transparent)" } },
       res && res.running ? "Running…" : res ? "▶ Run again" : "▶ Run");

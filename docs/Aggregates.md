@@ -2,15 +2,15 @@
 image: https://neurons-me.github.io/.me/docs/assets/card-aggregates.webp
 layout: gui-doc
 title: "Collection aggregates: x[] and x[].f"
-description: "Collection aggregates in this.me 4.2.1: robots[] is the count of a collection, robots[].battery the exact sum of a field. They work in me(), explain() and formula text, stay live on every write, and count booleans as 1 / 0. Every output on this page was run against this.me 4.2.1."
+description: "Collection aggregates in this.me (4.2 and later): robots[] is the count of a collection, robots[].battery the exact sum of a field. They work in me(), explain() and formula text, stay live on every write, and count booleans as 1 / 0. Every output on this page was run against this.me 4.2.1."
 mepath:
   - text: Docs
     url: https://neurons-me.github.io/.me/docs/
 canonical: https://neurons-me.github.io/.me/docs/Aggregates.html
 crumb: Aggregates
 scripts:
-  - /assets/me-kernel/me-kernel.js?v=1
-  - /assets/me-run/me-run.js?v=2
+  - /assets/me-kernel/me-kernel.js?v=2
+  - /assets/me-run/me-run.js?v=3
 view_content_name: "Doc - Collection aggregates: x[] and x[].f"
 view_content_category: "Docs"
 ---
@@ -19,13 +19,13 @@ view_content_category: "Docs"
 
 > An empty `[]` after a collection reads an aggregate over its members: `robots[]` is how many there are, `robots[].battery` is the sum of their `battery`. Put either in a formula and it stays live.
 
-Kernel: **this.me 4.2.1** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.3.3** ([crates.io](https://crates.io/crates/this-me)) ⓘ
+Kernel: **this.me 5.0.0** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.4.0** ([crates.io](https://crates.io/crates/this-me)) ⓘ
 {: .doc-kernel}
 
 Source: the parser [`AggregateOp` / `AggregateRef` in path-expr.ts](https://github.com/neurons-me/.me/blob/v4.2.1/Typescript/src/path-expr.ts#L41-L67), the evaluator [`evaluateAggregate` in aggregate.ts](https://github.com/neurons-me/.me/blob/v4.2.1/Typescript/src/aggregate.ts#L110-L197), change tracking [aggregate-index.ts](https://github.com/neurons-me/.me/blob/v4.2.1/Typescript/src/aggregate-index.ts). TypeScript reference: [Aggregates (TypeScript)](https://neurons-me.github.io/.me/Typescript/typedocs/Aggregates.html).
 {: .doc-kernel-more}
 
-Each block below has a **Run** button. Run executes the blocks of this page in order on one `new ME()` from this.me 4.2.1, so later blocks build on earlier ones. The comment after each read is what 4.2.1 returned.
+Each block below has a **Run** button. Run executes the blocks of this page in order on one `new ME()` from this.me 5.0.0, so later blocks build on earlier ones. The comment after each read is what the kernel returned (4.2.1 and 5.0.0 give the same values).
 
 ## The two forms
 

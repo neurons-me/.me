@@ -1,4 +1,4 @@
-// Axioms page (/.me/docs/Axioms.html): every axiom's Demonstration runs live on the unmodified this.me 4.2.1 from npm
+// Axioms page (/.me/docs/Axioms.html): every axiom's Demonstration runs live on the unmodified this.me 5.0.0 from npm
 // (loaded and sha256-checked in this browser by the shared assets/me-kernel/me-kernel.js).
 // The snippet is the page's own text (<div class="axiom-proof" data-axiom="A1"><pre><code>…</code></pre></div>): statements
 // run in order on a fresh new ME(); a line "expression //= expected" is evaluated at that point and compared with expected.

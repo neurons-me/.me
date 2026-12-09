@@ -1,7 +1,7 @@
 ---
 layout: gui-doc
 title: "me.whatever(what)"
-description: "How a path is written and read in this.me 4.2.1: me.a.b(value) declares, me(\"a.b\") reads, chaining, bracket indexes, which names are kernel methods, and why me.a.b() with no argument is not a read. From the kernel source."
+description: "How a path is written and read in this.me: me.a.b(value) declares, me(\"a.b\") reads, chaining, bracket indexes, which names are kernel methods, and why me.a.b() with no argument is not a read. From the kernel source."
 mepath:
   - text: Docs
     url: https://neurons-me.github.io/.me/docs/
@@ -10,10 +10,10 @@ permalink: /docs/me-whatever-what.html
 crumb: me.whatever(what)
 image: https://neurons-me.github.io/.me/docs/assets/paths-og.jpg
 scripts:
-  - /assets/me-kernel/me-kernel.js?v=1
-  - /assets/me-run/me-run.js?v=2
-  - /assets/paths-live/paths-live.js?v=6
-  - /assets/me-anatomy/me-anatomy.js?v=1
+  - /assets/me-kernel/me-kernel.js?v=2
+  - /assets/me-run/me-run.js?v=3
+  - /assets/paths-live/paths-live.js?v=7
+  - /assets/me-anatomy/me-anatomy.js?v=2
 view_content_name: "Doc - me.whatever(what)"
 view_content_category: "Docs"
 ---
@@ -24,7 +24,7 @@ Writing with `me.a.b(value)`, reading with `me("a.b")`.
 
 > Every property access on `me` extends a path. Calling it with a value declares; calling the root with the path string reads.
 
-Kernel: **this.me 4.2.1** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.3.3** ([crates.io](https://crates.io/crates/this-me)) ⓘ
+Kernel: **this.me 5.0.0** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.4.0** ([crates.io](https://crates.io/crates/this-me)) ⓘ
 {: .doc-kernel}
 
 Source: [`createProxy` in proxy.ts](https://github.com/neurons-me/.me/blob/v4.2.1/Typescript/src/proxy.ts#L256-L303), [`handleCall` in handleCall.ts](https://github.com/neurons-me/.me/blob/v4.2.1/Typescript/src/handleCall.ts#L87-L156), [`postulate` in core-write.ts](https://github.com/neurons-me/.me/blob/v4.2.1/Typescript/src/core-write.ts#L983).

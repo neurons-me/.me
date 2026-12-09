@@ -6,16 +6,16 @@
 //   fields and QR cards on the page (same bind/pin/hover and primary outline as LlmsHero in .me/LLMS/assets/llms-hero.js).
 //   fields (new ME(username, secret)) with the same .GUI TextField the Cleaker sign-in form uses (GUI.Atoms.TextField).
 //   The identityHash card is rendered in flow, directly below the fields (same width), never as a floating tooltip.
-// The identityHash shown while typing is keccak256 of the same domains this.me 4.2.1 uses
+// The identityHash shown while typing is keccak256 of the same domains this.me 5.0.0 uses
 //   (IDENTITY_HASH_DOMAIN "this.me/identity:v1::" + seed; compound seed = keccak256("me.seed/compound:v1::"+who+"::"+secret)),
 //   computed with the same js-sha3 keccak256 primitive, so the input never waits on a full kernel. prove() is filled in
 //   afterwards from a real kernel instance, debounced, and only when an active name exists.
-// The kernel is the unmodified this.me 4.2.1 through window.MeKernel (assets/me-kernel, sha256 checked); identity is read
+// The kernel is the unmodified this.me 5.0.0 through window.MeKernel (assets/me-kernel, sha256 checked); identity is read
 // from me[Symbol.for("me.identity")] → { hash, expression }.
 // Which .me is "running here": the last input typed into that is not empty; with none, the void .me.
 // Void: the kernel's `new ME()` from the release after 4.5.0 — one public constant seed, ANONYMOUS_SEED
 // ("this.me/anonymous:v1"): nothing random, nothing stored, the same identityHash in every browser. The page passes it
-// explicitly (new ME(ANON_SEED)) so the 4.2.1 kernel it loads gives the same identity. The intro QR/Hash always shows
+// explicitly (new ME(ANON_SEED)) so the 5.0.0 kernel it loads gives the same identity. The intro QR/Hash always shows
 // this void identity (there is no intro Seed field). Determinism and Sensitivity have their own seed inputs.
 // Explicit and compound seeds are never persisted by the kernel. Typed values stay in the masked fields only: they
 // are never shown, logged or stored. Only public data is kept: identityHash, the expression (username), and for a
@@ -30,7 +30,7 @@
   var IDENTITY_HASH_DOMAIN = "this.me/identity:v1::";
   var COMPOUND_SEED_DOMAIN = "me.seed/compound:v1::";
 
-  // keccak-256 with original keccak padding (0x01), same as js-sha3 keccak256 used by this.me 4.2.1
+  // keccak-256 with original keccak padding (0x01), same as js-sha3 keccak256 used by this.me 5.0.0
   var KECCAK_RC = [
     0x00000001, 0x00000000, 0x00008082, 0x00000000, 0x0000808a, 0x80000000, 0x80008000, 0x80000000,
     0x0000808b, 0x00000000, 0x80000001, 0x00000000, 0x80008081, 0x80000000, 0x00008009, 0x80000000,

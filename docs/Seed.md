@@ -8,8 +8,8 @@ mepath:
     url: https://neurons-me.github.io/.me/docs/
 crumb: Seed
 scripts:
-  - /assets/me-kernel/me-kernel.js?v=1
-  - /assets/me-live/me-live.js?v=40
+  - /assets/me-kernel/me-kernel.js?v=2
+  - /assets/me-live/me-live.js?v=41
 related:
   - me.html
   - Primitives.html
