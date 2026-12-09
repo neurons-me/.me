@@ -13,6 +13,7 @@ scripts:
   - /assets/me-kernel/me-kernel.js?v=1
   - /assets/me-run/me-run.js?v=2
   - /assets/paths-live/paths-live.js?v=6
+  - /assets/me-anatomy/me-anatomy.js?v=1
 view_content_name: "Doc - me.whatever(what)"
 view_content_category: "Docs"
 ---
@@ -46,6 +47,8 @@ me("colony.ants.workers[1].carry");   // read → 3 (same path)
 - `me("a.b")` reads. At the root, a single string that is a dotted path, a single label, or starts with `_`, `~` or `@` is routed to the read ([handleCall](https://github.com/neurons-me/.me/blob/v4.2.1/Typescript/src/handleCall.ts#L88-L111)). `workers[1]` and `workers.1` name the same segment.
 
 A call with no argument is not a read: `me.a.b()` writes `undefined` at `a.b` ([handleCall.ts](https://github.com/neurons-me/.me/blob/v4.2.1/Typescript/src/handleCall.ts#L141-L155)). To read, always use `me("a.b")`.
+
+<div data-live="MeAnatomy" markdown="0"></div>
 
 ## Chaining
 
