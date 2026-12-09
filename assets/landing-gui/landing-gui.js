@@ -164,7 +164,7 @@
         "& > div": { maxWidth: "none !important" }, ...searchSkin(t) }) },
       h(SB, { src: SEARCH_SRC, placeholder: "Search in All.This", themeMode: "auto", enableSlashShortcut: false }));
   }
-  // ── topbar (same as ContextLab): logo, me:// path, Docs, GitHub, theme picker, light/dark, gear ──
+  // ── topbar: brand, me:// path, search, Docs, GitHub, QR.me (theme, light/dark, inspector and grid are in its panel) ──
   const LOGO = "https://res.cloudinary.com/dkwnxf6gm/image/upload/v1760629064/neurons.me_b50f6a.png";
   function ThemePicker() {
     const [anchor, setAnchor] = React.useState(null), { themeId } = G.useThemeContext(), close = () => setAnchor(null);
@@ -183,7 +183,6 @@
   function SettingsMenu() {
     const sel = G.useOptionalSelection ? G.useOptionalSelection() : null;
     const [anchor, setAnchor] = React.useState(null), close = () => setAnchor(null);
-    React.useEffect(() => { if (sel && params.get("grid") === "1" && !sel.gridEnabled) sel.setGridEnabled(true); }, []);
     const insp = Boolean(G.getInspectorEnabled()), grid = Boolean(sel && sel.gridEnabled);
     const items = [
       { key: "inspector", label: insp ? "Inspector · ON" : "Inspector · OFF", icon: h(Ico, { kind: "code", off: !insp }), onClick: () => G.toggleInspector() },
@@ -212,6 +211,8 @@
     // the two marks (Roles-and-Territories.md §3): the site's brand (neurons.me) and the person's QR.me, placed by
     // GUI.placeMarks from the person's corner; they never share a cell, and the brand takes the other end
     const narrow = useNarrow(), [corner, setCorner] = React.useState(readCorner), marks = placeMarksFor(corner, narrow);
+    const sel = G.useOptionalSelection ? G.useOptionalSelection() : null;
+    React.useEffect(() => { if (sel && params.get("grid") === "1" && !sel.gridEnabled) sel.setGridEnabled(true); }, []);
     const pathEl = h(Box, { key: "path", ref: pathRef, sx: { display: "inline-flex", alignItems: "center", minWidth: 0, overflowX: "auto", whiteSpace: "nowrap", scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } } }, ...page.path.flatMap(seg));
     const brandEl = h(BrandMark, { key: "brand", narrow }), qrEl = marks ? h(QrMark, { key: "qr", corner, setCorner, slot: marks.identity }) : null;
     const at = (slot) => [marks && marks.brand === slot ? brandEl : null, marks && marks.identity === slot ? qrEl : null];
@@ -224,7 +225,9 @@
         h(TopSearch),
         page.docs && h(Link, { href: page.docs, underline: "hover", sx: { fontFamily: MONO, fontSize: 12, color: "text.secondary", mx: { xs: 1, sm: 0 } } }, "Docs"),
         page.github && h(Link, { href: page.github, underline: "none", target: "_blank", rel: "noopener", title: "GitHub · " + page.github.replace(/^https?:\/\/github\.com\//, ""), "aria-label": "GitHub", sx: { display: "inline-flex", lineHeight: 0, color: "text.secondary", "&:hover": { color: "text.primary" } } }, h(Ico, { kind: "github", size: 18 })),
-        h(Box, { "data-gui-inspector-control": "true", sx: { display: "inline-flex", alignItems: "center", gap: .25 } }, h(ThemePicker), h(ModeToggle), h(SettingsMenu)),
+        // theme, light/dark, inspector and grid live in the QR.me panel (QR settings); the bar keeps them only where
+        // that panel is not available (a this.gui without CleakerMark)
+        !qrEl && h(Box, { "data-gui-inspector-control": "true", sx: { display: "inline-flex", alignItems: "center", gap: .25 } }, h(ThemePicker), h(ModeToggle), h(SettingsMenu)),
         end[1]));
   }
   // ── the two marks in the bar (GUI Roles-and-Territories.md §3), as on the neurons.me index ──
