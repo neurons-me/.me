@@ -31,7 +31,7 @@ The key only goes into the `Authorization` header. The adapter does not log, thr
 
 ## What the page runs
 
-The recorded steps are **precomputed**. They are not a live Grok call. Each sentence is a FullTrailer yard step: geofence entry, pre-checklist, fault, maintenance alert, warehouse request, work order, technician. Confirm applies the ops to the kernel. The graph is that kernel state.
+The recorded steps are **precomputed**. They are not a live Grok call. The unit is TRG-001. The steps run entry, the pre-checklist, the operator report, the diagnosis, Llantas, warehouse stock, the work order, the exit checklist, the geofence exit, and the visit saved on the unit. Confirm applies the ops to the kernel. The graph is that state. Wheel, pinch and the graph buttons zoom it. Expand opens it large.
 
 Live mode calls `https://api.x.ai/v1/chat/completions` with the visitor's key and `grok-4.7`.
 

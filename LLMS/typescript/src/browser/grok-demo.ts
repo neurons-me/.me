@@ -72,7 +72,15 @@ const CSS = `
 .mc-pop{position:absolute;z-index:30;width:min(340px,calc(100vw - 20px));padding:14px;border-radius:12px;border:1px solid ${GRID};background:${PAPER};box-shadow:0 8px 30px rgba(0,0,0,.25);font-size:13px}
 .mc-kc{display:flex;gap:8px;align-items:center;font:inherit;font-size:13px;width:100%;background:transparent;color:${FG2};border:1px solid ${GRID};border-radius:10px;padding:7px 10px;cursor:pointer}
 .mc-kc.on{color:${ACC};border-color:${ACC}}
-.mc-g{min-height:80px}.mc-llms-code,.mc-llms-g,.mc-llms-side{min-width:0}
+.mc-g{min-height:80px;position:relative}.mc-llms-code,.mc-llms-g,.mc-llms-side{min-width:0}
+.mc-gh{display:flex;align-items:center;justify-content:space-between;gap:6px}.mc-gh h4{margin:0 0 6px}
+.mc-gxo{font:inherit;font-size:13px;line-height:1;width:24px;height:24px;margin:-4px 0 2px;border-radius:6px;border:1px solid ${GRID};background:transparent;color:inherit;cursor:pointer;opacity:.75}.mc-gxo:hover{opacity:1;border-color:${ACC}}
+.mc-gm{position:fixed;inset:0;z-index:2147483000;font-size:15px;line-height:1.5;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);backdrop-filter:blur(2px)}.mc-gm[hidden]{display:none}
+.mc-gmp{position:relative;width:min(1200px,94vw);height:90vh;display:flex;flex-direction:column;border-radius:14px;border:1px solid ${GRID};background:${PAPER};box-shadow:0 20px 60px rgba(0,0,0,.4);overflow:hidden}
+.mc-gmh{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid ${GRID}}.mc-gmh b{font-size:13px;letter-spacing:.06em;text-transform:uppercase}.mc-gmh span{flex:1;font-size:12px;color:${FG2}}
+.mc-gmx{font:inherit;font-size:16px;width:32px;height:32px;border-radius:8px;border:1px solid ${GRID};background:transparent;color:inherit;cursor:pointer}.mc-gmx:hover{border-color:${ACC}}
+.mc-gmb{flex:1;min-height:0;padding:8px;overflow:hidden}.mc-gmb svg text{font-size:13px}
+@media(max-width:860px){.mc-gm{background:${PAPER}}.mc-gmp{width:100vw;height:100dvh;border-radius:0;border:0;box-shadow:none}}
 .mc-bd{display:none}
 .mc a{color:${ACC}}.mc code{font-family:${MONO};font-size:.92em}
 @media(max-width:860px){
@@ -128,10 +136,10 @@ function mount(el: HTMLElement) {
   document.body.classList.add("mc-on");
   el.innerHTML = `<aside class="mc-sb"><div class="mc-sbx">
       <button class="mc-ib mc-new mc-wide" type="button">+ New chat</button>
-      <div><div class="mc-gh"><h4>State · kernel graph</h4></div><div class="mc-g"></div></div>
+      <div><div class="mc-gh"><h4>State · kernel graph</h4><button class="mc-gxo" type="button" title="Expand graph" aria-label="Expand graph">⤢</button></div><div class="mc-g"></div></div>
       <div><h4>Service keys</h4><button class="mc-kc" type="button" title="xAI API key"><span>xAI · ${esc(MODEL)}</span></button></div>
       <div><h4>About</h4>
-        <p class="mc-info">Sentence, then ops, then the kernel graph. FullTrailer yard: geofence, pre-checklist, fault, maintenance alert, warehouse request, work order, technician.</p>
+        <p class="mc-info">Sentence, then ops, then the kernel graph. FullTrailer yard: entry, pre-checklist, operator report, diagnosis, Llantas, warehouse stock, work order, exit, history.</p>
         <p class="mc-info" style="margin-top:4px">Precomputed steps are not a live Grok call. Live sends the sentence to api.x.ai with your key. Nothing is written until you confirm.</p>
         <p class="mc-info" style="margin-top:4px"><a href="/.me/LLMS/">LLMS</a> · <a href="docs.html">Grok adapter docs</a></p>
       </div>
@@ -213,14 +221,95 @@ function mount(el: HTMLElement) {
     const r = { box, root: root.ReactDOM!.createRoot(box), props };
     roots.push(r); draw(r); return r;
   }
+  function dropIn(box: HTMLElement) {
+    for (let i = roots.length - 1; i >= 0; i--) {
+      if (box.contains(roots[i].box)) { try { roots[i].root.unmount(); } catch { /* gone */ } roots.splice(i, 1); }
+    }
+  }
+
+  // Same enlarge/zoom as /LLMS/Meta/: GUI.LLMS interactive controls, plus the sidebar modal (wheel, pinch, drag, +, −, reset).
+  type GModel = ReturnType<typeof graphOf>;
+  let sideGraph: GModel | null = null;
+  const graphs = new WeakMap<HTMLElement, GModel>();
+  const gm = document.createElement("div");
+  gm.className = "mc-gm"; gm.hidden = true; gm.setAttribute("role", "dialog"); gm.setAttribute("aria-modal", "true"); gm.setAttribute("aria-label", "State · kernel graph");
+  gm.innerHTML = '<div class="mc-gmp"><div class="mc-gmh"><b>State · kernel graph</b><span>wheel / pinch to zoom · drag to pan</span><button class="mc-gmx" type="button" title="Close (Esc)" aria-label="Close">✕</button></div><div class="mc-gmb"></div></div>';
+  document.body.appendChild(gm);
+  const gmB = gm.querySelector(".mc-gmb") as HTMLElement;
+  let gmR: typeof roots[0] | null = null, gmVB: number[] | null = null, gmVB0: number[] | null = null, gmT = 0;
+  const gmSvg = () => gmB.querySelector(".llms-gv svg") as SVGSVGElement | null;
+  const gmSet = () => { const sv = gmSvg(); if (sv && gmVB) sv.setAttribute("viewBox", gmVB.map((n) => n.toFixed(1)).join(" ")); };
+  function gmFit() {
+    const sv = gmSvg(); if (!sv || gm.hidden) return;
+    let bb: DOMRect; try { bb = sv.getBBox(); } catch { return; } if (!bb.width) return;
+    const cw = sv.clientWidth || 600, ch = sv.clientHeight || 400, narrow = cw < 500, PAD = narrow ? 1.2 : 1.28, CALM = narrow ? 1.04 : 1.15, MAXZ = 1.5;
+    const sc = Math.min(MAXZ, Math.min(cw / (bb.width * PAD), ch / (bb.height * PAD)) / CALM), w = cw / sc, h = ch / sc;
+    gmVB0 = [bb.x + bb.width / 2 - w / 2, bb.y + bb.height / 2 - h / 2, w, h]; gmVB = gmVB0.slice(); gmSet();
+  }
+  const gmFitSoon = () => { clearTimeout(gmT); requestAnimationFrame(() => requestAnimationFrame(gmFit)); gmT = window.setTimeout(gmFit, 120); };
+  function gmZoom(f: number, cx?: number, cy?: number) {
+    const sv = gmSvg(); if (!sv || !gmVB || !gmVB0) return;
+    const r = sv.getBoundingClientRect(), k0 = Math.max(gmVB[2] / r.width, gmVB[3] / r.height);
+    const ox = gmVB[0] + gmVB[2] / 2 - r.width * k0 / 2, oy = gmVB[1] + gmVB[3] / 2 - r.height * k0 / 2;
+    const px = cx === undefined ? gmVB[0] + gmVB[2] / 2 : ox + (cx - r.left) * k0, py = cy === undefined ? gmVB[1] + gmVB[3] / 2 : oy + (cy - r.top) * k0;
+    const w = Math.max(gmVB0[2] / 8, Math.min(gmVB0[2] * 4, gmVB[2] * f)), k = w / gmVB[2];
+    gmVB = [px - (px - gmVB[0]) * k, py - (py - gmVB[1]) * k, w, gmVB[3] * k]; gmSet();
+  }
+  const pts: Record<string, [number, number]> = {}; let moved = 0, dist = 0;
+  gmB.addEventListener("wheel", (e) => { if (!gmSvg()) return; e.preventDefault(); e.stopPropagation(); gmZoom(Math.exp(e.deltaY * 0.0015), e.clientX, e.clientY); }, { capture: true, passive: false });
+  gmB.addEventListener("pointerdown", (e) => { if ((e.target as Element).closest?.(".llms-gb")) return; pts[e.pointerId] = [e.clientX, e.clientY]; moved = 0; dist = 0; }, true);
+  gmB.addEventListener("pointermove", (e) => {
+    const prev = pts[e.pointerId], sv = gmSvg(); if (!prev || !sv || !gmVB) return;
+    e.stopPropagation(); pts[e.pointerId] = [e.clientX, e.clientY]; const ids = Object.keys(pts);
+    if (ids.length === 2) { const a = pts[+ids[0]], b = pts[+ids[1]], nd = Math.hypot(a[0] - b[0], a[1] - b[1]); if (dist) gmZoom(dist / nd, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); dist = nd; moved += 10; return; }
+    const dx = e.clientX - prev[0], dy = e.clientY - prev[1]; moved += Math.abs(dx) + Math.abs(dy); if (moved < 5) return;
+    const r = sv.getBoundingClientRect(), k = Math.max(gmVB[2] / r.width, gmVB[3] / r.height); gmVB[0] -= dx * k; gmVB[1] -= dy * k; gmSet();
+  }, true);
+  const upPt = (e: PointerEvent) => { delete pts[e.pointerId]; dist = 0; };
+  gmB.addEventListener("pointerup", upPt, true); gmB.addEventListener("pointercancel", upPt, true);
+  gmB.addEventListener("click", (e) => {
+    const bt = (e.target as Element).closest?.(".llms-gbt"); if (!bt) return;
+    const t = bt.textContent || "";
+    if (t === "+" || t === "−" || t === "⟲") { e.stopPropagation(); e.preventDefault(); if (t === "⟲") gmFit(); else gmZoom(t === "+" ? 1 / 1.35 : 1.35); }
+  }, true);
+  function gmClose() {
+    if (gm.hidden) return; gm.hidden = true; document.body.style.overflow = "";
+    if (gmR) { const r0 = gmR; const i = roots.indexOf(r0); if (i >= 0) roots.splice(i, 1); try { r0.root.unmount(); } catch { /* gone */ } gmR = null; }
+    gmB.innerHTML = "";
+  }
+  function gmOpen(g: GModel) {
+    if (!LL() || !g.nodes.length) return;
+    gm.hidden = false; document.body.style.overflow = "hidden";
+    const props = () => ({ graph: { nodes: g.nodes, edges: g.edges }, changed: g.changed, parts: ["graph"], graphHeight: Math.max(240, gmB.clientHeight - 16), colors: "css" });
+    if (gmR && gmR.box.isConnected) { gmR.props = props; draw(gmR); }
+    else { gmB.innerHTML = '<div class="mc-llms-side"></div>'; gmR = mountLLMS(gmB.firstChild as HTMLElement, props); }
+    (gm.querySelector(".mc-gmx") as HTMLButtonElement).focus(); gmFitSoon(); setTimeout(gmFit, 400);
+  }
+  $(".mc-gxo").onclick = () => { if (sideGraph) gmOpen(sideGraph); };
+  // The LLMS expand control (⤢) opens this same modal, for the sidebar graph and for each step graph.
+  el.addEventListener("click", (e) => {
+    const bt = (e.target as Element).closest?.(".llms-gbt");
+    if (!bt || bt.getAttribute("aria-label") !== "Expand" || gm.contains(bt)) return;
+    const host = bt.closest(".mc-llms-g, .mc-g") as HTMLElement | null;
+    const g = host && (graphs.get(host) || (host.closest(".mc-g") && graphs.get(host.closest(".mc-g") as HTMLElement)));
+    if (!g) return;
+    e.preventDefault(); e.stopPropagation();
+    gmOpen(g);
+  }, true);
+  gm.querySelector(".mc-gmx")!.addEventListener("click", gmClose);
+  gm.addEventListener("click", (e) => { if (e.target === gm) gmClose(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !gm.hidden) gmClose(); });
 
   function renderSide() {
     const box = $(".mc-g");
+    dropIn(box);
     const me = paths.size ? build() : null;
-    if (!me || !LL()) { box.innerHTML = '<p class="mc-note">Empty. Confirmed ops from the chat build the kernel graph here.</p>'; return; }
-    const g = graphOf(me, known(), changed);
+    if (!me || !LL()) { sideGraph = null; box.innerHTML = '<p class="mc-note">Empty. Confirmed ops from the chat build the kernel graph here.</p>'; return; }
+    const g = graphOf(me, known(), changed); sideGraph = g;
     box.innerHTML = '<div class="mc-llms-side"></div>';
-    mountLLMS(box.firstChild as HTMLElement, () => ({ graph: { nodes: g.nodes, edges: g.edges }, changed: g.changed, parts: ["graph"], graphMode: "static", graphHeight: 420, colors: "css" }));
+    graphs.set(box, g);
+    mountLLMS(box.firstChild as HTMLElement, () => ({ graph: { nodes: g.nodes, edges: g.edges }, changed: g.changed, parts: ["graph"], graphHeight: 300, colors: "css" }));
+    if (!gm.hidden) gmOpen(g);
   }
 
   function fresh() {
@@ -290,7 +379,9 @@ function mount(el: HTMLElement) {
     const g = graphOf(tmp, preview, ch);
     if (useL) {
       mountLLMS(host.querySelector(".mc-llms-code") as HTMLElement, () => ({ ops: v.ops, parts: ["syntax"], colors: "css" }));
-      mountLLMS(host.querySelector(".mc-llms-g") as HTMLElement, () => ({ graph: { nodes: g.nodes, edges: g.edges }, explain: explainOf(tmp, g), changed: g.changed, parts: ["graph", "explain"], graphMode: "static", graphHeight: 280, colors: "css", pending: !host.dataset.applied }));
+      const stepBox = host.querySelector(".mc-llms-g") as HTMLElement;
+      graphs.set(stepBox, g);
+      mountLLMS(stepBox, () => ({ graph: { nodes: g.nodes, edges: g.edges }, explain: explainOf(tmp, g), changed: g.changed, parts: ["graph", "explain"], graphHeight: 280, colors: "css", pending: !host.dataset.applied }));
     }
     const done = (msg: string, cls: string) => {
       host.querySelectorAll(".mc-yes,.mc-no").forEach((b) => b.remove());
