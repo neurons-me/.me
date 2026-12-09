@@ -1,0 +1,79 @@
+{
+  "sources": {
+    "me.ts": "614e52123a3535756c95dbf8a7b412d7b6fee8f7abcea78d50e16710cbd76e2c",
+    "core-index.ts": "a04aec640f6a125ae9396bf5fe30f203be12381e60f650b2ab3d878c66d6084d",
+    "core-write.ts": "684d957f80f59c62b264959cd6fce8b766a32aba884cbd0d0709c6a71d1e6a04",
+    "core-snapshot.ts": "f609fae060b680de41aa29ab0734d9947173c66f9549ad54a26ee82a82ea7d82",
+    "kernel-state.ts": "f122a4ff69b14387eaa94c2cd9386dacf971ec79e89f964fe7c7a97ad10ce889"
+  },
+  "observations": [
+    {
+      "input": [
+        {
+          "path": "balance",
+          "operator": null,
+          "expression": 10,
+          "value": 10,
+          "hash": "eb47f070",
+          "prevHash": "",
+          "timestamp": 1776000000000,
+          "seq": 0
+        },
+        {
+          "path": "balance",
+          "operator": null,
+          "expression": 20,
+          "value": 20,
+          "hash": "4dc67b11",
+          "prevHash": "eb47f070",
+          "timestamp": 1776000000000,
+          "seq": 1
+        }
+      ],
+      "order": [
+        10,
+        20
+      ],
+      "replay": 20,
+      "replaySeq": [
+        0,
+        1
+      ],
+      "hydrate": 20
+    },
+    {
+      "input": [
+        {
+          "path": "balance",
+          "operator": null,
+          "expression": 10,
+          "value": 10,
+          "hash": "eb47f070",
+          "prevHash": "",
+          "timestamp": 1776000000000,
+          "seq": 0
+        },
+        {
+          "path": "balance",
+          "operator": null,
+          "expression": 20,
+          "value": 20,
+          "hash": "4dc67b11",
+          "prevHash": "eb47f070",
+          "timestamp": 1776000000000,
+          "seq": 1
+        }
+      ],
+      "order": [
+        20,
+        10
+      ],
+      "replay": 10,
+      "replaySeq": [
+        0,
+        1
+      ],
+      "hydrate": 20
+    }
+  ]
+}

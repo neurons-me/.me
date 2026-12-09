@@ -64,3 +64,42 @@ Validation: `node compatibility/check.mjs --test` exited 0: audited fingerprint
 matches, all three generator checks passed, and 51 covered Rust tests passed.
 The full Rust suite remains 172/172 from P0; P1 changes no Rust/TS kernel source.
 Inventory: 8 covered, 10 pending. No TS source edit, so no TS suite rerun required.
+
+## P2 — stopped on a reference/acceptance-criterion contradiction
+
+The comparator exists as reported (`Typescript/src/core-index.ts:58`): modern
+seq/hash, legacy timestamp/hash, modern wins mixed. However, the plan's claim
+that reordering the input of **replayMemories** preserves the final value is
+false for the current reference. With the exact same two real TS memories:
+
+| Input order | Original seqs | `hydrate()` balance | `replayMemories()` balance | Replay's new seqs |
+| --- | --- | --- | --- | --- |
+| 10, 20 | 0, 1 | 20 | 20 | 0, 1 |
+| 20, 10 | 1, 0 | 20 | 10 | 0, 1 |
+
+`core-write.ts:418` dispatches generic replay to `applyGenericReplayWrite`,
+which calls `postulate` at line 470. `commitMemoryOnly` then allocates a new
+`seq` at line 493. Rebuilding the index at line 420 cannot recover the discarded
+original order. This also contradicts `kernel-state.ts:40-41`'s comment that
+already-sequenced replay entries retain their own original seq.
+
+Evidence comes directly from TS source, with a fixed public seed and timestamp:
+`compatibility/reproduce-lww-replay.ts`, persisted in
+`compatibility/lww-reference-observations.json`. Generation and `--check` both
+reproduced the table. No `dist` imports or TS changes.
+
+Following rules 1 and 8 of the plan, P2 remains pending and work stops here.
+Making Rust's public replay retain original seq would differ from TS; copying
+TS's current replay would fail the requested order-invariant replay criterion.
+The owner must settle whether P2 means snapshot/index reconstruction only (keeping
+public replay as new writes), or whether TS replay must preserve original history
+first. This is an API/contract choice, not a Rust optimization.
+
+P3–P6 have not been started. In particular no v4, audience composition or vector
+search support has been claimed on the strength of the P0/P1 results.
+
+Final validation after the P0 review: full Rust suite 172 passed, 0 failed;
+`check.mjs --test` exited 0 with 51 covered tests and all three source-vector
+checks; strict Clippy passed. P2's reproduction and `--check` exited 0 while
+asserting the mismatch above. No TS kernel source was changed and no `npm test`
+run is claimed. The manifest remains 8 covered / 10 pending at revision 5.

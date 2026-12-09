@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractRevision": 4,
+  "contractRevision": 5,
   "reference": {
     "implementation": "Typescript",
     "version": "5.0.0",
@@ -109,7 +109,7 @@
       "id": "lww-order",
       "status": "pending",
       "tests": [],
-      "note": "P2: modern (seq, hash), legacy (timestamp, hash), mixed modern-wins. Replay API behavior must be distinguished from hydrate/rebuild."
+      "note": "P2 stopped: TS hydrate/rebuild preserves seq/hash order, but replayMemories reassigns seq and changes the winner when input reverses. See reproduce-lww-replay.ts and 2026-12-08-parity-work.md; contract decision required, TS unchanged."
     },
     {
       "id": "aggregates",
