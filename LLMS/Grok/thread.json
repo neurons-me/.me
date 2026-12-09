@@ -1,0 +1,168 @@
+{
+  "model": "grok-4.7",
+  "label": "precomputed",
+  "threads": {
+    "en": [
+      {
+        "id": "en1",
+        "lang": "en",
+        "text": "Trailer FT-1842 arrives at the FullTrailer yard. The geofence fires an entry alert.",
+        "ops": [
+          { "op": "set", "path": "unit.id", "value": "FT-1842" },
+          { "op": "set", "path": "unit.kind", "value": "trailer" },
+          { "op": "set", "path": "unit.place", "value": "yard" },
+          { "op": "set", "path": "geofence.event", "value": "entry" },
+          { "op": "set", "path": "geofence.alert", "value": "entry" },
+          { "op": "pointer", "path": "geofence.unit", "target": "unit" }
+        ]
+      },
+      {
+        "id": "en2",
+        "lang": "en",
+        "text": "The gate guard runs the pre-checklist and records a damaged tire, a broken light and a leak.",
+        "ops": [
+          { "op": "set", "path": "checklist.kind", "value": "pre" },
+          { "op": "set", "path": "checklist.by", "value": "gate guard" },
+          { "op": "pointer", "path": "checklist.unit", "target": "unit" },
+          { "op": "set", "path": "fault.tire.item", "value": "damaged tire" },
+          { "op": "set", "path": "fault.tire.open", "value": 1 },
+          { "op": "set", "path": "fault.light.item", "value": "broken light" },
+          { "op": "set", "path": "fault.light.open", "value": 1 },
+          { "op": "set", "path": "fault.leak.item", "value": "leak" },
+          { "op": "set", "path": "fault.leak.open", "value": 1 },
+          { "op": "pointer", "path": "fault.checklist", "target": "checklist" },
+          { "op": "define", "path": "fault", "name": "open", "expr": "tire.open + light.open + leak.open" }
+        ]
+      },
+      {
+        "id": "en3",
+        "lang": "en",
+        "text": "The damaged tire, the broken light and the leak raise an alert to Maintenance.",
+        "ops": [
+          { "op": "set", "path": "alert.maintenance.to", "value": "Maintenance" },
+          { "op": "set", "path": "alert.maintenance.failure", "value": "damaged tire, broken light, leak" },
+          { "op": "pointer", "path": "alert.maintenance.fault", "target": "fault" }
+        ]
+      },
+      {
+        "id": "en4",
+        "lang": "en",
+        "text": "Maintenance alerts the warehouse for a tire, a lamp and a seal.",
+        "ops": [
+          { "op": "set", "path": "warehouse.request.to", "value": "warehouse" },
+          { "op": "set", "path": "warehouse.request.part.tire", "value": "tire" },
+          { "op": "set", "path": "warehouse.request.part.lamp", "value": "lamp" },
+          { "op": "set", "path": "warehouse.request.part.seal", "value": "seal" },
+          { "op": "pointer", "path": "warehouse.request.alert", "target": "alert.maintenance" }
+        ]
+      },
+      {
+        "id": "en5",
+        "lang": "en",
+        "text": "Create work order OT-441 for the trailer.",
+        "ops": [
+          { "op": "set", "path": "workorder.id", "value": "OT-441" },
+          { "op": "set", "path": "workorder.status", "value": "open" },
+          { "op": "pointer", "path": "workorder.unit", "target": "unit" },
+          { "op": "pointer", "path": "workorder.parts", "target": "warehouse.request" }
+        ]
+      },
+      {
+        "id": "en6",
+        "lang": "en",
+        "text": "Assign the tire and the leak to a mechanic. Assign the light to an electrician.",
+        "ops": [
+          { "op": "set", "path": "technician.mechanic.trade", "value": "mechanic" },
+          { "op": "set", "path": "technician.electrician.trade", "value": "electrician" },
+          { "op": "pointer", "path": "fault.tire.assignee", "target": "technician.mechanic" },
+          { "op": "pointer", "path": "fault.leak.assignee", "target": "technician.mechanic" },
+          { "op": "pointer", "path": "fault.light.assignee", "target": "technician.electrician" },
+          { "op": "pointer", "path": "workorder.tire", "target": "fault.tire" },
+          { "op": "pointer", "path": "workorder.leak", "target": "fault.leak" },
+          { "op": "pointer", "path": "workorder.light", "target": "fault.light" }
+        ]
+      }
+    ],
+    "es": [
+      {
+        "id": "es1",
+        "lang": "es",
+        "text": "El tráiler FT-1842 llega al patio de FullTrailer. La geocerca dispara una alerta de entrada.",
+        "ops": [
+          { "op": "set", "path": "unit.id", "value": "FT-1842" },
+          { "op": "set", "path": "unit.kind", "value": "tráiler" },
+          { "op": "set", "path": "unit.place", "value": "patio" },
+          { "op": "set", "path": "geofence.event", "value": "entrada" },
+          { "op": "set", "path": "geofence.alert", "value": "entrada" },
+          { "op": "pointer", "path": "geofence.unit", "target": "unit" }
+        ]
+      },
+      {
+        "id": "es2",
+        "lang": "es",
+        "text": "El guardia hace el pre-checklist y anota una llanta dañada, una luz rota y una fuga.",
+        "ops": [
+          { "op": "set", "path": "checklist.kind", "value": "pre" },
+          { "op": "set", "path": "checklist.by", "value": "guardia" },
+          { "op": "pointer", "path": "checklist.unit", "target": "unit" },
+          { "op": "set", "path": "fault.tire.item", "value": "llanta dañada" },
+          { "op": "set", "path": "fault.tire.open", "value": 1 },
+          { "op": "set", "path": "fault.light.item", "value": "luz rota" },
+          { "op": "set", "path": "fault.light.open", "value": 1 },
+          { "op": "set", "path": "fault.leak.item", "value": "fuga" },
+          { "op": "set", "path": "fault.leak.open", "value": 1 },
+          { "op": "pointer", "path": "fault.checklist", "target": "checklist" },
+          { "op": "define", "path": "fault", "name": "open", "expr": "tire.open + light.open + leak.open" }
+        ]
+      },
+      {
+        "id": "es3",
+        "lang": "es",
+        "text": "La llanta dañada, la luz rota y la fuga levantan una alerta a Mantenimiento.",
+        "ops": [
+          { "op": "set", "path": "alert.maintenance.to", "value": "Mantenimiento" },
+          { "op": "set", "path": "alert.maintenance.failure", "value": "llanta dañada, luz rota, fuga" },
+          { "op": "pointer", "path": "alert.maintenance.fault", "target": "fault" }
+        ]
+      },
+      {
+        "id": "es4",
+        "lang": "es",
+        "text": "Mantenimiento alerta al almacén por una llanta, una lámpara y un sello.",
+        "ops": [
+          { "op": "set", "path": "warehouse.request.to", "value": "almacén" },
+          { "op": "set", "path": "warehouse.request.part.tire", "value": "llanta" },
+          { "op": "set", "path": "warehouse.request.part.lamp", "value": "lámpara" },
+          { "op": "set", "path": "warehouse.request.part.seal", "value": "sello" },
+          { "op": "pointer", "path": "warehouse.request.alert", "target": "alert.maintenance" }
+        ]
+      },
+      {
+        "id": "es5",
+        "lang": "es",
+        "text": "Se crea la orden de trabajo OT-441 para el tráiler.",
+        "ops": [
+          { "op": "set", "path": "workorder.id", "value": "OT-441" },
+          { "op": "set", "path": "workorder.status", "value": "abierta" },
+          { "op": "pointer", "path": "workorder.unit", "target": "unit" },
+          { "op": "pointer", "path": "workorder.parts", "target": "warehouse.request" }
+        ]
+      },
+      {
+        "id": "es6",
+        "lang": "es",
+        "text": "La llanta y la fuga se asignan a un mecánico. La luz se asigna a un electricista.",
+        "ops": [
+          { "op": "set", "path": "technician.mechanic.trade", "value": "mecánico" },
+          { "op": "set", "path": "technician.electrician.trade", "value": "electricista" },
+          { "op": "pointer", "path": "fault.tire.assignee", "target": "technician.mechanic" },
+          { "op": "pointer", "path": "fault.leak.assignee", "target": "technician.mechanic" },
+          { "op": "pointer", "path": "fault.light.assignee", "target": "technician.electrician" },
+          { "op": "pointer", "path": "workorder.tire", "target": "fault.tire" },
+          { "op": "pointer", "path": "workorder.leak", "target": "fault.leak" },
+          { "op": "pointer", "path": "workorder.light", "target": "fault.light" }
+        ]
+      }
+    ]
+  }
+}
