@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { parse, validateOps, pathError, newME, applyOps, sameFinalState, buildMessages, type ChatModel } from "../src/index.ts";
 import { metaModel } from "../src/adapters/meta.ts";
 import { openaiModel } from "../src/adapters/openai.ts";
+import { grokModel, GROK_DEFAULTS } from "../src/adapters/grok.ts";
 
 const scripted = (...replies: string[]) => { const calls: any[] = []; const m: ChatModel = async (msgs) => { calls.push([...msgs]); const r = replies.shift(); if (r === undefined) throw new Error("no more replies"); return r; }; return { m, calls }; };
 const J = (ops: any[]) => JSON.stringify({ ops });
@@ -112,4 +113,11 @@ test("adapters: request shape, key only in the header, errors never contain the 
   await assert.rejects(oai([{ role: "user", content: "x" }]), (e: any) => /OpenAI API 401: bad key/.test(e.message) && !/sk-o/.test(e.message));
   assert.equal(seen[1].url, "https://api.openai.com/v1/chat/completions"); assert.deepEqual(JSON.parse(seen[1].init.body).response_format, { type: "json_object" });
   assert.throws(() => openaiModel({ apiKey: "" , fetchImpl: fake(200, {}) }), /OPENAI_API_KEY is not set/);
+  const grok = grokModel({ apiKey: "xai-secret-key", fetchImpl: fake(400, { code: "invalid-argument", error: "bad key xai-secret-key" }) });
+  await assert.rejects(grok([{ role: "user", content: "x" }]), (e: any) => /xAI API 400: bad key …/.test(e.message) && !/xai-secret-key/.test(e.message));
+  assert.equal(seen[2].url, GROK_DEFAULTS.baseUrl + "/chat/completions");
+  const gb = JSON.parse(seen[2].init.body);
+  assert.equal(gb.model, GROK_DEFAULTS.model); assert.deepEqual(gb.response_format, { type: "json_object" });
+  assert.equal(seen[2].init.headers.Authorization, "Bearer xai-secret-key"); assert.doesNotMatch(seen[2].init.body, /xai-secret-key/);
+  assert.throws(() => grokModel({ apiKey: "", fetchImpl: fake(200, {}) }), /XAI_API_KEY is not set/);
 });
