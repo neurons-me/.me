@@ -28,6 +28,8 @@ node compatibility/check.mjs --test
 `--check` fails if the TypeScript source or package version differs from the audited
 baseline. Missing tests, duplicate contracts and invalid statuses also fail.
 Known pending contracts remain visible but do not make that baseline check fail.
+`--test` also requires the installed TypeScript dev dependencies: it runs all
+source-vector checks through the tsx loader before running the covered Rust tests.
 
 When TypeScript changes, inspect the diff, extend contracts and tests, increment
 `contractRevision`, and update the reference fingerprint only after review:

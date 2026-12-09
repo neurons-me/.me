@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "contractRevision": 3,
+  "contractRevision": 4,
   "reference": {
     "implementation": "Typescript",
-    "version": "4.0.1",
-    "sourceSha256": "0d6adb064fcac34cd91931cc0ae264069c63565b66d918c7ef774a1265bb727c"
+    "version": "5.0.0",
+    "sourceSha256": "5a8bf26e7cc9e101305852a853c7878658fc361ab9bc31e3fb577aa561adcd32"
   },
   "rustRole": "Compatible kernel optimized independently; performance claims require measurements.",
   "contracts": [
@@ -23,7 +23,7 @@
         "axioms_contract",
         "path_contract"
       ],
-      "note": "Rust contracts; not an exhaustive differential test."
+      "note": "Existing Rust axiom and selector test scope only; modern LWW and aggregate grammar are separate pending contracts."
     },
     {
       "id": "proofs",
@@ -104,6 +104,36 @@
         "snapshot_redaction_contract"
       ],
       "note": "Source-generated TS redaction and locked/reopened observations; Rust formatVersion 2 redacts session keys and encrypts protected memory payloads. Full TS/Rust snapshot codec interoperability remains v4-snapshot-migration, not claimed here."
+    },
+    {
+      "id": "lww-order",
+      "status": "pending",
+      "tests": [],
+      "note": "P2: modern (seq, hash), legacy (timestamp, hash), mixed modern-wins. Replay API behavior must be distinguished from hydrate/rebuild."
+    },
+    {
+      "id": "aggregates",
+      "status": "pending",
+      "tests": [],
+      "note": "P3: [] grammar, public-view count/sum, rejected forms, exact summation, derivation invalidation and diagnostics not ported."
+    },
+    {
+      "id": "audiences",
+      "status": "pending",
+      "tests": [],
+      "note": "P5: TS-tested OR/AND/groups, envelope composition and tamper cases not ported; recipient wrapping alone is insufficient."
+    },
+    {
+      "id": "derivation-current",
+      "status": "pending",
+      "tests": [],
+      "note": "Post-4.0.1 TS topological recomputation, cycles, missing inputs, persistent [i] templates and pointer subscriptions need differential coverage; existing Rust derivation tests are narrower."
+    },
+    {
+      "id": "configured-space-uri",
+      "status": "pending",
+      "tests": [],
+      "note": "Post-4.0.1 TS declared spaces/single-label roots, bare-space URI and constructor mounts not covered by the legacy Rust self/kernel target parser."
     }
   ]
 }

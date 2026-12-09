@@ -31,7 +31,9 @@ console.log('Package versions are independent; no numeric semver subtraction. St
 if ((process.argv.includes('--check') || process.argv.includes('--test')) && stale) process.exitCode=1;
 if (process.argv.includes('--test') && !stale) {
   const commands = [
-    [process.execPath, ['compatibility/generate-v4-vectors.ts','--check'], root],
+    ...['v4', 'seed', 'snapshot'].map(name => [process.execPath,
+      ['--import', resolve(root, 'Typescript/node_modules/tsx/dist/loader.mjs'),
+       `compatibility/generate-${name}-vectors.ts`, '--check'], root]),
     ['cargo', ['test', ...[...new Set(manifest.contracts.flatMap(c=>c.tests??[]))].flatMap(t=>['--test',t])], resolve(root,'Rust')],
   ];
   for (const [cmd,args,cwd] of commands) {

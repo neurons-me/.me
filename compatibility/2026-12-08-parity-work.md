@@ -34,3 +34,33 @@ refuses to accept the 4.0.1 fingerprint before the P1 source review.
 Validation: `cargo test --offline` passed 172 tests (166 integration tests and
 6 doctests); strict Clippy passed; the TS snapshot-vector generator `--check`
 passed. TS source was not edited, so its full suite was not required for P0.
+
+## P1 — reviewed reference 4.0.1 → 5.0.0
+
+Reviewed the source changes from `9ca0394` (4.0.1) through `e71cb84` and
+the entry point/package metadata included in the fingerprint. This is a
+compatibility-scope review, not a security certification or blanket parity claim.
+
+| Changed source | Observable impact / inventory decision |
+| --- | --- |
+| `me.ts`, `factory.ts` | Anonymous constant replaces random/stored seed; explicit seed unaffected; namespace constructor/mount data, scope-handle API and identity lifecycle. Seed-ladder covers the seed change; configured-space/mount behavior is pending. |
+| `core-index.ts`, `types.ts`, `kernel-state.ts` | Modern `(seq, hash)` order, legacy timestamp/hash, modern-wins mixed histories, clock continuation; persistent protected topology and extra diagnostics. LWW is pending, not included in old axioms coverage. |
+| `core-snapshot.ts`, `core-write.ts`, `core-read.ts`, `core.ts`, `secret-storage.ts`, `secret-context.ts` | Redacted sessions/expressions, locked scopes, v4 selection, scope/cache invalidation, tombstone forwarding, historical protected replay and root guest barrier. P0 covers redaction only; broader identity/v4 contracts stay pending. Old public replay vectors remain narrow. |
+| `crypto.ts` | v4 KDF/codec added; v3 primitive and proof derivation remain. KDF vectors are covered; full codec remains pending. Seed spelling aliases are not changed. |
+| `identity-root.ts`, `identity-context.ts`, `identity-migration.ts` | Wrapped random roots, explicit lock/unlock, password rewrap vs rotation, resumable branch/value migration. The existing four v4 pending entries account for these. |
+| `derivation.ts`, `evaluator.ts` | Topological recomputation/cycles, missing inputs, early cutoff, pointer trajectories, aggregate inputs and per-kernel compiled formula memo. Added `derivation-current` pending; existing Rust tests do not prove this broader scope. |
+| `aggregate.ts`, `aggregate-index.ts`, `path-expr.ts`, `handleCall.ts`, `proxy.ts`, `utils.ts` | Count/sum `[]`, exact sum rounded once, public-only context, grammar-driven rejected forms, quoted literal handling and historical secret scope normalization. Added `aggregates` pending; old selectors coverage is explicitly narrowed. |
+| `audience.ts` | OR/AND coalitions, canonical groups/minus and composed sealed envelopes. Recipient wrapping tests remain valid but do not prove composition: `audiences` pending. |
+| `me-uri.ts` | Runtime-declared roots, single-label spaces and bare-space addresses; added `configured-space-uri` pending. No inference from host to authority. |
+| `index.ts`, `package.json` | New exports/lifecycle/audience helpers and expanded TS test scripts; version 5.0.0 is the current source reference, not a publication claim. |
+
+No TS source was changed. `check.mjs --test` now checks all three source fixture
+generators (v4 KDF, seed ladder, snapshot redaction) using the installed tsx
+loader, then executes the manifest's Rust tests. Using the loader avoids tsx's
+CLI IPC socket dependency in the sandbox. Pending entries remain visible; changing
+the fingerprint does not promote them to covered.
+
+Validation: `node compatibility/check.mjs --test` exited 0: audited fingerprint
+matches, all three generator checks passed, and 51 covered Rust tests passed.
+The full Rust suite remains 172/172 from P0; P1 changes no Rust/TS kernel source.
+Inventory: 8 covered, 10 pending. No TS source edit, so no TS suite rerun required.
