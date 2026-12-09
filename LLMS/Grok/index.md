@@ -14,8 +14,8 @@ crumb: Grok
 github_url: https://github.com/neurons-me/.me/tree/main/LLMS/Grok
 scripts:
   - https://cdn.jsdelivr.net/npm/this.me@4.2.1/dist/me.umd.js
-  - /LLMS/Grok/demo-data.js?v=1
-  - /LLMS/Grok/grok-demo.js?v=1
+  - /LLMS/Grok/demo-data.js?v=2
+  - /LLMS/Grok/grok-demo.js?v=2
 ---
 
 <div data-live="GrokDemo"><p>This demo needs JavaScript.</p></div>
