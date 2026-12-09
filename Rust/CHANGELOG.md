@@ -1,6 +1,6 @@
 # Rust .me Changelog
 
-## Unreleased
+## 0.4.0
 
 Seed parity with TypeScript after 4.5.0 (`new ME()` is the void seed).
 

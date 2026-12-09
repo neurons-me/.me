@@ -110,11 +110,11 @@ new ME("ab")    // the hash of "ab", unrelated to "a" and "b"
 
 **The void identity proves nothing.** Anyone can derive it, and anyone can produce its `prove()` signatures, so it is a local tree to look and compute with, never a credential. The same holds for any public seed (`"a"`, a name, a word): a namespace that accepts such an identity cannot tell who signed, so a claim made with it protects nothing. Randomness is explicit and the caller's: `new ME(randomHex)`.
 
-The Rust kernel is the same: `Kernel::new()` starts on `ANONYMOUS_SEED` (this-me, unreleased after 0.3.3). The seed ladder (void, `""`, `a`, `b`, `c`, `ab`, `abc`, `ñ`, `0xab`) gives the same `identityHash`, proof key and signature in both, checked by `Rust/tests/seed_ladder_contract.rs` against vectors generated from the TypeScript source. `""` is a seed of length 0, not void: it has its own hash, and both kernels refuse to sign with it.
+The Rust kernel is the same: `Kernel::new()` starts on `ANONYMOUS_SEED` (this-me 0.4.0). The seed ladder (void, `""`, `a`, `b`, `c`, `ab`, `abc`, `ñ`, `0xab`) gives the same `identityHash`, proof key and signature in both, checked by `Rust/tests/seed_ladder_contract.rs` against vectors generated from the TypeScript source. `""` is a seed of length 0, not void: it has its own hash, and both kernels refuse to sign with it.
 
 The root is constant; the tree is not. A runtime that needs its own universe gives the kernel its own seed, as the monad does with `SEED` at start.
 
-Earlier versions (up to 4.5.0) generated a random 32-byte seed for `new ME()` and kept it in plaintext `localStorage` under `this.me.seed:v1`, so each browser origin had its own anonymous identity. The kernel no longer reads or writes that key; a value an older version left there is ignored, not deleted.
+Earlier versions (up to 4.5.0; the void seed is 5.0.0) generated a random 32-byte seed for `new ME()` and kept it in plaintext `localStorage` under `this.me.seed:v1`, so each browser origin had its own anonymous identity. The kernel no longer reads or writes that key; a value an older version left there is ignored, not deleted.
 
 ---
 
@@ -165,7 +165,7 @@ function resolveSeed(seed: unknown): string {
 - An explicit seed, literal or compound, is returned directly and never written to `localStorage`.
 - With no seed, the void constant is returned. No storage is read or written.
 
-History: versions before commit `4b46d1d` wrote every seed, explicit and compound included, in plaintext to the shared slot `this.me.seed:v1`. After `4b46d1d` only the anonymous random seed was written there. Since `90832cb` (unreleased after 4.5.0) nothing is. Covered by `tests/Security/seed-persistence.test.ts`.
+History: versions before commit `4b46d1d` wrote every seed, explicit and compound included, in plaintext to the shared slot `this.me.seed:v1`. After `4b46d1d` only the anonymous random seed was written there. Since 5.0.0 (`90832cb`) nothing is. Covered by `tests/Security/seed-persistence.test.ts`.
 
 Keeping an explicit root between sessions is the caller's job, in encrypted form: for example `wrapIdentityRoot` / `unwrapIdentityRoot`, as the `.GUI` vault does.
 

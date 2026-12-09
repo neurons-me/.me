@@ -1,6 +1,6 @@
 {
   "name": "this.me",
-  "version": "4.5.0",
+  "version": "5.0.0",
   "description": "The singularity is .me - Centralize the Self, Distribute the Data. A reactive knowledge graph addressed by paths, with encrypted scopes and explainable derived values.",
   "type": "module",
   "main": "./dist/me.cjs",

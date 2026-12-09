@@ -1,6 +1,8 @@
 # TypeScript .me Changelog
 
-## Unreleased
+## 5.0.0
+
+One breaking change: a seedless kernel is the public void seed. Everything else is 4.5.0.
 
 - **Breaking — `new ME()` is the void seed, one public constant.** With no seed (`new ME()`, `new ME(undefined)`,
   `new ME(null)`) the kernel uses `ANONYMOUS_SEED = "this.me/anonymous:v1"` (defined in `src/me.ts`, not exported from the package entry) instead of
@@ -12,6 +14,8 @@
   own seed. Covered by `tests/Security/seed-persistence.test.ts` (void == undefined == null, `"a"`, `"b"`, `"c"`,
   `"ab"` deterministic and distinct, separate state, no storage). Checked against monad (vitest) and GUI
   (`test:runtime`, browser tests included). Docs: `docs/Seed.md`.
+## 4.5.0
+
 - **Exported:** the audience API that 4.2.1–4.4.0 had in `src/audience.ts` but did not export: `sealAudience`,
   `openAudience`, `audienceId`, `canonicalize`, `group`, `minus` (named exports, and `sealAudience`/`openAudience`/
   `audienceId` on the default export), plus their types. No behavior change; covered by
