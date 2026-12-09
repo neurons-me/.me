@@ -1,13 +1,16 @@
-/*! audience-ops 3.0.0 · who can read a sealed value, person by person, on the real kernel · MIT · neurons.me
+/*! audience-ops 4.0.0 · who can read a sealed value, user by user, on claimed namespaces · MIT · neurons.me
  * Mounted by landing-gui.js from <div data-live="AudienceOps"> (window.LandingLive.AudienceOps) on docs/Audiences.md.
- * The story: ana's .me holds plans.trip = "Oaxaca, Friday", sealed with ME.sealAudience for an audience. Each person is
- * their own .me (new ME(name): own identityHash) with their own P-256 key, and tries ME.openAudience on what ana's .me
- * holds at plans.trip. Pick an audience (ana or bob, ana and bob together, everyone but eve, ...): every card shows what
- * that person reads; coalitions that only open together get their own row. Type your name to become a fourth .me, and
- * put yourself in or out of the audience. "How it is sealed" folds the envelope's own tree (lock K, ∪ / ∩, leaves) with
- * key toggles. Every verdict is the kernel's (window.MeKernel, sha256-checked); nothing is precomputed. Names give the
- * identityHash; the P-256 keys are random, made in the browser (the kernel does not derive them from the seed).
- * Checked on this.me 5.0.0 in Node (2026-12-09): a sealed envelope stored at a .me path is one memory, read back intact.
+ * Every person is a user: new ME(handle, secret) with a local claim on <handle>.cleaker.me made by the kernel's own
+ * me.prove({ rootNamespace, challenge }), where the challenge carries the SHA-256 of that user's P-256 encryption key.
+ * Your .me keeps each member as me.users.<handle>.claim / .encryptionKey, but only after the claim verifies
+ * (ME.verifyEd25519Signature, and the key matches the claimed fingerprint). The value lives in YOUR namespace,
+ * me.plans.trip, sealed with ME.sealAudience for the chosen audience plus you: what lives in a namespace is always
+ * readable by the namespace's owner (the widget adds you; the kernel itself seals exactly the formula it is given).
+ * Each card opens me("plans.trip") with that user's own key via ME.openAudience; coalitions that open only together get
+ * their own line. "How it is sealed" folds the envelope's own tree. Claims here are local: signed in this browser,
+ * no cleaker witness; secrets are random per page and never shown or stored.
+ * Checked on this.me 5.0.0 in Node (2026-12-09): claims verify, a swapped encryption key fails the claim, and
+ * [{ and: [ana, bob] }, owner] opens for the owner and ana + bob only.
  */
 (function (root) {
   var React = root.React; if (!React) return;
@@ -16,18 +19,18 @@
   var OPC = "var(--me-syn-operator, var(--mui-palette-primary-main, #58a6ff))";
   var P = "var(--mui-palette-primary-main, #58a6ff)", OK = "var(--mui-palette-success-main, #2e9d6e)", ERR = "var(--mui-palette-error-main, #e5534b)";
   var TX2 = "var(--mui-palette-text-secondary, #8b949e)", DIV = "var(--mui-palette-divider, rgba(128,128,128,.35))", PAPER = "var(--mui-palette-background-paper, #111)";
-  var BASE = ["ana", "bob", "eve"], VALUE = "Oaxaca, Friday", STEP = 260;
+  var ROOT = "cleaker.me", BASE = ["ana", "bob", "eve"], VALUE = "Oaxaca, Friday", STEP = 260;
   var OPS = [
-    { id: "or", glyph: "∪", name: "OR", say: "ana or bob", arg: "[bob, ana]", formula: function (p) { return [p.bob, p.ana]; } },
-    { id: "and", glyph: "∩", name: "AND", say: "ana and bob, only together", arg: "{ and: [ana, bob] }", formula: function (p) { return { and: [p.ana, p.bob] }; } },
-    { id: "minus", glyph: "\\", name: "minus", say: "everyone but eve", arg: "minus([ana, bob, eve], eve)", ghost: "eve", formula: function (p, m) { return m.minus([p.ana, p.bob, p.eve], p.eve); } },
-    { id: "nest", glyph: "( )", name: "nesting", say: "ana and bob together, or eve alone", arg: "[{ and: [ana, bob] }, eve]", formula: function (p) { return [{ and: [p.ana, p.bob] }, p.eve]; } },
-    { id: "group", glyph: "{ }", name: "group", say: "eve with anyone in team (team = ana or bob)", arg: "{ and: [group([ana, bob]), eve] }", formula: function (p, m) { return { and: [m.group([p.ana, p.bob]), p.eve] }; } }
+    { id: "or", glyph: "∪", name: "OR", say: "@ana or @bob", arg: "[ana, bob]", formula: function (p) { return [p.ana, p.bob]; } },
+    { id: "and", glyph: "∩", name: "AND", say: "@ana and @bob, only together", arg: "{ and: [ana, bob] }", formula: function (p) { return { and: [p.ana, p.bob] }; } },
+    { id: "minus", glyph: "\\", name: "minus", say: "everyone but @eve", arg: "minus([ana, bob, eve], eve)", ghost: "eve", formula: function (p, m) { return m.minus([p.ana, p.bob, p.eve], p.eve); } },
+    { id: "nest", glyph: "( )", name: "nesting", say: "@ana and @bob together, or @eve alone", arg: "[{ and: [ana, bob] }, eve]", formula: function (p) { return [{ and: [p.ana, p.bob] }, p.eve]; } },
+    { id: "group", glyph: "{ }", name: "group", say: "@eve with anyone in team (team = @ana or @bob)", arg: "{ and: [group([ana, bob]), eve] }", formula: function (p, m) { return { and: [m.group([p.ana, p.bob]), p.eve] }; } }
   ];
   var CSS = "@keyframes aops-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}" +
     "@keyframes aops-in{from{transform:scale(.97);opacity:.6}to{transform:none;opacity:1}}" +
     ".aops-shake{animation:aops-shake .45s ease}.aops svg *{transition:stroke .3s ease,fill .3s ease,opacity .3s ease,transform .35s ease}" +
-    ".aops-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 6px}" +
+    ".aops-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0 6px}" +
     ".aops-card{border:1.5px solid " + DIV + ";border-radius:12px;padding:10px 12px;transition:border-color .35s,background .35s,opacity .35s;font-size:.86rem}" +
     ".aops-card.ok{border-color:" + OK + ";background:color-mix(in srgb," + OK + " 9%,transparent);animation:aops-in .35s ease}" +
     ".aops-card.no{opacity:.75}" +
@@ -35,16 +38,26 @@
     ".aops-key[aria-pressed=true]{border-color:" + P + ";background:color-mix(in srgb," + P + " 14%,transparent)}";
   function code(src) { return h("code", { className: "me-code", style: { fontFamily: MONO, fontSize: 12.5, whiteSpace: "pre-wrap", overflowWrap: "anywhere" } },
     root.MeSyntax ? root.MeSyntax.render(h, src) : src); }
-  // one .me and one P-256 key per name, made once per page
-  var people = {};
-  function person(ME, name) {
-    if (!people[name]) people[name] = (async function () {
-      var pair = await ME.generateP256KeyPair(), identityHash = new ME(name)[Symbol.for("me.identity")].hash;
-      return { name: name, id: { identityHash: identityHash, publicKey: await ME.exportP256PublicKey(pair.publicKey) }, key: { identityHash: identityHash, privateKey: pair.privateKey } };
-    })();
-    return people[name];
-  }
+  function rand() { return Array.from(crypto.getRandomValues(new Uint8Array(16)), function (b) { return b.toString(16).padStart(2, "0"); }).join(""); }
+  async function sha256(s) { var d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(d), function (b) { return b.toString(16).padStart(2, "0"); }).join(""); }
   function cleanName(s) { return String(s || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 16); }
+  // a user: their own .me, a P-256 encryption key, and a claim on <handle>.cleaker.me binding the key's fingerprint
+  var users = {};
+  function user(ME, m, handle) {
+    if (!users[handle]) users[handle] = (async function () {
+      var me = new ME(handle, rand()), pair = await ME.generateP256KeyPair(), encryptionKey = await ME.exportP256PublicKey(pair.publicKey);
+      var claim = await me.prove({ rootNamespace: ROOT, challenge: "encryptionKey:" + await sha256(m.normalizeProofMessage(encryptionKey)) });
+      me.profile.encryptionKey(encryptionKey);
+      return { handle: handle, me: me, claim: claim, encryptionKey: encryptionKey, key: { identityHash: claim.identityHash, privateKey: pair.privateKey } };
+    })();
+    return users[handle];
+  }
+  // what a sealer checks before keeping someone in me.users: the signature, and that the key is the one claimed
+  async function verifyClaim(ME, m, claim, encryptionKey) {
+    var sig = await ME.verifyEd25519Signature(claim.publicKey, claim.message, claim.signature), msg = JSON.parse(claim.message);
+    var key = msg.challenge === "encryptionKey:" + await sha256(m.normalizeProofMessage(encryptionKey));
+    return { ok: sig && key && msg.namespace === claim.namespace && msg.identityHash === claim.identityHash, sig: sig, key: key };
+  }
   // the sealed envelope's tree with leaf ids turned into names
   function named(node, byHash) {
     if (node.leaf) return { leaf: byHash[node.leaf] || "?" };
@@ -104,48 +117,58 @@
   }
 
 
+
   function AudienceOps() {
-    var sel = React.useState("or"), op = OPS.filter(function (o) { return o.id === sel[0]; })[0], setSel = sel[1];
-    var yn = React.useState(""), youRaw = yn[0], setYouRaw = yn[1];
-    var yd = React.useState(""), you = yd[0], setYou = yd[1];   // the name settles 400 ms after typing stops: one .me per name, not per keystroke
-    React.useEffect(function () { var t = setTimeout(function () { setYou(cleanName(youRaw)); }, 400); return function () { clearTimeout(t); }; }, [youRaw]);
-    var yi = React.useState(false), youIn = yi[0], setYouIn = yi[1];
+    var sel = React.useState("and"), op = OPS.filter(function (o) { return o.id === sel[0]; })[0], setSel = sel[1];
+    var yn = React.useState("you"), youRaw = yn[0], setYouRaw = yn[1];
+    var yd = React.useState("you"), you = yd[0], setYou = yd[1];   // settles 400 ms after typing stops: one .me per name, not per keystroke
+    React.useEffect(function () { var t = setTimeout(function () { var c = cleanName(youRaw); if (c && BASE.indexOf(c) < 0) setYou(c); }, 400); return function () { clearTimeout(t); }; }, [youRaw]);
     var st = React.useState(null), state = st[0], setState = st[1];
     var hs = React.useState({}), held = hs[0], setHeld = hs[1];
     var gv = React.useState(null), gverdict = gv[0], setGverdict = gv[1];
     var run = React.useRef(0), shake = React.useRef(0);
     React.useEffect(function () { if (!document.getElementById("aops-css")) { var s = document.createElement("style"); s.id = "aops-css"; s.textContent = CSS; document.head.appendChild(s); } }, []);
-    var youOk = you && BASE.indexOf(you) < 0;
-    // seal for the chosen audience, store it in ana's .me, then every person reads it with their own key
     React.useEffect(function () {
       if (!root.MeKernel || !root.MeKernel.module) return;
       var id = ++run.current;
       (async function () {
-        var ME = await root.MeKernel.load(), m = await root.MeKernel.module(), names = BASE.concat(youOk ? [you] : []), p = {}, byHash = {};
-        for (var i = 0; i < names.length; i++) { var x = await person(ME, names[i]); p[names[i]] = x.id; p[names[i] + "Key"] = x.key; byHash[x.id.identityHash] = names[i]; }
-        var formula = op.formula(p, m); if (youOk && youIn) formula = [formula, p[you]];
-        var anaMe = new ME("ana"), t0 = performance.now();
-        anaMe.plans.trip(await ME.sealAudience(VALUE, formula));
-        var sealed = anaMe("plans.trip"), reads = {};
+        var ME = await root.MeKernel.load(), m = await root.MeKernel.module(), t0 = performance.now();
+        var owner = await user(ME, m, you), members = {}, checks = {}, byHash = {};
+        byHash[owner.claim.identityHash] = you;
+        checks[you] = await verifyClaim(ME, m, owner.claim, owner.encryptionKey);
+        // each member's claim is verified, then kept in YOUR .me as me.users.<handle>
+        for (var i = 0; i < BASE.length; i++) {
+          var u = await user(ME, m, BASE[i]), v = await verifyClaim(ME, m, u.claim, u.encryptionKey);
+          checks[u.handle] = v; if (!v.ok) continue;
+          owner.me.users[u.handle].claim(u.claim); owner.me.users[u.handle].encryptionKey(u.encryptionKey);
+          var kept = owner.me("users." + u.handle + ".claim");
+          members[u.handle] = { identityHash: kept.identityHash, publicKey: owner.me("users." + u.handle + ".encryptionKey") };
+          byHash[kept.identityHash] = u.handle;
+        }
+        var self = { identityHash: owner.claim.identityHash, publicKey: owner.encryptionKey };
+        var formula = [op.formula(members, m), self];          // + the namespace owner
+        owner.me.plans.trip(await ME.sealAudience(VALUE, formula));
+        var sealed = owner.me("plans.trip"), names = [you].concat(BASE), reads = {}, keys = {};
         for (var j = 0; j < names.length; j++) {
-          try { reads[names[j]] = { ok: true, text: await ME.openAudience(sealed, [p[names[j] + "Key"]]) }; }
+          var w = await user(ME, m, names[j]); keys[names[j]] = w.key;
+          try { reads[names[j]] = { ok: true, text: await ME.openAudience(sealed, [w.key]) }; }
           catch (e) { reads[names[j]] = { ok: false, text: String(e && e.message || e) }; }
         }
-        var coalitions = m.canonicalize(formula).coalitions.map(function (c) { return c.map(function (x) { return byHash[x]; }).sort(); }), together = [];
+        var together = [], coalitions = m.canonicalize(formula).coalitions.map(function (c) { return c.map(function (x) { return byHash[x]; }).sort(); });
         for (var k = 0; k < coalitions.length; k++) if (coalitions[k].length > 1) {
-          try { together.push({ who: coalitions[k], ok: true, text: await ME.openAudience(sealed, coalitions[k].map(function (n) { return p[n + "Key"]; })) }); }
+          try { together.push({ who: coalitions[k], ok: true, text: await ME.openAudience(sealed, coalitions[k].map(function (n) { return keys[n]; })) }); }
           catch (e) { together.push({ who: coalitions[k], ok: false, text: String(e && e.message || e) }); }
         }
         if (id !== run.current) return;
-        setState({ names: names, reads: reads, together: together, sealed: sealed, p: p, tree: named(sealed.tree, byHash), ms: performance.now() - t0, memories: anaMe.memories.length });
+        var hashes = {}; names.forEach(function (n) { hashes[n] = keys[n].identityHash; });
+        setState({ names: names, reads: reads, together: together, sealed: sealed, keys: keys, checks: checks, hashes: hashes, tree: named(sealed.tree, byHash), ms: performance.now() - t0 });
       })().catch(function (e) { if (id === run.current) setState({ error: String(e && e.message || e) }); });
-    }, [op.id, youOk ? you : "", youIn]);
-    // the folded graph: open with the keys toggled there
+    }, [op.id, you]);
     var heldKey = (state && state.names || []).filter(function (n) { return held[n]; }).join("+");
     React.useEffect(function () {
       if (!state || !state.sealed) return;
-      var keys = state.names.filter(function (n) { return held[n]; }).map(function (n) { return state.p[n + "Key"]; });
-      root.MeKernel.load().then(function (ME) { return ME.openAudience(state.sealed, keys); })
+      var ks = state.names.filter(function (n) { return held[n]; }).map(function (n) { return state.keys[n]; });
+      root.MeKernel.load().then(function (ME) { return ME.openAudience(state.sealed, ks); })
         .then(function (v) { shake.current++; setGverdict({ ok: true, text: JSON.stringify(v) }); }, function (e) { shake.current++; setGverdict({ ok: false, text: String(e && e.message || e) }); });
     }, [state, heldKey]);
 
@@ -158,51 +181,53 @@
         h("span", { style: { font: "800 20px/1 " + MONO, color: OPC } }, o.glyph),
         h("span", { style: { fontSize: 10.5, letterSpacing: ".04em", opacity: .8, whiteSpace: "nowrap" } }, o.name));
     };
-    var card = function (n, isYou) {
-      var r = state && state.reads && state.reads[n], hash = people[n] && state && state.p[n] ? state.p[n].identityHash : "";
+    var card = function (n) {
+      var r = state && state.reads && state.reads[n], c = state && state.checks && state.checks[n], hash = state && state.hashes ? state.hashes[n] : "", isOwner = n === you;
       return h("div", { key: n + (r ? (r.ok ? "1" : "0") : ""), className: "aops-card" + (r ? (r.ok ? " ok" : " no") : "") },
         h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 6 } },
-          h("strong", { style: { fontFamily: MONO } }, n + ".me"), isYou ? h("span", { style: { fontSize: 11, color: TX2 } }, "you") : null),
-        h("div", { style: { font: "10.5px " + MONO, color: TX2, marginTop: 2 } }, hash ? "id " + hash.slice(0, 8) + "…" : "…"),
-        h("div", { style: { font: "11.5px " + MONO, marginTop: 8, color: TX2 } }, 'reads ana.me("plans.trip")'),
+          h("strong", { style: { fontFamily: MONO } }, "@" + n), h("span", { style: { fontSize: 11, color: TX2 } }, isOwner ? "you · owner" : "member")),
+        h("div", { style: { font: "10.5px " + MONO, color: TX2, marginTop: 2 } }, n + "." + ROOT),
+        h("div", { style: { font: "10.5px " + MONO, marginTop: 4, color: !c ? TX2 : c.ok ? OK : ERR } },
+          !c ? "claim …" : c.ok ? "claim ✓ id " + hash.slice(0, 8) + "… · key ✓" : "claim ✗ " + (!c.sig ? "signature" : "key mismatch")),
+        h("div", { style: { font: "11.5px " + MONO, marginTop: 8, color: TX2 } }, "opens @" + you + "/plans.trip"),
         h("div", { style: { marginTop: 3, font: "600 13px " + MONO, color: !r ? TX2 : r.ok ? OK : ERR, overflowWrap: "anywhere" } },
           !r ? "…" : r.ok ? "→ \"" + r.text + "\"" : "→ ✗ can't open"),
         r && !r.ok ? h("div", { style: { fontSize: 11, color: TX2, marginTop: 2 } }, r.text) : null);
     };
-    var sentence = op.say + (youOk && youIn ? ", or " + you : "");
-    var line = 'ana.plans.trip(await ME.sealAudience("' + VALUE + '", ' + (youOk && youIn ? "[" + op.arg + ", " + you + "]" : op.arg) + "));";
+    var src = 'const me = new ME("' + you + '", secret);   // claim: me.prove({ rootNamespace: "' + ROOT + '", challenge: <key fingerprint> })\n' +
+      "me.users.ana.claim(anaClaim); me.users.ana.encryptionKey(anaKey);   // kept only if the claim verifies (same for bob, eve)\n" +
+      'me.plans.trip(await ME.sealAudience("' + VALUE + '", [' + op.arg + ", me]));   // + me: the owner of the namespace\n" +
+      'await ME.openAudience(me("plans.trip"), [anaKey]);   // each user, with their own key';
     var L = state && state.tree ? layout(state.tree, op.ghost) : null;
     var heldMap = {}; (state && state.names || []).forEach(function (n) { heldMap[n] = !!held[n]; });
+    var bad = cleanName(youRaw) && BASE.indexOf(cleanName(youRaw)) >= 0;
     return h("div", { className: "aops", "data-audience-ops": op.id, style: { margin: "4px 0 18px" } },
       h("div", { role: "group", "aria-label": "audience operators", style: { display: "flex", flexWrap: "wrap", gap: 8 } }, OPS.map(chip)),
-      h("div", { style: { marginTop: 10, fontSize: "1rem" } }, "ana shares ", h("b", null, "\"" + VALUE + "\""), " with: ", h("b", { style: { color: OPC } }, sentence)),
+      h("div", { style: { marginTop: 10, fontSize: "1rem" } },
+        h("b", { style: { fontFamily: MONO } }, "@" + you), " shares ", h("b", null, "\"" + VALUE + "\""), " with ", h("b", { style: { color: OPC } }, op.say),
+        h("span", { style: { color: TX2 } }, " (and keeps reading it: it lives in @" + you + ")")),
       state && state.error ? h("div", { style: { color: ERR, font: "12px " + MONO, marginTop: 8 } }, "Kernel error: " + state.error) : null,
-      h("div", { className: "aops-cards" },
-        BASE.map(function (n) { return card(n, false); }).concat(youOk ? [card(you, true)] : [
-          h("div", { key: "you-empty", className: "aops-card", style: { borderStyle: "dashed" } },
-            h("strong", { style: { fontFamily: MONO } }, "you.me"),
-            h("div", { style: { fontSize: 12, color: TX2, marginTop: 6 } }, "Type your name below to read as yourself."))])),
+      h("div", { className: "aops-cards" }, [you].concat(BASE).map(card)),
       state && state.together && state.together.length ? h("div", { style: { margin: "2px 0 6px", font: "12.5px/1.7 " + MONO } },
-        state.together.map(function (t, i) { return h("div", { key: i, style: { color: t.ok ? OK : ERR } }, t.who.join(" + ") + ", together → " + (t.ok ? "\"" + t.text + "\"" : "✗ " + t.text)); })) : null,
+        state.together.map(function (t, i) { return h("div", { key: i, style: { color: t.ok ? OK : ERR } }, t.who.map(function (n) { return "@" + n; }).join(" + ") + ", together → " + (t.ok ? "\"" + t.text + "\"" : "✗ " + t.text)); })) : null,
       h("div", { style: { display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", margin: "8px 0" } },
-        h("input", { type: "text", value: youRaw, placeholder: "your name", "aria-label": "your name", onChange: function (e) { setYouRaw(e.target.value); },
-          style: { font: "13px " + MONO, padding: "5px 10px", borderRadius: 8, border: "1px solid " + DIV, background: "transparent", color: "inherit", width: 150 } }),
-        h("button", { type: "button", className: "aops-key", disabled: !youOk, "aria-pressed": !!(youOk && youIn), onClick: function () { setYouIn(!youIn); },
-          style: { opacity: youOk ? 1 : .5 } }, youOk && youIn ? "✓ " + you + " is in the audience" : "+ add me to the audience"),
-        cleanName(youRaw) && BASE.indexOf(cleanName(youRaw)) >= 0 ? h("span", { style: { fontSize: 12, color: TX2 } }, "pick a name other than ana, bob or eve") : null),
-      h("pre", { style: { margin: "6px 0 0", padding: "8px 10px", borderRadius: 8, border: "1px solid " + DIV, overflowX: "auto" } },
-        code('const ana = new ME("ana");\n' + line + '\nawait ME.openAudience(ana("plans.trip"), [bobKey]);   // each person, with their own key')),
+        h("span", { style: { font: "12.5px " + MONO, color: TX2 } }, "you are @"),
+        h("input", { type: "text", value: youRaw, placeholder: "your handle", "aria-label": "your handle", onChange: function (e) { setYouRaw(e.target.value); },
+          style: { font: "13px " + MONO, padding: "5px 10px", borderRadius: 8, border: "1px solid " + DIV, background: "transparent", color: "inherit", width: 140 } }),
+        h("span", { style: { font: "12.5px " + MONO, color: TX2 } }, "." + ROOT),
+        bad ? h("span", { style: { fontSize: 12, color: ERR } }, "@" + cleanName(youRaw) + " is already claimed here") : null),
+      h("pre", { style: { margin: "6px 0 0", padding: "8px 10px", borderRadius: 8, border: "1px solid " + DIV, overflowX: "auto" } }, code(src)),
       state && state.ms != null ? h("div", { style: { font: "11px " + MONO, color: TX2, marginTop: 4 } },
-        "audience id " + state.sealed.audience.slice(0, 10) + "… · ana.me holds it as " + state.memories + " memory · " + state.ms.toFixed(1) + " ms") : null,
+        "local claims, signed in this browser, no cleaker witness · audience id " + state.sealed.audience.slice(0, 10) + "… · " + state.ms.toFixed(1) + " ms") : null,
       h("details", { style: { marginTop: 8 } },
         h("summary", { style: { cursor: "pointer", font: "12.5px " + MONO, opacity: .85 } }, "How it is sealed"),
         h("div", { style: { fontSize: ".86rem", margin: "8px 0 2px", color: TX2 } }, "The envelope's own tree. Pick whose keys you hold: satisfied leaves and nodes light up, and the lock opens or refuses."),
         L ? h(Graph, { L: L, held: heldMap, verdict: gverdict, shakeKey: shake.current }) : null,
         h("div", { style: { display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap", margin: "4px 0 6px" } },
           (state && state.names || []).map(function (n) { return h("button", { key: n, type: "button", className: "aops-key", "aria-pressed": !!held[n],
-            onClick: function () { var o = Object.assign({}, held); o[n] = !o[n]; setHeld(o); } }, (held[n] ? "🔑 " : "+ ") + n); })),
+            onClick: function () { var o = Object.assign({}, held); o[n] = !o[n]; setHeld(o); } }, (held[n] ? "🔑 @" : "+ @") + n); })),
         gverdict ? h("div", { style: { textAlign: "center", font: "12.5px " + MONO, color: gverdict.ok ? OK : ERR } },
-          "openAudience(sealed, " + (heldKey ? "keys of " + heldKey.split("+").join(", ") : "no keys") + ") → " + (gverdict.ok ? "✓ " : "✗ ") + gverdict.text) : null));
+          "openAudience(sealed, " + (heldKey ? "keys of " + heldKey.split("+").map(function (n) { return "@" + n; }).join(", ") : "no keys") + ") → " + (gverdict.ok ? "✓ " : "✗ ") + gverdict.text) : null));
   }
   root.LandingLive = root.LandingLive || {};
   root.LandingLive.AudienceOps = AudienceOps;
