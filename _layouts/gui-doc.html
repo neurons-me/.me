@@ -89,8 +89,7 @@
       </nav>
       <nav class="topnav" aria-label="links">
         <a data-topbar="docs" href="{{ page.docs_url | default: site.gui_doc.docs_url | default: 'https://neurons-me.github.io/.me/docs/' }}">Docs</a>
-        <a class="gh" href="{{ page.github_url | default: site.gui_doc.github_url | default: 'https://github.com/neurons-me/.me' }}">GitHub</a>{% if page.topbar_qr %}
-        <a data-topbar="qr" href="https://cleaker.me/">cleaker.me</a>{% endif %}
+        <a class="gh" href="{{ page.github_url | default: site.gui_doc.github_url | default: 'https://github.com/neurons-me/.me' }}">GitHub</a>
       </nav>
     </div>
   </header>
@@ -105,6 +104,6 @@
 </div>
 <script type="application/json" id="doc-card-index">{{ site.data.doc_cards | jsonify }}</script>
 {% for s in page.scripts %}<script src="{{ s | relative_url }}"></script>
-{% endfor %}<script src="{{ '/assets/landing-gui/landing-gui.js' | relative_url }}?v=59" onerror="document.documentElement.classList.remove('gui-boot')"></script>
+{% endfor %}<script src="{{ '/assets/landing-gui/landing-gui.js' | relative_url }}?v=60" onerror="document.documentElement.classList.remove('gui-boot')"></script>
 </body>
 </html>

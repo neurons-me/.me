@@ -8,7 +8,6 @@ mepath:
 canonical: https://neurons-me.github.io/.me/docs/Audiences.html
 permalink: /docs/Audiences.html
 crumb: audiences
-topbar_qr: true
 image: https://neurons-me.github.io/.me/docs/assets/me-og.jpg
 scripts:
   - /assets/me-kernel/me-kernel.js?v=3

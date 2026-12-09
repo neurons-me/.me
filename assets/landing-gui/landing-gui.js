@@ -43,7 +43,7 @@
   const docsIndex = SRC.dataset.layout === "docs-index", docPage = SRC.dataset.layout === "doc";
   const demosIndex = !docsIndex && !docPage && !!SRC.querySelector(".page .grid .card");
   const header = SRC.querySelector("header");
-  const page = docPage ? { path, docs: SRC.querySelector(".topnav a[data-topbar=docs]")?.getAttribute("href"), github: SRC.querySelector(".topnav a[href*='github.com']")?.getAttribute("href"), qr: SRC.querySelector(".topnav a[data-topbar=qr]")?.getAttribute("href"), body: SRC.querySelector("main.doc") } : docsIndex ? (() => {
+  const page = docPage ? { path, docs: SRC.querySelector(".topnav a[data-topbar=docs]")?.getAttribute("href"), github: SRC.querySelector(".topnav a[href*='github.com']")?.getAttribute("href"), body: SRC.querySelector("main.doc") } : docsIndex ? (() => {
     const t = SRC.querySelector(".page-title"), mark = t.querySelector("img"), foot = SRC.querySelector("footer a");
     return {
       path, docs: null, github: SRC.querySelector(".topnav a[href*='github.com']")?.getAttribute("href"),
@@ -209,24 +209,79 @@
       hide ? null : s.href ? h(Link, { key: s.text, href: s.href, underline: "hover", title: s.title, sx: { color: "primary.main", fontFamily: MONO, fontSize: { xs: 12, sm: 13 } } }, s.text)
         : h(Box, { component: "span", key: s.text, "aria-current": "page", sx: { color: "text.primary", fontFamily: MONO, fontSize: { xs: 12, sm: 13 }, fontWeight: 600, flexShrink: 0 } }, s.text),
       hide ? null : h(SibSlot, { key: "sib" + i, path: P, i: i })]; };
+    // the two marks (Roles-and-Territories.md §3): the site's brand (neurons.me) and the person's QR.me, placed by
+    // GUI.placeMarks from the person's corner; they never share a cell, and the brand takes the other end
+    const narrow = useNarrow(), [corner, setCorner] = React.useState(readCorner), marks = placeMarksFor(corner, narrow);
+    const pathEl = h(Box, { key: "path", ref: pathRef, sx: { display: "inline-flex", alignItems: "center", minWidth: 0, overflowX: "auto", whiteSpace: "nowrap", scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } } }, ...page.path.flatMap(seg));
+    const brandEl = h(BrandMark, { key: "brand", narrow }), qrEl = marks ? h(QrMark, { key: "qr", corner, setCorner, narrow }) : null;
+    const at = (slot) => [marks && marks.brand === slot ? brandEl : null, marks && marks.identity === slot ? qrEl : null];
+    const start = marks ? at("top.start") : [brandEl], end = marks ? at("top.end") : [];
     return h(Box, { component: "nav", "aria-label": "me path", "data-gui-node-id": p["data-gui-node-id"], sx: { position: "sticky", top: 0, zIndex: 100, display: "flex", alignItems: "center", gap: { xs: .5, sm: 1.25 }, px: { xs: .75, sm: 2.5 }, minHeight: 48, borderBottom: 1, borderColor: "divider", bgcolor: "background.paper" } },
-      h(Link, { href: "https://neurons-me.github.io/", title: "neurons.me", underline: "none", sx: { display: "inline-flex", lineHeight: 0, flexShrink: 0 } }, h("img", { src: LOGO, alt: "neurons.me", width: 28, height: 28, style: { display: "block", objectFit: "contain" } })),
-      h(Box, { ref: pathRef, sx: { display: "inline-flex", alignItems: "center", minWidth: 0, overflowX: "auto", whiteSpace: "nowrap", scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } } }, ...page.path.flatMap(seg)),
+      ...start.filter(Boolean), pathEl,
       h(Box, { sx: { ml: "auto", display: "inline-flex", alignItems: "center", gap: { xs: .25, sm: 1.25 }, flexShrink: 0 } },
+        // a brand at the far end sits before the author's own elements; the QR is the last thing in the bar
+        end[0],
         h(TopSearch),
         page.docs && h(Link, { href: page.docs, underline: "hover", sx: { fontFamily: MONO, fontSize: 12, color: "text.secondary", mx: { xs: 1, sm: 0 } } }, "Docs"),
         page.github && h(Link, { href: page.github, underline: "none", target: "_blank", rel: "noopener", title: "GitHub · " + page.github.replace(/^https?:\/\/github\.com\//, ""), "aria-label": "GitHub", sx: { display: "inline-flex", lineHeight: 0, color: "text.secondary", "&:hover": { color: "text.primary" } } }, h(Ico, { kind: "github", size: 18 })),
         h(Box, { "data-gui-inspector-control": "true", sx: { display: "inline-flex", alignItems: "center", gap: .25 } }, h(ThemePicker), h(ModeToggle), h(SettingsMenu)),
-        page.qr && G.QRme && h(TopQR, { href: page.qr })));
+        end[1]));
   }
-  // The identity QR at the bar's end, the same mark as on the neurons.me index: GUI.QrBadge (this.gui >= 4.4.5, QR.me's
-  // topbar variant scaled as a whole to 34px) in a 48px corner cell. It holds cleaker.me with this page as where you came
-  // from (?at=) and opens cleaker.me. Only on pages whose front matter sets topbar_qr.
-  function TopQR({ href }) {
-    const value = href.replace(/\/?$/, "/") + "?at=" + encodeURIComponent(location.origin), name = href.replace(/^https?:\/\/|\/$/g, "");
-    return h(Link, { href, target: "_blank", rel: "noopener", underline: "none", title: name, "aria-label": name, "data-gui-node-id": "GUI.window.layout.marks.identity",
-        sx: { display: "flex", alignItems: "center", justifyContent: "center", width: 48, height: 48, minWidth: 48, flex: "none", color: "inherit", "&:hover": { bgcolor: "action.hover" } } },
-      G.QrBadge ? h(G.QrBadge, { value, clickFlip: false, hoverFlip: false, cursor: "pointer" }) : h(G.QRme, { variant: "topbar", value, clickFlip: false, hoverFlip: false, cursor: "pointer" }));
+  // ── the two marks in the bar (GUI Roles-and-Territories.md §3), as on the neurons.me index ──
+  // Brand: the site's (neurons.me, the author's mark) with where you are (@neurons-me.github.io). QR.me: the person's
+  // (cleaker.me with ?at=<origin>), GUI.QrBadge in a 48px cell. The person picks the QR's end of the bar; it is kept in
+  // their browser under GUI.window.layout.qr.position (and cleaker:corner, as cleaker.js does), and GUI.placeMarks puts
+  // the brand at the other end. Needs this.gui >= 4.4.5 (QrBadge, placeMarks); without them only the brand shows.
+  const CLEAKER_NS = "cleaker.me", SITE = "neurons-me.github.io", POSITION = CLEAKER_NS + " @ " + SITE;
+  const QR_KEY = "GUI.window.layout.qr.position";
+  const readCorner = () => { try { const c = localStorage.getItem(QR_KEY) || localStorage.getItem("cleaker:corner"); if (c === "top-left" || c === "top-right") return c; } catch (e) {} return "top-right"; };
+  const writeCorner = (c) => { try { localStorage.setItem(QR_KEY, c); localStorage.setItem("cleaker:corner", c); } catch (e) {} };
+  function useNarrow() {
+    const q = "(max-width: 599px)", [n, setN] = React.useState(() => window.matchMedia(q).matches);
+    React.useEffect(() => { const mq = window.matchMedia(q), on = () => setN(mq.matches); mq.addEventListener ? mq.addEventListener("change", on) : mq.addListener(on); return () => { mq.removeEventListener ? mq.removeEventListener("change", on) : mq.removeListener(on); }; }, []);
+    return n;
+  }
+  function placeMarksFor(corner, narrow) {
+    if (typeof G.placeMarks !== "function" || !G.QrBadge) return null;
+    const m = G.placeMarks({ identity: corner, bars: { top: true, left: false }, narrow, brand: true });
+    const ok = (s) => s === "top.start" || s === "top.end";
+    return ok(m.identity) && ok(m.brand) && m.identity !== m.brand ? m : { identity: "top.end", brand: "top.start" };
+  }
+  function BrandMark({ narrow }) {
+    // GUI.SiteBrand draws the brand cell (its own link); the tab keeps the page's favicon, and the bar already says
+    // .me's path, so the brand shows its logo and, on wide screens, where you are
+    const where = narrow ? null : h(Box, { component: "span", title: POSITION, "data-gui-node-id": "GUI.window.layout.marks.brand.where", sx: { fontFamily: MONO, fontSize: 12, color: "text.secondary", whiteSpace: "nowrap", display: { xs: "none", md: "inline" } } }, "@" + SITE);
+    const mark = G.SiteBrand ? h(G.SiteBrand, { label: "neurons.me", logo: LOGO, href: "https://neurons-me.github.io/", showLabel: false, favicon: false, compact: true })
+      : h(Link, { href: "https://neurons-me.github.io/", title: "neurons.me", underline: "none", sx: { display: "inline-flex", lineHeight: 0 } }, h("img", { src: LOGO, alt: "neurons.me", width: 28, height: 28, style: { display: "block", objectFit: "contain" } }));
+    return h(Box, { "data-gui-node-id": "GUI.window.layout.marks.brand", title: POSITION, sx: { display: "inline-flex", alignItems: "center", gap: .5, flexShrink: 0, lineHeight: 0 } }, mark, where);
+  }
+  function QrMark({ corner, setCorner }) {
+    const [open, setOpen] = React.useState(false), cell = React.useRef(null), menu = React.useRef(null);
+    const value = "https://" + CLEAKER_NS + "/?at=" + encodeURIComponent(location.origin);
+    React.useEffect(() => {
+      if (!open) return undefined;
+      const off = (e) => { if (cell.current && cell.current.contains(e.target)) return; if (menu.current && menu.current.contains(e.target)) return; setOpen(false); };
+      const esc = (e) => { if (e.key === "Escape") setOpen(false); };
+      document.addEventListener("pointerdown", off); document.addEventListener("keydown", esc);
+      return () => { document.removeEventListener("pointerdown", off); document.removeEventListener("keydown", esc); };
+    }, [open]);
+    const left = corner === "top-left";
+    const move = (c) => { writeCorner(c); setCorner(c); };
+    const row = { display: "flex", alignItems: "center", gap: 1, p: .75, px: 1, border: "1px solid", borderColor: "divider", borderRadius: 1, color: "inherit", textDecoration: "none", fontSize: 13 };
+    return h(React.Fragment, null,
+      h(Box, { ref: cell, component: "button", type: "button", title: POSITION, "aria-label": POSITION, "aria-haspopup": "dialog", "aria-expanded": open, "data-gui-node-id": "GUI.window.layout.marks.identity",
+          onClick: () => setOpen((o) => !o),
+          sx: { display: "flex", alignItems: "center", justifyContent: "center", width: 48, height: 48, minWidth: 48, flex: "none", p: 0, m: 0, border: 0, background: "none", color: "inherit", cursor: "pointer", borderRadius: 1, "&:hover": { bgcolor: "action.hover" } } },
+        h(G.QrBadge, { value, clickFlip: false, hoverFlip: false, cursor: "pointer" })),
+      open ? h(G.Paper || Box, { ref: menu, elevation: 0, role: "dialog", "aria-label": "QR menu", "data-gui-node-id": "GUI.window.layout.marks.identity.menu", "data-gui-inspector-control": "true",
+          sx: { position: "fixed", top: 52, [left ? "left" : "right"]: 8, zIndex: 1400, p: 1.25, width: 272, maxWidth: "calc(100vw - 16px)", display: "flex", flexDirection: "column", gap: 1, bgcolor: "background.default", backgroundImage: "none", border: "1px solid", borderColor: "divider", borderRadius: "12px" } },
+        // the whole position first: copyable
+        h(Box, { sx: { fontFamily: MONO, fontSize: 12.5, fontWeight: 600, userSelect: "all", overflowWrap: "anywhere" } }, POSITION),
+        h(Box, { sx: { display: "flex", alignItems: "center", gap: 1, fontSize: 12, color: "text.secondary" } }, "QR at",
+          ["top-left", "top-right"].map((c) => h(Button, { key: c, size: "small", variant: corner === c ? "contained" : "outlined", disableElevation: true, onClick: () => move(c), "aria-pressed": corner === c,
+            sx: { minWidth: 0, px: 1, py: .25, fontSize: 11, textTransform: "none", fontFamily: MONO } }, c === "top-left" ? "← left" : "right →"))),
+        h(Link, { href: "https://" + CLEAKER_NS + "/", target: "_blank", rel: "noopener", underline: "none", sx: row }, "Open " + CLEAKER_NS),
+        h(Link, { href: "https://neurons-me.github.io/monad/", underline: "none", sx: row }, "monad")) : null);
   }
 
   // /.me/docs/ card cover: <picture> with the page's own <source>s (AVIF first) and the <img> with its width/height,
