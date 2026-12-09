@@ -1,0 +1,241 @@
+{
+  "sources": {
+    "core-write.ts": "684d957f80f59c62b264959cd6fce8b766a32aba884cbd0d0709c6a71d1e6a04",
+    "core-index.ts": "a04aec640f6a125ae9396bf5fe30f203be12381e60f650b2ab3d878c66d6084d",
+    "core-snapshot.ts": "f609fae060b680de41aa29ab0734d9947173c66f9549ad54a26ee82a82ea7d82",
+    "utils.ts": "2aa024d219e5fced15d3459c5bfe5aa2a00ca532c887c2e4138d77cd73cac49f"
+  },
+  "records": [
+    {
+      "path": "balance",
+      "operator": null,
+      "expression": 0,
+      "value": 0,
+      "hash": "380ef0a0",
+      "prevHash": "",
+      "timestamp": 1776000000000,
+      "seq": 0
+    },
+    {
+      "path": "balance",
+      "operator": null,
+      "expression": 10,
+      "value": 10,
+      "hash": "23c7236f",
+      "prevHash": "380ef0a0",
+      "timestamp": 1776000000000,
+      "seq": 1
+    },
+    {
+      "path": "balance",
+      "operator": null,
+      "expression": 20,
+      "value": 20,
+      "hash": "3a774421",
+      "prevHash": "380ef0a0",
+      "timestamp": 1776000000000,
+      "seq": 1
+    }
+  ],
+  "chainPreservingPermutations": 0,
+  "observations": [
+    {
+      "mode": "hydrate",
+      "order": [
+        0,
+        10,
+        20
+      ],
+      "value": 20,
+      "chainOK": false,
+      "originalRecordsPreserved": true
+    },
+    {
+      "mode": "replay",
+      "order": [
+        0,
+        10,
+        20
+      ],
+      "value": 20,
+      "chainOK": true,
+      "originalRecordsPreserved": false
+    },
+    {
+      "mode": "learn",
+      "order": [
+        0,
+        10,
+        20
+      ],
+      "value": 20,
+      "chainOK": true,
+      "originalRecordsPreserved": false
+    },
+    {
+      "mode": "hydrate",
+      "order": [
+        0,
+        20,
+        10
+      ],
+      "value": 20,
+      "chainOK": false,
+      "originalRecordsPreserved": true
+    },
+    {
+      "mode": "replay",
+      "order": [
+        0,
+        20,
+        10
+      ],
+      "value": 10,
+      "chainOK": true,
+      "originalRecordsPreserved": false
+    },
+    {
+      "mode": "learn",
+      "order": [
+        0,
+        20,
+        10
+      ],
+      "value": 10,
+      "chainOK": true,
+      "originalRecordsPreserved": false
+    },
+    {
+      "mode": "hydrate",
+      "order": [
+        10,
+        0,
+        20
+      ],
+      "value": 20,
+      "chainOK": false,
+      "originalRecordsPreserved": true
+    },
+    {
+      "mode": "replay",
+      "order": [
+        10,
+        0,
+        20
+      ],
+      "value": 20,
+      "chainOK": true,
+      "originalRecordsPreserved": false
+    },
+    {
+      "mode": "learn",
+      "order": [
+        10,
+        0,
+        20
+      ],
+      "value": 20,
+      "chainOK": true,
+      "originalRecordsPreserved": false
+    },
+    {
+      "mode": "hydrate",
+      "order": [
+        10,
+        20,
+        0
+      ],
+      "value": 20,
+      "chainOK": false,
+      "originalRecordsPreserved": true
+    },
+    {
+      "mode": "replay",
+      "order": [
+        10,
+        20,
+        0
+      ],
+      "value": 0,
+      "chainOK": true,
+      "originalRecordsPreserved": false
+    },
+    {
+      "mode": "learn",
+      "order": [
+        10,
+        20,
+        0
+      ],
+      "value": 0,
+      "chainOK": true,
+      "originalRecordsPreserved": false
+    },
+    {
+      "mode": "hydrate",
+      "order": [
+        20,
+        0,
+        10
+      ],
+      "value": 20,
+      "chainOK": false,
+      "originalRecordsPreserved": true
+    },
+    {
+      "mode": "replay",
+      "order": [
+        20,
+        0,
+        10
+      ],
+      "value": 10,
+      "chainOK": true,
+      "originalRecordsPreserved": false
+    },
+    {
+      "mode": "learn",
+      "order": [
+        20,
+        0,
+        10
+      ],
+      "value": 10,
+      "chainOK": true,
+      "originalRecordsPreserved": false
+    },
+    {
+      "mode": "hydrate",
+      "order": [
+        20,
+        10,
+        0
+      ],
+      "value": 20,
+      "chainOK": false,
+      "originalRecordsPreserved": true
+    },
+    {
+      "mode": "replay",
+      "order": [
+        20,
+        10,
+        0
+      ],
+      "value": 0,
+      "chainOK": true,
+      "originalRecordsPreserved": false
+    },
+    {
+      "mode": "learn",
+      "order": [
+        20,
+        10,
+        0
+      ],
+      "value": 0,
+      "chainOK": true,
+      "originalRecordsPreserved": false
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractRevision": 5,
+  "contractRevision": 6,
   "reference": {
     "implementation": "Typescript",
     "version": "5.0.0",
@@ -109,7 +109,7 @@
       "id": "lww-order",
       "status": "pending",
       "tests": [],
-      "note": "P2 stopped: TS hydrate/rebuild preserves seq/hash order, but replayMemories reassigns seq and changes the winner when input reverses. See reproduce-lww-replay.ts and 2026-12-08-parity-work.md; contract decision required, TS unchanged."
+      "note": "P2: owner authorized fixing TS replay before Rust. Preflight found concurrent original records cannot satisfy linear A8 without a chain/format decision. See 2026-12-08-p2-chain-decision.md and reproduce-p2-chain-conflict.ts. Kernel unchanged; pending."
     },
     {
       "id": "aggregates",
