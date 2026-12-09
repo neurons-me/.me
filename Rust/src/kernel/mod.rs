@@ -373,19 +373,27 @@ impl Default for Kernel {
     }
 }
 
+/// The seed of a kernel built with no seed: one fixed, public name, the same as TypeScript's `new ME()`.
+/// Every seedless kernel has the same identity (anyone can derive it, so it proves nothing); each keeps its own tree.
+/// Nothing random, nothing stored. Randomness is the caller's: `Kernel::with_seed(random_hex)`.
+pub const ANONYMOUS_SEED: &str = "this.me/anonymous:v1";
+
 impl Kernel {
+    /// A kernel on the void seed (`ANONYMOUS_SEED`), like TypeScript's `new ME()` / `new ME(null)`.
     pub fn new() -> Self {
-        Self::default()
+        let mut kernel = Self::default();
+        kernel.set_seed(ANONYMOUS_SEED);
+        kernel
     }
 
     pub fn with_seed(seed: impl Into<String>) -> Self {
-        let mut kernel = Self::new();
+        let mut kernel = Self::default();
         kernel.set_seed(seed);
         kernel
     }
 
     pub fn with_compound_seed(who: &str, secret: &str) -> Self {
-        let mut kernel = Self::new();
+        let mut kernel = Self::default();
         kernel.reseed_identity(who, secret);
         kernel
     }

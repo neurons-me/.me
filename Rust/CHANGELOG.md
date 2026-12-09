@@ -1,5 +1,18 @@
 # Rust .me Changelog
 
+## Unreleased
+
+Seed parity with TypeScript after 4.5.0 (`new ME()` is the void seed).
+
+- **Changed:** `Kernel::new()` (and so `Kernel::hydrate`, `MemoryStore::load_kernel` with no snapshot, and the CLI
+  with no `--seed`/`--who`) starts on the void seed `ANONYMOUS_SEED = "this.me/anonymous:v1"`, the same as
+  TypeScript's `new ME()` / `new ME(null)`. Before, a seedless kernel had no identity (`identity_hash() == None`,
+  proofs failed with "seed material is required"). Every seedless kernel now has the same public identity and its
+  own tree; that identity proves nothing, since anyone can derive it.
+- **Added:** `tests/seed_ladder_contract.rs` over a fixture generated from the TypeScript source
+  (`compatibility/generate-seed-vectors.ts`): void, `""` (0 characters, its own seed; proofs refused in both),
+  `a`, `b`, `c`, `ab`, `abc`, `ñ`, `0xab` give the same identityHash, proof key, signed message and signature.
+
 ## 0.3.3 - 2026-08-28
 
 CLI release for expression-bound identity proofs.

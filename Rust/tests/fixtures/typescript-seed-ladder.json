@@ -1,0 +1,107 @@
+{
+  "source": "Typescript/src/me.ts",
+  "sha256": "614e52123a3535756c95dbf8a7b412d7b6fee8f7abcea78d50e16710cbd76e2c",
+  "anonymousSeed": "this.me/anonymous:v1",
+  "expression": "ana",
+  "rootNamespace": "local.test",
+  "challenge": "{\"nonce\":\"n-1\"}",
+  "timestamp": 1776000000000,
+  "vectors": [
+    {
+      "seed": null,
+      "identityHash": "671c26ab1b0a2eb255664252d104f6a0ac4b5d82fd10f959bbaf336739535faa",
+      "proof": {
+        "publicKey": "ZySK9_edEsoivQ4imZu0q4A570VBwUNP1iFnxIvYOH0",
+        "signature": "Tz4lP341Gqjggyjp1SK4TfBZY5ycUIsiaQc4oSgUcLzz61Kq_ThvrOJrOalEuGpWKsWsKTF4bsuzMWNXjICZAg",
+        "message": "{\"challenge\":\"{\\\"nonce\\\":\\\"n-1\\\"}\",\"expression\":\"ana\",\"identityHash\":\"671c26ab1b0a2eb255664252d104f6a0ac4b5d82fd10f959bbaf336739535faa\",\"namespace\":\"ana.local.test\",\"rootNamespace\":\"local.test\",\"timestamp\":1776000000000}"
+      },
+      "proofError": null
+    },
+    {
+      "seed": "",
+      "identityHash": "a8df49b75bcd6a7d8494e0b2b4c29c61bb4b4379faba7ee943f1cd9344e93356",
+      "proof": null,
+      "proofError": "seed material is required"
+    },
+    {
+      "seed": "a",
+      "identityHash": "4fd474634dee495a0b9d1c708a33dd4d68fff88ef9fb564434a07058c8de6340",
+      "proof": {
+        "publicKey": "xGDtHZs7jEXKZ3Yt3FXfapFZpTYkQ7WyJLszuG0FbHo",
+        "signature": "4XuTL8RJq4_e0cKA3tJSOHtBcCMEOnkG4vABdQz96HvPoWMpLQMDbepnvp_Q4JMQHMbdLbYljRyZPcovCx8KBg",
+        "message": "{\"challenge\":\"{\\\"nonce\\\":\\\"n-1\\\"}\",\"expression\":\"ana\",\"identityHash\":\"4fd474634dee495a0b9d1c708a33dd4d68fff88ef9fb564434a07058c8de6340\",\"namespace\":\"ana.local.test\",\"rootNamespace\":\"local.test\",\"timestamp\":1776000000000}"
+      },
+      "proofError": null
+    },
+    {
+      "seed": "b",
+      "identityHash": "9407aac7e7947ab7e30b818b747127b5bc03d3d5018b0e4be040464929c10960",
+      "proof": {
+        "publicKey": "mYJalWzvZqV035SD1B7pxnlFFVe8r9sXPY7Nq8uaWh8",
+        "signature": "pKq8zqI2ZnTEN6LCYWC_twLDUNUp9OwnU--rb5J6JH3VbJ4G9D7RM4L8TTlaZqyKhNKTYoq2xl6CkDOZnX0xBQ",
+        "message": "{\"challenge\":\"{\\\"nonce\\\":\\\"n-1\\\"}\",\"expression\":\"ana\",\"identityHash\":\"9407aac7e7947ab7e30b818b747127b5bc03d3d5018b0e4be040464929c10960\",\"namespace\":\"ana.local.test\",\"rootNamespace\":\"local.test\",\"timestamp\":1776000000000}"
+      },
+      "proofError": null
+    },
+    {
+      "seed": "c",
+      "identityHash": "c0c776edddcf654f0b5759f3e646393d8b43dcb0c9f0b580794070b8cde3f8e9",
+      "proof": {
+        "publicKey": "BDBlEZsybaho_M0ssJHGMcaDbjP2RZv_hk-PWvAZ8p0",
+        "signature": "RRU94PfPCEmjtK375p2Pq2XZ24_ebMj30U6F8VXdvy4e06vRppuZFzbkmJS1etjWae7frWK4MBmyB6_i1XG6Ag",
+        "message": "{\"challenge\":\"{\\\"nonce\\\":\\\"n-1\\\"}\",\"expression\":\"ana\",\"identityHash\":\"c0c776edddcf654f0b5759f3e646393d8b43dcb0c9f0b580794070b8cde3f8e9\",\"namespace\":\"ana.local.test\",\"rootNamespace\":\"local.test\",\"timestamp\":1776000000000}"
+      },
+      "proofError": null
+    },
+    {
+      "seed": "ab",
+      "identityHash": "1654ab5c5cf09fe5be85a91abcf2accef0d3857456a77d981fc19ceef0e18419",
+      "proof": {
+        "publicKey": "_QmLBL-4QKs6M_1XKma44FS3XeLCi9gHid2KiEss1VA",
+        "signature": "YF0gIFpH-XUoYiSB0gpt_5HRqkJOc5bq8GLKjPbHAEdN3_7ChX7a-i_5X3m2z7lmv-UsaLF7x-NHH-naaiS9Bg",
+        "message": "{\"challenge\":\"{\\\"nonce\\\":\\\"n-1\\\"}\",\"expression\":\"ana\",\"identityHash\":\"1654ab5c5cf09fe5be85a91abcf2accef0d3857456a77d981fc19ceef0e18419\",\"namespace\":\"ana.local.test\",\"rootNamespace\":\"local.test\",\"timestamp\":1776000000000}"
+      },
+      "proofError": null
+    },
+    {
+      "seed": "abc",
+      "identityHash": "ca638b55d08f0813a271ed2f6e4fd22244c425f75fc9779de4184fef96bfef8f",
+      "proof": {
+        "publicKey": "6-5IyiGGapJYCuNr-PytBBlHkE8aJkk2R8fq9FGj0Iw",
+        "signature": "8m_joUFYrtrqMpDB6q_7hosyilVrF6SMqJ4ZhaqGfLKL5nKoDkMY9P9eLKgXwEyvzyP1-tR8mVg1peIp9JEZBg",
+        "message": "{\"challenge\":\"{\\\"nonce\\\":\\\"n-1\\\"}\",\"expression\":\"ana\",\"identityHash\":\"ca638b55d08f0813a271ed2f6e4fd22244c425f75fc9779de4184fef96bfef8f\",\"namespace\":\"ana.local.test\",\"rootNamespace\":\"local.test\",\"timestamp\":1776000000000}"
+      },
+      "proofError": null
+    },
+    {
+      "seed": "ñ",
+      "identityHash": "13e4a76dd67d4eef9c41466e6f07b3c18ed1777c231fd458be16a9990e9359c9",
+      "proof": {
+        "publicKey": "YDyiLmnt-YSyDTVf71PB_2FBYwDg4VtG_UL4NW4aLwI",
+        "signature": "kK47uuyu-jh--ylwgda5KlecJMYD9huNuu_8ouBHDW4zddQvVohQGXXDFMSh0OziA0QsI4IhwelxLFmr-XseAg",
+        "message": "{\"challenge\":\"{\\\"nonce\\\":\\\"n-1\\\"}\",\"expression\":\"ana\",\"identityHash\":\"13e4a76dd67d4eef9c41466e6f07b3c18ed1777c231fd458be16a9990e9359c9\",\"namespace\":\"ana.local.test\",\"rootNamespace\":\"local.test\",\"timestamp\":1776000000000}"
+      },
+      "proofError": null
+    },
+    {
+      "seed": "0xab",
+      "identityHash": "77146a09f9bafa3a1d4a47700753168b860cf40fb7f0a3ce08c9250350cf6112",
+      "proof": {
+        "publicKey": "_QmLBL-4QKs6M_1XKma44FS3XeLCi9gHid2KiEss1VA",
+        "signature": "vTHJrqWWyeYWYBOaByzMEruQbXGRqWhq9Q5PPrJIkOvRmK-XWPuxWRo_qGq6Wmlr7NVBPk1dGuED_Stmna-DDA",
+        "message": "{\"challenge\":\"{\\\"nonce\\\":\\\"n-1\\\"}\",\"expression\":\"ana\",\"identityHash\":\"77146a09f9bafa3a1d4a47700753168b860cf40fb7f0a3ce08c9250350cf6112\",\"namespace\":\"ana.local.test\",\"rootNamespace\":\"local.test\",\"timestamp\":1776000000000}"
+      },
+      "proofError": null
+    },
+    {
+      "seed": "this.me/anonymous:v1",
+      "identityHash": "671c26ab1b0a2eb255664252d104f6a0ac4b5d82fd10f959bbaf336739535faa",
+      "proof": {
+        "publicKey": "ZySK9_edEsoivQ4imZu0q4A570VBwUNP1iFnxIvYOH0",
+        "signature": "Tz4lP341Gqjggyjp1SK4TfBZY5ycUIsiaQc4oSgUcLzz61Kq_ThvrOJrOalEuGpWKsWsKTF4bsuzMWNXjICZAg",
+        "message": "{\"challenge\":\"{\\\"nonce\\\":\\\"n-1\\\"}\",\"expression\":\"ana\",\"identityHash\":\"671c26ab1b0a2eb255664252d104f6a0ac4b5d82fd10f959bbaf336739535faa\",\"namespace\":\"ana.local.test\",\"rootNamespace\":\"local.test\",\"timestamp\":1776000000000}"
+      },
+      "proofError": null
+    }
+  ]
+}

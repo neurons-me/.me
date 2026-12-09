@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "contractRevision": 1,
+  "contractRevision": 2,
   "reference": {
     "implementation": "Typescript",
     "version": "4.0.1",
@@ -32,6 +32,14 @@
         "proof_contract"
       ],
       "note": "Existing proof contracts."
+    },
+    {
+      "id": "seed-ladder",
+      "status": "contract-covered",
+      "tests": [
+        "seed_ladder_contract"
+      ],
+      "note": "Void (no seed) = ANONYMOUS_SEED, '' (refused for proofs), a, b, c, ab, abc, ñ, 0xab: identityHash, proof key, message and signature at a fixed timestamp. Fixture from TypeScript src/me.ts via compatibility/generate-seed-vectors.ts."
     },
     {
       "id": "wrapped-keys",
