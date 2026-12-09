@@ -1,12 +1,13 @@
-/*! audience-ops 2.0.0 · the audience operators of .me, as a live graph on the kernel · MIT · neurons.me
+/*! audience-ops 3.0.0 · who can read a sealed value, person by person, on the real kernel · MIT · neurons.me
  * Mounted by landing-gui.js from <div data-live="AudienceOps"> (window.LandingLive.AudienceOps) on docs/Audiences.md.
- * Pick an operator (OR, AND, minus, nesting, group): the real this.me (window.MeKernel, sha256-checked) seals one value to
- * that audience with ME.sealAudience, and the figure draws the sealed envelope's own tree (lock K at the top, ∪ / ∩ nodes,
- * one leaf per member). Toggle which keys you hold: held leaves light up, then every node that is satisfied, bottom-up,
- * and the lock opens or refuses. The verdict is ME.openAudience's, never the drawing's; the drawing only shows why.
- * "All 7 key sets" runs openAudience for every combination. Parties: ana, bob, eve; identityHash = new ME(name)'s, each
- * P-256 key pair random, made once per page. Cases checked on this.me 5.0.0 in Node (2026-12-08): the trees are
- * or(ana,bob), and(ana,bob), or(ana,bob) for minus, or(and(ana,bob),eve) and and(or(ana,bob),eve).
+ * The story: ana's .me holds plans.trip = "Oaxaca, Friday", sealed with ME.sealAudience for an audience. Each person is
+ * their own .me (new ME(name): own identityHash) with their own P-256 key, and tries ME.openAudience on what ana's .me
+ * holds at plans.trip. Pick an audience (ana or bob, ana and bob together, everyone but eve, ...): every card shows what
+ * that person reads; coalitions that only open together get their own row. Type your name to become a fourth .me, and
+ * put yourself in or out of the audience. "How it is sealed" folds the envelope's own tree (lock K, ∪ / ∩, leaves) with
+ * key toggles. Every verdict is the kernel's (window.MeKernel, sha256-checked); nothing is precomputed. Names give the
+ * identityHash; the P-256 keys are random, made in the browser (the kernel does not derive them from the seed).
+ * Checked on this.me 5.0.0 in Node (2026-12-09): a sealed envelope stored at a .me path is one memory, read back intact.
  */
 (function (root) {
   var React = root.React; if (!React) return;
@@ -15,49 +16,35 @@
   var OPC = "var(--me-syn-operator, var(--mui-palette-primary-main, #58a6ff))";
   var P = "var(--mui-palette-primary-main, #58a6ff)", OK = "var(--mui-palette-success-main, #2e9d6e)", ERR = "var(--mui-palette-error-main, #e5534b)";
   var TX2 = "var(--mui-palette-text-secondary, #8b949e)", DIV = "var(--mui-palette-divider, rgba(128,128,128,.35))", PAPER = "var(--mui-palette-background-paper, #111)";
-  var NAMES = ["ana", "bob", "eve"];
-  var HOLDERS = [["ana"], ["bob"], ["eve"], ["ana", "bob"], ["ana", "eve"], ["bob", "eve"], ["ana", "bob", "eve"]];
-  var SETUP = ['const plan = "the plan";', "const [ana, bob, eve] = parties;   // identityHash of new ME(name) + a P-256 key each"];
-  var STEP = 260; // ms per tree level, leaves first
+  var BASE = ["ana", "bob", "eve"], VALUE = "Oaxaca, Friday", STEP = 260;
   var OPS = [
-    { id: "or", glyph: "∪", name: "OR", line: "const sealed = await ME.sealAudience(plan, [ana, bob]);", hold: ["bob"],
-      formula: function (p) { return [p.ana, p.bob]; },
-      means: "Any one member opens it: one content key, wrapped once for each member." },
-    { id: "and", glyph: "∩", name: "AND", line: "const sealed = await ME.sealAudience(plan, { and: [ana, bob] });", hold: ["ana"],
-      formula: function (p) { return { and: [p.ana, p.bob] }; },
-      means: "Only the whole coalition opens it: the content key is split into XOR shares, one per member. Add bob's key." },
-    { id: "minus", glyph: "\\", name: "minus", line: "const sealed = await ME.sealAudience(plan, minus([ana, bob, eve], eve));", hold: ["eve"], ghost: "eve",
-      formula: function (p, m) { return m.minus([p.ana, p.bob, p.eve], p.eve); }, same: function (p) { return [p.ana, p.bob]; },
-      means: "Everyone except one, resolved when sealing: eve is not in the envelope at all. Removing someone later means sealing again." },
-    { id: "nest", glyph: "( )", name: "nesting", line: "const sealed = await ME.sealAudience(plan, [{ and: [ana, bob] }, eve]);", hold: ["ana"],
-      formula: function (p) { return [{ and: [p.ana, p.bob] }, p.eve]; },
-      means: "Operators nest: ana and bob together, or eve alone." },
-    { id: "group", glyph: "{ }", name: "group", line: "const team = group([ana, bob]);\nconst sealed = await ME.sealAudience(plan, { and: [team, eve] });", hold: ["ana", "bob"],
-      formula: function (p, m) { return { and: [m.group([p.ana, p.bob]), p.eve] }; },
-      means: "A group is an audience used as a value: team = ana ∪ bob, inside another formula. Here eve plus anyone in team." }
+    { id: "or", glyph: "∪", name: "OR", say: "ana or bob", arg: "[bob, ana]", formula: function (p) { return [p.bob, p.ana]; } },
+    { id: "and", glyph: "∩", name: "AND", say: "ana and bob, only together", arg: "{ and: [ana, bob] }", formula: function (p) { return { and: [p.ana, p.bob] }; } },
+    { id: "minus", glyph: "\\", name: "minus", say: "everyone but eve", arg: "minus([ana, bob, eve], eve)", ghost: "eve", formula: function (p, m) { return m.minus([p.ana, p.bob, p.eve], p.eve); } },
+    { id: "nest", glyph: "( )", name: "nesting", say: "ana and bob together, or eve alone", arg: "[{ and: [ana, bob] }, eve]", formula: function (p) { return [{ and: [p.ana, p.bob] }, p.eve]; } },
+    { id: "group", glyph: "{ }", name: "group", say: "eve with anyone in team (team = ana or bob)", arg: "{ and: [group([ana, bob]), eve] }", formula: function (p, m) { return { and: [m.group([p.ana, p.bob]), p.eve] }; } }
   ];
   var CSS = "@keyframes aops-shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}" +
-    ".aops-shake{animation:aops-shake .45s ease}" +
-    ".aops svg *{transition:stroke .3s ease,fill .3s ease,opacity .3s ease,transform .35s ease}" +
+    "@keyframes aops-in{from{transform:scale(.97);opacity:.6}to{transform:none;opacity:1}}" +
+    ".aops-shake{animation:aops-shake .45s ease}.aops svg *{transition:stroke .3s ease,fill .3s ease,opacity .3s ease,transform .35s ease}" +
+    ".aops-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0 6px}" +
+    ".aops-card{border:1.5px solid " + DIV + ";border-radius:12px;padding:10px 12px;transition:border-color .35s,background .35s,opacity .35s;font-size:.86rem}" +
+    ".aops-card.ok{border-color:" + OK + ";background:color-mix(in srgb," + OK + " 9%,transparent);animation:aops-in .35s ease}" +
+    ".aops-card.no{opacity:.75}" +
     ".aops-key{font:600 12.5px " + MONO + ";padding:4px 12px;border-radius:999px;border:1px solid " + DIV + ";background:transparent;color:inherit;cursor:pointer}" +
     ".aops-key[aria-pressed=true]{border-color:" + P + ";background:color-mix(in srgb," + P + " 14%,transparent)}";
   function code(src) { return h("code", { className: "me-code", style: { fontFamily: MONO, fontSize: 12.5, whiteSpace: "pre-wrap", overflowWrap: "anywhere" } },
     root.MeSyntax ? root.MeSyntax.render(h, src) : src); }
-
-  var partiesP = null;
-  function parties(ME) {
-    if (!partiesP) partiesP = (async function () {
-      var ID = Symbol.for("me.identity"), out = { byHash: {} };
-      for (var i = 0; i < NAMES.length; i++) {
-        var n = NAMES[i], pair = await ME.generateP256KeyPair(), identityHash = new ME(n)[ID].hash;
-        out[n] = { identityHash: identityHash, publicKey: await ME.exportP256PublicKey(pair.publicKey) };
-        out[n + "Key"] = { identityHash: identityHash, privateKey: pair.privateKey };
-        out.byHash[identityHash] = n;
-      }
-      return out;
+  // one .me and one P-256 key per name, made once per page
+  var people = {};
+  function person(ME, name) {
+    if (!people[name]) people[name] = (async function () {
+      var pair = await ME.generateP256KeyPair(), identityHash = new ME(name)[Symbol.for("me.identity")].hash;
+      return { name: name, id: { identityHash: identityHash, publicKey: await ME.exportP256PublicKey(pair.publicKey) }, key: { identityHash: identityHash, privateKey: pair.privateKey } };
     })();
-    return partiesP;
+    return people[name];
   }
+  function cleanName(s) { return String(s || "").trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 16); }
   // the sealed envelope's tree with leaf ids turned into names
   function named(node, byHash) {
     if (node.leaf) return { leaf: byHash[node.leaf] || "?" };
@@ -116,83 +103,106 @@
         h("text", { x: 180, y: lockY + 13, textAnchor: "middle", fontFamily: MONO, fontWeight: 800, fontSize: 12, fill: PAPER }, "K")));
   }
 
+
   function AudienceOps() {
     var sel = React.useState("or"), op = OPS.filter(function (o) { return o.id === sel[0]; })[0], setSel = sel[1];
-    var hs = React.useState(function () { var o = {}; OPS[0].hold.forEach(function (n) { o[n] = true; }); return o; }), held = hs[0], setHeld = hs[1];
-    var sl = React.useState({}), sealed = sl[0], setSealed = sl[1];    // op id → { tree, audience, env, same, coalitions }
-    var vd = React.useState(null), verdict = vd[0], setVerdict = vd[1];
-    var mx = React.useState(null), matrix = mx[0], setMatrix = mx[1];
-    var er = React.useState(null), err = er[0], setErr = er[1];
-    var shake = React.useRef(0), run = React.useRef(0);
+    var yn = React.useState(""), youRaw = yn[0], setYouRaw = yn[1];
+    var yd = React.useState(""), you = yd[0], setYou = yd[1];   // the name settles 400 ms after typing stops: one .me per name, not per keystroke
+    React.useEffect(function () { var t = setTimeout(function () { setYou(cleanName(youRaw)); }, 400); return function () { clearTimeout(t); }; }, [youRaw]);
+    var yi = React.useState(false), youIn = yi[0], setYouIn = yi[1];
+    var st = React.useState(null), state = st[0], setState = st[1];
+    var hs = React.useState({}), held = hs[0], setHeld = hs[1];
+    var gv = React.useState(null), gverdict = gv[0], setGverdict = gv[1];
+    var run = React.useRef(0), shake = React.useRef(0);
     React.useEffect(function () { if (!document.getElementById("aops-css")) { var s = document.createElement("style"); s.id = "aops-css"; s.textContent = CSS; document.head.appendChild(s); } }, []);
-    function kernel() { return Promise.all([root.MeKernel.load(), root.MeKernel.module()]).then(function (r) { return parties(r[0]).then(function (p) { return { ME: r[0], m: r[1], p: p }; }); }); }
-    // seal once per operator: the figure draws the envelope the kernel produced
+    var youOk = you && BASE.indexOf(you) < 0;
+    // seal for the chosen audience, store it in ana's .me, then every person reads it with their own key
     React.useEffect(function () {
-      if (sealed[op.id] || !root.MeKernel || !root.MeKernel.module) return;
-      kernel().then(async function (k) {
-        var f = op.formula(k.p, k.m), env = await k.ME.sealAudience("the plan", f);
-        var coalitions = k.m.canonicalize(f).coalitions.map(function (c) { return c.map(function (x) { return k.p.byHash[x]; }).sort().join(" + "); }).sort();
-        var rec = { env: env, tree: named(env.tree, k.p.byHash), audience: env.audience, coalitions: coalitions, same: op.same ? k.m.audienceId(op.same(k.p)) === env.audience : null };
-        setSealed(function (s) { var o = Object.assign({}, s); o[op.id] = rec; return o; });
-      }).catch(function (e) { setErr(String(e && e.message || e)); });
-    }, [op.id]);
-    // every change of held keys: ask the kernel
-    var rec = sealed[op.id], heldKey = NAMES.filter(function (n) { return held[n]; }).join("+");
-    React.useEffect(function () {
-      if (!rec) return; var id = ++run.current;
-      kernel().then(async function (k) {
-        var keys = NAMES.filter(function (n) { return held[n]; }).map(function (n) { return k.p[n + "Key"]; }), v;
-        try { v = { ok: true, text: JSON.stringify(await k.ME.openAudience(rec.env, keys)) }; } catch (e) { v = { ok: false, text: String(e && e.message || e) }; }
-        if (id === run.current) { shake.current++; setVerdict(v); }
-      });
-    }, [rec, heldKey]);
-    function pick(o) { setSel(o.id); var hh = {}; o.hold.forEach(function (n) { hh[n] = true; }); setHeld(hh); setVerdict(null); setMatrix(null); }
-    function all() {
-      if (!rec) return; setMatrix({ running: true });
-      kernel().then(async function (k) {
-        var rows = [];
-        for (var i = 0; i < HOLDERS.length; i++) {
-          try { var v = await k.ME.openAudience(rec.env, HOLDERS[i].map(function (n) { return k.p[n + "Key"]; })); rows.push({ who: HOLDERS[i].join(" + "), ok: true, text: JSON.stringify(v) }); }
-          catch (e) { rows.push({ who: HOLDERS[i].join(" + "), ok: false, text: String(e && e.message || e) }); }
+      if (!root.MeKernel || !root.MeKernel.module) return;
+      var id = ++run.current;
+      (async function () {
+        var ME = await root.MeKernel.load(), m = await root.MeKernel.module(), names = BASE.concat(youOk ? [you] : []), p = {}, byHash = {};
+        for (var i = 0; i < names.length; i++) { var x = await person(ME, names[i]); p[names[i]] = x.id; p[names[i] + "Key"] = x.key; byHash[x.id.identityHash] = names[i]; }
+        var formula = op.formula(p, m); if (youOk && youIn) formula = [formula, p[you]];
+        var anaMe = new ME("ana"), t0 = performance.now();
+        anaMe.plans.trip(await ME.sealAudience(VALUE, formula));
+        var sealed = anaMe("plans.trip"), reads = {};
+        for (var j = 0; j < names.length; j++) {
+          try { reads[names[j]] = { ok: true, text: await ME.openAudience(sealed, [p[names[j] + "Key"]]) }; }
+          catch (e) { reads[names[j]] = { ok: false, text: String(e && e.message || e) }; }
         }
-        setMatrix({ rows: rows });
-      });
-    }
+        var coalitions = m.canonicalize(formula).coalitions.map(function (c) { return c.map(function (x) { return byHash[x]; }).sort(); }), together = [];
+        for (var k = 0; k < coalitions.length; k++) if (coalitions[k].length > 1) {
+          try { together.push({ who: coalitions[k], ok: true, text: await ME.openAudience(sealed, coalitions[k].map(function (n) { return p[n + "Key"]; })) }); }
+          catch (e) { together.push({ who: coalitions[k], ok: false, text: String(e && e.message || e) }); }
+        }
+        if (id !== run.current) return;
+        setState({ names: names, reads: reads, together: together, sealed: sealed, p: p, tree: named(sealed.tree, byHash), ms: performance.now() - t0, memories: anaMe.memories.length });
+      })().catch(function (e) { if (id === run.current) setState({ error: String(e && e.message || e) }); });
+    }, [op.id, youOk ? you : "", youIn]);
+    // the folded graph: open with the keys toggled there
+    var heldKey = (state && state.names || []).filter(function (n) { return held[n]; }).join("+");
+    React.useEffect(function () {
+      if (!state || !state.sealed) return;
+      var keys = state.names.filter(function (n) { return held[n]; }).map(function (n) { return state.p[n + "Key"]; });
+      root.MeKernel.load().then(function (ME) { return ME.openAudience(state.sealed, keys); })
+        .then(function (v) { shake.current++; setGverdict({ ok: true, text: JSON.stringify(v) }); }, function (e) { shake.current++; setGverdict({ ok: false, text: String(e && e.message || e) }); });
+    }, [state, heldKey]);
+
     var chip = function (o) {
       var on = o.id === op.id;
-      return h("button", { key: o.id, type: "button", onClick: function () { pick(o); }, "aria-pressed": on, title: o.name,
+      return h("button", { key: o.id, type: "button", onClick: function () { setSel(o.id); setHeld({}); setGverdict(null); }, "aria-pressed": on, title: o.name,
         style: { display: "inline-flex", flexDirection: "column", alignItems: "center", gap: 3, minWidth: 64, padding: "7px 8px 6px", borderRadius: 10, cursor: "pointer",
           background: on ? "color-mix(in srgb, " + OPC + " 16%, transparent)" : "transparent",
           border: "1px solid color-mix(in srgb, " + OPC + " " + (on ? 90 : 40) + "%, transparent)", color: "inherit", font: "inherit" } },
         h("span", { style: { font: "800 20px/1 " + MONO, color: OPC } }, o.glyph),
         h("span", { style: { fontSize: 10.5, letterSpacing: ".04em", opacity: .8, whiteSpace: "nowrap" } }, o.name));
     };
-    var L = rec ? layout(rec.tree, op.ghost) : null;
-    var heldMap = {}; NAMES.forEach(function (n) { heldMap[n] = !!held[n]; });
-    // the drawing must agree with the kernel; if it ever does not, say so
-    var drawn = rec ? sat(rec.tree, heldMap) : null, disagree = verdict && drawn !== null && drawn !== verdict.ok;
+    var card = function (n, isYou) {
+      var r = state && state.reads && state.reads[n], hash = people[n] && state && state.p[n] ? state.p[n].identityHash : "";
+      return h("div", { key: n + (r ? (r.ok ? "1" : "0") : ""), className: "aops-card" + (r ? (r.ok ? " ok" : " no") : "") },
+        h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 6 } },
+          h("strong", { style: { fontFamily: MONO } }, n + ".me"), isYou ? h("span", { style: { fontSize: 11, color: TX2 } }, "you") : null),
+        h("div", { style: { font: "10.5px " + MONO, color: TX2, marginTop: 2 } }, hash ? "id " + hash.slice(0, 8) + "…" : "…"),
+        h("div", { style: { font: "11.5px " + MONO, marginTop: 8, color: TX2 } }, 'reads ana.me("plans.trip")'),
+        h("div", { style: { marginTop: 3, font: "600 13px " + MONO, color: !r ? TX2 : r.ok ? OK : ERR, overflowWrap: "anywhere" } },
+          !r ? "…" : r.ok ? "→ \"" + r.text + "\"" : "→ ✗ can't open"),
+        r && !r.ok ? h("div", { style: { fontSize: 11, color: TX2, marginTop: 2 } }, r.text) : null);
+    };
+    var sentence = op.say + (youOk && youIn ? ", or " + you : "");
+    var line = 'ana.plans.trip(await ME.sealAudience("' + VALUE + '", ' + (youOk && youIn ? "[" + op.arg + ", " + you + "]" : op.arg) + "));";
+    var L = state && state.tree ? layout(state.tree, op.ghost) : null;
+    var heldMap = {}; (state && state.names || []).forEach(function (n) { heldMap[n] = !!held[n]; });
     return h("div", { className: "aops", "data-audience-ops": op.id, style: { margin: "4px 0 18px" } },
       h("div", { role: "group", "aria-label": "audience operators", style: { display: "flex", flexWrap: "wrap", gap: 8 } }, OPS.map(chip)),
-      h("div", { style: { marginTop: 8, fontSize: ".88rem", lineHeight: 1.55 } }, op.means),
-      err ? h("div", { style: { color: ERR, font: "12px " + MONO, marginTop: 8 } }, "Kernel error: " + err)
-      : !L ? h("div", { style: { opacity: .6, font: "12px " + MONO, margin: "18px 0" } }, "sealing on the kernel…")
-      : h("figure", { style: { margin: "6px 0 0" } }, h(Graph, { L: L, held: heldMap, verdict: verdict, shakeKey: shake.current })),
-      h("div", { style: { display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap", margin: "4px 0 6px" } },
-        NAMES.map(function (n) { return h("button", { key: n, type: "button", className: "aops-key", "aria-pressed": !!held[n],
-          onClick: function () { var o = Object.assign({}, held); o[n] = !o[n]; setHeld(o); } }, (held[n] ? "🔑 " : "+ ") + n); })),
-      h("div", { style: { textAlign: "center", font: "12.5px/1.6 " + MONO, minHeight: 20 } },
-        verdict && h("span", { style: { color: verdict.ok ? OK : ERR } }, "openAudience(sealed, " + (heldKey ? "keys of " + heldKey.split("+").join(", ") : "no keys") + ") → " + (verdict.ok ? "✓ " : "✗ ") + verdict.text),
-        disagree && h("div", { style: { color: ERR } }, "the drawing and the kernel disagree; the kernel's answer is the one above")),
-      rec && h("div", { style: { textAlign: "center", font: "11.5px " + MONO, opacity: .7 } },
-        "audience = { " + rec.coalitions.join(" | ") + " } · id " + rec.audience.slice(0, 10) + "…",
-        rec.same !== null ? h("span", { style: { color: rec.same ? OK : ERR } }, " · same id as [ana, bob]: " + rec.same) : null),
-      h("pre", { style: { margin: "10px 0 0", padding: "8px 10px", borderRadius: 8, border: "1px solid " + DIV, overflowX: "auto" } }, code(SETUP.join("\n") + "\n" + op.line)),
-      h("details", { key: "all-" + op.id, style: { marginTop: 6 }, onToggle: function (e) { if (e.currentTarget.open && !matrix) all(); } },
-        h("summary", { style: { cursor: "pointer", font: "12px " + MONO, opacity: .8 } }, "All 7 key sets"),
-        matrix && matrix.rows && h("div", { style: { marginTop: 6, font: "12px/1.6 " + MONO } }, matrix.rows.map(function (r, i) {
-          return h("div", { key: i, style: { display: "flex", gap: 10, flexWrap: "wrap" } }, h("span", { style: { minWidth: 120 } }, r.who),
-            h("span", { style: { color: r.ok ? OK : ERR } }, (r.ok ? "✓ " : "✗ ") + r.text));
-        }))));
+      h("div", { style: { marginTop: 10, fontSize: "1rem" } }, "ana shares ", h("b", null, "\"" + VALUE + "\""), " with: ", h("b", { style: { color: OPC } }, sentence)),
+      state && state.error ? h("div", { style: { color: ERR, font: "12px " + MONO, marginTop: 8 } }, "Kernel error: " + state.error) : null,
+      h("div", { className: "aops-cards" },
+        BASE.map(function (n) { return card(n, false); }).concat(youOk ? [card(you, true)] : [
+          h("div", { key: "you-empty", className: "aops-card", style: { borderStyle: "dashed" } },
+            h("strong", { style: { fontFamily: MONO } }, "you.me"),
+            h("div", { style: { fontSize: 12, color: TX2, marginTop: 6 } }, "Type your name below to read as yourself."))])),
+      state && state.together && state.together.length ? h("div", { style: { margin: "2px 0 6px", font: "12.5px/1.7 " + MONO } },
+        state.together.map(function (t, i) { return h("div", { key: i, style: { color: t.ok ? OK : ERR } }, t.who.join(" + ") + ", together → " + (t.ok ? "\"" + t.text + "\"" : "✗ " + t.text)); })) : null,
+      h("div", { style: { display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", margin: "8px 0" } },
+        h("input", { type: "text", value: youRaw, placeholder: "your name", "aria-label": "your name", onChange: function (e) { setYouRaw(e.target.value); },
+          style: { font: "13px " + MONO, padding: "5px 10px", borderRadius: 8, border: "1px solid " + DIV, background: "transparent", color: "inherit", width: 150 } }),
+        h("button", { type: "button", className: "aops-key", disabled: !youOk, "aria-pressed": !!(youOk && youIn), onClick: function () { setYouIn(!youIn); },
+          style: { opacity: youOk ? 1 : .5 } }, youOk && youIn ? "✓ " + you + " is in the audience" : "+ add me to the audience"),
+        cleanName(youRaw) && BASE.indexOf(cleanName(youRaw)) >= 0 ? h("span", { style: { fontSize: 12, color: TX2 } }, "pick a name other than ana, bob or eve") : null),
+      h("pre", { style: { margin: "6px 0 0", padding: "8px 10px", borderRadius: 8, border: "1px solid " + DIV, overflowX: "auto" } },
+        code('const ana = new ME("ana");\n' + line + '\nawait ME.openAudience(ana("plans.trip"), [bobKey]);   // each person, with their own key')),
+      state && state.ms != null ? h("div", { style: { font: "11px " + MONO, color: TX2, marginTop: 4 } },
+        "audience id " + state.sealed.audience.slice(0, 10) + "… · ana.me holds it as " + state.memories + " memory · " + state.ms.toFixed(1) + " ms") : null,
+      h("details", { style: { marginTop: 8 } },
+        h("summary", { style: { cursor: "pointer", font: "12.5px " + MONO, opacity: .85 } }, "How it is sealed"),
+        h("div", { style: { fontSize: ".86rem", margin: "8px 0 2px", color: TX2 } }, "The envelope's own tree. Pick whose keys you hold: satisfied leaves and nodes light up, and the lock opens or refuses."),
+        L ? h(Graph, { L: L, held: heldMap, verdict: gverdict, shakeKey: shake.current }) : null,
+        h("div", { style: { display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap", margin: "4px 0 6px" } },
+          (state && state.names || []).map(function (n) { return h("button", { key: n, type: "button", className: "aops-key", "aria-pressed": !!held[n],
+            onClick: function () { var o = Object.assign({}, held); o[n] = !o[n]; setHeld(o); } }, (held[n] ? "🔑 " : "+ ") + n); })),
+        gverdict ? h("div", { style: { textAlign: "center", font: "12.5px " + MONO, color: gverdict.ok ? OK : ERR } },
+          "openAudience(sealed, " + (heldKey ? "keys of " + heldKey.split("+").join(", ") : "no keys") + ") → " + (gverdict.ok ? "✓ " : "✗ ") + gverdict.text) : null));
   }
   root.LandingLive = root.LandingLive || {};
   root.LandingLive.AudienceOps = AudienceOps;

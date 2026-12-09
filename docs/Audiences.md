@@ -13,7 +13,7 @@ scripts:
   - /assets/me-kernel/me-kernel.js?v=3
   - /assets/me-run/me-run.js?v=3
   - /assets/audience-venn/audience-venn.js?v=5
-  - /assets/audience-ops/audience-ops.js?v=2
+  - /assets/audience-ops/audience-ops.js?v=3
 related:
   - Algebra-of-Contexts.html
   - Seed.html
@@ -31,7 +31,7 @@ Who can open a value: the set of keys that can decrypt it, not a list checked at
 Kernel: **this.me 5.0.0** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.4.0** ([crates.io](https://crates.io/crates/this-me)) ⓘ
 {: .doc-kernel}
 
-Each circle you toggle wraps a fresh content key `K` for every member (`ME.wrapSecretV1`), then every party tries to open it (`ME.unwrapSecretV1`): members get `K`, the others the kernel's real error. Everything on this page runs the unmodified kernel from npm in your browser, its sha256 checked before import. P-256 key pairs are random, not derived from the seed; delivering each member's public key is not the kernel's job. Theory: [Encrypted Audiences](https://neurons-me.github.io/encrypted-audiences/), [Cryptographic Set-Chemistry](https://suign.github.io/SetChemistry.html).
+Each circle you toggle wraps a fresh content key `K` for every member (`ME.wrapSecretV1`), then every party tries to open it (`ME.unwrapSecretV1`): members get `K`, the others the kernel's real error. Everything on this page runs the unmodified kernel from npm in your browser, its sha256 checked before import. Each person is their own `.me`: the name gives the identityHash (`new ME(name)`); the P-256 key pair is random, made in your browser, not derived from the seed. Delivering each member's public key is not the kernel's job. Theory: [Encrypted Audiences](https://neurons-me.github.io/encrypted-audiences/), [Cryptographic Set-Chemistry](https://suign.github.io/SetChemistry.html).
 {: .doc-kernel-more}
 
 <div class="audience-venn"></div>
