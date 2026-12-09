@@ -16,7 +16,7 @@ view_content_category: "Docs"
 
 > One write recomputes the derived values that depend on it. How many that is, k, sets the work, not how big the graph is, n.
 
-Kernel: **this.me 4.2.1** ([npm](https://www.npmjs.com/package/this.me)).
+Kernel: **this.me 4.2.1** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.3.3** ([crates.io](https://crates.io/crates/this-me)).
 
 ## n and k
 

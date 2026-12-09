@@ -29,7 +29,7 @@ Who can open a value.
 
 > An **audience** is the set of identities that can read a value. It is not a list checked at the door: it is the set of keys that can decrypt it.
 
-Kernel: **this.me 4.2.1** ([npm](https://www.npmjs.com/package/this.me)) ⓘ
+Kernel: **this.me 4.2.1** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.3.3** ([crates.io](https://crates.io/crates/this-me)) ⓘ
 {: .doc-kernel}
 
 Theory: [Encrypted Audiences](https://neurons-me.github.io/encrypted-audiences/) and [Cryptographic Set-Chemistry](https://suign.github.io/SetChemistry.html). This page is language-neutral; each implementation is linked at the end.

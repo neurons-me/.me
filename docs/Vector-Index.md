@@ -24,7 +24,7 @@ Find the nearest, open the least.
 
 > A vector collection lives under a secret scope, stored in encrypted chunks. Search cost is how many chunks must be opened.
 
-Kernel: **this.me 4.2.1** ([npm](https://www.npmjs.com/package/this.me)) ⓘ
+Kernel: **this.me 4.2.1** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.3.3** ([crates.io](https://crates.io/crates/this-me)) ⓘ
 {: .doc-kernel}
 
 Theory: [Digital Space Algebra](https://neurons-me.github.io/digital-space-algebra/). This page is language-neutral; the implementation is linked at the end.

@@ -24,7 +24,7 @@ Writing with `me.a.b(value)`, reading with `me("a.b")`.
 
 > Every property access on `me` extends a path. Calling it with a value declares; calling the root with the path string reads.
 
-Kernel: **this.me 4.2.1** ([npm](https://www.npmjs.com/package/this.me)) ⓘ
+Kernel: **this.me 4.2.1** ([npm](https://www.npmjs.com/package/this.me)) · Rust: **this-me 0.3.3** ([crates.io](https://crates.io/crates/this-me)) ⓘ
 {: .doc-kernel}
 
 Source: [`createProxy` in proxy.ts](https://github.com/neurons-me/.me/blob/v4.2.1/Typescript/src/proxy.ts#L256-L303), [`handleCall` in handleCall.ts](https://github.com/neurons-me/.me/blob/v4.2.1/Typescript/src/handleCall.ts#L87-L156), [`postulate` in core-write.ts](https://github.com/neurons-me/.me/blob/v4.2.1/Typescript/src/core-write.ts#L983).
