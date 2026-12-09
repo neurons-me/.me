@@ -73,7 +73,9 @@
       const prev = g.previousElementSibling;
       // a .core-flow (numbered step cards with inline SVG icons and file links) keeps its markup; styled by flowSx
       if (g.classList.contains("core-flow")) return { title: prev && prev.classList.contains("section-title") ? txt(prev) : null, flow: g.innerHTML, cards: [] };
-      return { title: prev && prev.classList.contains("section-title") ? txt(prev) : null, cards: [...g.querySelectorAll(":scope > .card")].map((a) => {
+      return { title: prev && prev.classList.contains("section-title") ? txt(prev) : null, cols: g.classList.contains("grid-3") ? 3 : 0, cards: [...g.querySelectorAll(":scope > .card")].map((a) => {
+        const live = a.dataset.live;
+        if (live && window.LandingLive && window.LandingLive[live]) return { live };
         const img = a.querySelector(".card-icon img"), emoji = a.querySelector(".card-emoji");
         return { href: a.getAttribute("href"), plain: a.classList.contains("card-plain"), title: txt(a.querySelector(".card-title")), desc: txt(a.querySelector(".card-desc")), path: txt(a.querySelector(".card-path")),
           img: img && { src: img.getAttribute("src"), alt: img.getAttribute("alt") || "" }, emoji: emoji && txt(emoji), mark: emoji?.querySelector("svg")?.outerHTML || null, logo: a.querySelector("svg.card-logo")?.outerHTML || null };
@@ -426,7 +428,7 @@
       ].filter(Boolean)),
       ...page.groups.flatMap((g) => [
         g.title && T(g.title, { fontSize: "1.25rem", fontWeight: 800, mb: 2 }, { component: "h2" }),
-        g.flow ? N("ModeHtml", { html: g.flow, sx: flowSx }) : N("Box", { sx: g.plain ? { display: "grid", gap: 2, mb: 6, gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" } : { display: "grid", gridTemplateColumns: "1fr", gap: 2, mb: 6, "@media (min-width:720px)": { gridTemplateColumns: "1fr 1fr" } } }, g.cards.map((c) => c.plain ? plainCard(c) : indexCard(c))),
+        g.flow ? N("ModeHtml", { html: g.flow, sx: flowSx }) : N("Box", { sx: g.plain ? { display: "grid", gap: 2, mb: 6, gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))" } : g.cols === 3 ? { display: "grid", gridTemplateColumns: "1fr", gap: 2, mb: 6, alignItems: "start", "@media (min-width:900px)": { gridTemplateColumns: "1fr 1fr 1fr" } } : { display: "grid", gridTemplateColumns: "1fr", gap: 2, mb: 6, "@media (min-width:720px)": { gridTemplateColumns: "1fr 1fr" } } }, g.cards.map((c) => c.live ? N(c.live, {}) : c.plain ? plainCard(c) : indexCard(c))),
       ].filter(Boolean)),
       page.quote && N("Box", { component: "figure", sx: { m: 0, mt: 4, pt: 5, borderTop: 1, borderColor: "divider", textAlign: "center" } }, [
         T("\u201c" + page.quote.text + "\u201d", { fontFamily: MONO, fontSize: ".95rem", lineHeight: 1.7, color: "text.secondary", maxWidth: 640, mx: "auto", mb: 1.5 }, { component: "blockquote" }),

@@ -1,5 +1,5 @@
 // Runs LLMS/eval/eval.jsonl against a real model and writes LLMS/eval/results/<adapter>-<model>-<date>.json.
-//   node eval/run.ts --adapter meta|openai [--limit N]
+//   node eval/run.ts --adapter meta|openai|grok [--limit N]
 // Metrics: valid (parse ok after up to 2 repairs), exact (same ops, order-insensitive), state (same final state on a fresh ME
 // + same secret/noise/identity/query ops), confirm (same needsConfirm op types), repairs used, latency.
 import fs from "node:fs";
@@ -8,13 +8,20 @@ import { fileURLToPath } from "node:url";
 import { parse, sameOps, sameFinalState } from "../src/index.ts";
 import { metaModel, META_DEFAULTS } from "../src/adapters/meta.ts";
 import { openaiModel } from "../src/adapters/openai.ts";
+import { grokModel, GROK_DEFAULTS } from "../src/adapters/grok.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const arg = (k: string, d?: string) => { const i = process.argv.indexOf("--" + k); return i > 0 ? process.argv[i + 1] : d; };
 const adapter = arg("adapter", "meta")!;
 const limit = Number(arg("limit", "0"));
-const model = adapter === "openai" ? openaiModel() : metaModel();
-const modelName = adapter === "openai" ? (process.env.OPENAI_MODEL ?? "gpt-4o-mini") : (process.env.META_MODEL ?? META_DEFAULTS.model);
+const models: Record<string, () => ReturnType<typeof metaModel>> = { meta: () => metaModel(), openai: () => openaiModel(), grok: () => grokModel() };
+const model = (models[adapter] ?? models.meta)();
+const names: Record<string, string> = {
+  meta: process.env.META_MODEL ?? META_DEFAULTS.model,
+  openai: process.env.OPENAI_MODEL ?? "gpt-4o-mini",
+  grok: process.env.XAI_MODEL ?? GROK_DEFAULTS.model,
+};
+const modelName = names[adapter] ?? names.meta;
 let items = fs.readFileSync(path.join(here, "../../eval/eval.jsonl"), "utf8").trim().split("\n").map((l) => JSON.parse(l));
 if (limit) items = items.slice(0, limit);
 
