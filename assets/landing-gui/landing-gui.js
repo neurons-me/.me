@@ -219,13 +219,14 @@
         h(Box, { "data-gui-inspector-control": "true", sx: { display: "inline-flex", alignItems: "center", gap: .25 } }, h(ThemePicker), h(ModeToggle), h(SettingsMenu)),
         page.qr && G.QRme && h(TopQR, { href: page.qr })));
   }
-  // The identity QR at the bar's end, as on the neurons.me index (GUI.QRme, variant "topbar"): it holds cleaker.me with
-  // this page as where you came from (?at=), and opens cleaker.me. Only on pages whose front matter sets topbar_qr.
+  // The identity QR at the bar's end, the same mark as on the neurons.me index: GUI.QrBadge (this.gui >= 4.4.5, QR.me's
+  // topbar variant scaled as a whole to 34px) in a 48px corner cell. It holds cleaker.me with this page as where you came
+  // from (?at=) and opens cleaker.me. Only on pages whose front matter sets topbar_qr.
   function TopQR({ href }) {
-    const value = href.replace(/\/?$/, "/") + "?at=" + encodeURIComponent(location.origin);
-    return h(Link, { href, target: "_blank", rel: "noopener", underline: "none", title: href.replace(/^https?:\/\/|\/$/g, ""), "aria-label": href.replace(/^https?:\/\/|\/$/g, ""),
-        "data-gui-node-id": "GUI.window.layout.marks.identity", sx: { display: "inline-flex", lineHeight: 0, flexShrink: 0, ml: { xs: .25, sm: .5 } } },
-      h(G.QRme, { variant: "topbar", value, clickFlip: false, hoverFlip: false, cursor: "pointer" }));
+    const value = href.replace(/\/?$/, "/") + "?at=" + encodeURIComponent(location.origin), name = href.replace(/^https?:\/\/|\/$/g, "");
+    return h(Link, { href, target: "_blank", rel: "noopener", underline: "none", title: name, "aria-label": name, "data-gui-node-id": "GUI.window.layout.marks.identity",
+        sx: { display: "flex", alignItems: "center", justifyContent: "center", width: 48, height: 48, minWidth: 48, flex: "none", color: "inherit", "&:hover": { bgcolor: "action.hover" } } },
+      G.QrBadge ? h(G.QrBadge, { value, clickFlip: false, hoverFlip: false, cursor: "pointer" }) : h(G.QRme, { variant: "topbar", value, clickFlip: false, hoverFlip: false, cursor: "pointer" }));
   }
 
   // /.me/docs/ card cover: <picture> with the page's own <source>s (AVIF first) and the <img> with its width/height,
