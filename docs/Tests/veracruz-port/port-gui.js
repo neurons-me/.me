@@ -1,4 +1,4 @@
-// Port of Veracruz: .GUI interface (this.gui@4.5.2 from npm via jsDelivr, SRI-pinned in the HTML and sha256-checked in
+// Port of Veracruz: .GUI interface (this.gui@4.5.4 from npm via jsDelivr, SRI-pinned in the HTML and sha256-checked in
 // the browser below). The map is GUI.OpenStreetMap with its own
 // themed Legend, Chips, Overlays, Controls and MarkerList: it follows the page theme (no page map CSS, no pinned ink).
 // over the real, unmodified this.me@4.1.0 kernel (sha256-checked here before import).
@@ -25,13 +25,13 @@ const KERNEL = {
   sha256: "47cc8f9a9b5ee2921a59023d400e694d6c9b9f80a0782db850b06156cbb46afa",
   urls: ["https://cdn.jsdelivr.net/npm/this.me@4.1.0/dist/me.es.js", "https://unpkg.com/this.me@4.1.0/dist/me.es.js"],
 };
-// .GUI build: this.gui@4.5.2 as published on npm (built from neurons-me/GUI main @f0cc3af), loaded from jsDelivr.
+// .GUI build: this.gui@4.5.4 as published on npm (built from neurons-me/GUI main @ec71666), loaded from jsDelivr.
 // The same file the <script> in index.html loads (SRI there); re-hashed here (sha256) before anything runs.
 // The previous self-hosted vendor/this.gui-ed06869.umd.js stays in the repo, unused.
-const GUI_PIN = { label: "this.gui@4.5.2", version: "4.5.2", branch: "main", commit: "f0cc3af", short: "4.5.2",
-  repo: "https://github.com/neurons-me/GUI", npm: "https://www.npmjs.com/package/this.gui/v/4.5.2",
-  url: "https://cdn.jsdelivr.net/npm/this.gui@4.5.2/dist/this.gui.umd.js", cdn: "https://cdn.jsdelivr.net/npm/this.gui@4.5.2/dist/this.gui.umd.js",
-  sha256: "fd75d5617878220d3367954f0c7e228c6bce09a168b2584bddc14f836a924eda", sri: "sha384-eTLpBB1No3QmGIn4Ierf0RRmEQPeBzix6KE9aP/ZFG0d5vzAvF5ZR6dLsyDAFlXm" };
+const GUI_PIN = { label: "this.gui@4.5.4", version: "4.5.4", branch: "main", commit: "ec71666", short: "4.5.4",
+  repo: "https://github.com/neurons-me/GUI", npm: "https://www.npmjs.com/package/this.gui/v/4.5.4",
+  url: "https://cdn.jsdelivr.net/npm/this.gui@4.5.4/dist/this.gui.umd.js", cdn: "https://cdn.jsdelivr.net/npm/this.gui@4.5.4/dist/this.gui.umd.js",
+  sha256: "308d1c1b59fac197a1e9f7c2fbf1b1aea491baf747b0b1905a74611a814f69e2", sri: "sha384-ut5bbYpF0LeBQ8qx5EaeTN55iJsWoWS5N2pRh7EyIpyCQ5mAHjvJQ6WP/BM7Rau9" };
 
 const G = window.GUI, h = React.createElement;
 const { Box, Button, Typography, Chip, Progress, Paper, Link, TextField } = G.Atoms;
@@ -393,7 +393,7 @@ function GuiBuildInfo(p) {
   const a = (href, text, title) => h(Link, { href, target: "_blank", rel: "noopener", underline: "hover", title }, text);
   const check = gui?.state === "ok" ? h("b", { key: "v" }, "verified") : gui?.state === "error" ? h(Box, { component: "span", sx: { color: "error.main" } }, "check failed") : "checking…";
   return h(Box, { component: "span", ...nodeAttrs(p) },
-    a(GUI_PIN.npm, GUI_PIN.label, "npm: this.gui@4.5.2"), " · ", a(GUI_PIN.repo, "neurons-me/GUI", "neurons-me/GUI"), ` @${GUI_PIN.commit} · jsDelivr, SRI + sha256 · `,
+    a(GUI_PIN.npm, GUI_PIN.label, "npm: this.gui@4.5.4"), " · ", a(GUI_PIN.repo, "neurons-me/GUI", "neurons-me/GUI"), ` @${GUI_PIN.commit} · jsDelivr, SRI + sha256 · `,
     a(GUI_PIN.url, "this.gui.umd.js", `sha256 ${GUI_PIN.sha256}`), " sha256 ", GUI_PIN.sha256.slice(0, 12), "… ", check,
     " · docs: ", ...GUI_DOCS.flatMap(([t, u], i) => [i ? " · " : "", a(u, t)]));
 }
