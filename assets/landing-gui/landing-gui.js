@@ -264,7 +264,8 @@
     const mark = G.SiteBrand ? h(G.SiteBrand, { label: "neurons.me", logo: LOGO, href: "https://neurons-me.github.io/", showLabel: false, favicon: false, compact: true })
       : h(Link, { href: "https://neurons-me.github.io/", title: "neurons.me", underline: "none", sx: { display: "inline-flex", lineHeight: 0 } }, h("img", { src: LOGO, alt: "neurons.me", width: 28, height: 28, style: { display: "block", objectFit: "contain" } }));
     return h(Box, { "data-gui-node-id": "GUI.window.layout.marks.brand", title: POSITION, sx: { display: "inline-flex", alignItems: "center", gap: 1.5, // logo ink -> host 12px, host -> path 20px (the path is another group)
-       flexShrink: 0, lineHeight: 0 } }, mark, where);
+      // without the host (narrow), the path starts 12px after the logo's ink (the logo overflows its cell by 6px; the bar adds 4px)
+      mr: { xs: "14px", md: where ? 0 : "14px" },  flexShrink: 0, lineHeight: 0 } }, mark, where);
   }
   // The person's QR is .GUI's own mark: GUI.CleakerMark (this.gui >= 4.4.6), the badge and Cleaker's own panel
   // (CleakerQrMenu: the QR, the position, QR settings › QR.Position, sign in). This page only places it.
@@ -387,19 +388,25 @@
     s.live ? N(s.live, s.props || {}) : s.mls ? N("Box", {}, s.mls.map(mlsCard)) : N("Box", { sx: gridSx(s.kind) }, s.items.map(s.kind === "demo" ? demoCard : docCard(s.kind))),
   ].filter(Boolean));
   // /.me/Demos/ index: kicker, h1, one line, then image-left cards in 2 columns from 720px (as the static page)
+  // Below 600px the card is a pill: a 48px round thumbnail, the title and the path on one line (the description and
+  // the full-height image only from 600px, where there is room for them).
+  const PILL = "@media (max-width:599.95px)";
   const indexCard = (c) => N("Card", { component: "a", href: c.href, variant: "outlined", sx: { ...cardSx, display: "flex", flexDirection: "row", alignItems: "stretch", minHeight: 140, overflow: "hidden", borderRadius: "12px",
+      [PILL]: { alignItems: "center", minHeight: 0, borderRadius: "999px", p: "8px", pr: "20px", gap: "12px" },
       "&:hover": { borderColor: "primary.main", boxShadow: 3, transform: "translateY(-1px)", textDecoration: "none" } } }, [
-    N("Box", { sx: { width: "clamp(140px, 45%, 240px)", minHeight: 140, flexShrink: 0, display: "flex" } }, [
+    N("Box", { sx: { width: "clamp(140px, 45%, 240px)", minHeight: 140, flexShrink: 0, display: "flex",
+        [PILL]: { width: 48, height: 48, minHeight: 0, borderRadius: "50%", overflow: "hidden", "& > *": { minHeight: "0 !important", fontSize: "1.5rem !important" }, "& svg": { width: "28px !important", height: "28px !important" } } } }, [
       c.img ? N("Box", { component: "img", src: c.img.src, alt: c.img.alt, sx: { width: "100%", height: "100%", objectFit: "cover", display: "block" } })
         : c.mark ? N("ModeHtml", { html: c.mark, sx: { display: "flex", alignItems: "center", justifyContent: "center", width: "100%", minHeight: 140, bgcolor: "action.hover", color: "text.primary", "& svg": { display: "block", width: 64, height: 64 } } })
         : N("Box", { component: "span", "aria-hidden": "true", sx: { display: "flex", alignItems: "center", justifyContent: "center", width: "100%", minHeight: 140, fontSize: "3.5rem", bgcolor: "action.hover" } }, [c.emoji || ""]),
     ]),
-    N("Box", { sx: { display: "flex", flexDirection: "column", justifyContent: "center", gap: .75, px: 2.5, py: 2, flex: 1, minWidth: 0 } }, [
+    N("Box", { sx: { display: "flex", flexDirection: "column", justifyContent: "center", gap: .75, px: 2.5, py: 2, flex: 1, minWidth: 0,
+        [PILL]: { gap: .25, p: 0, "& .card-desc, & .card-logo": { display: "none" }, "& .card-title": { fontSize: "1rem !important" }, "& .card-path": { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", overflowWrap: "normal !important" } } } }, [
       // optional brand logomark (<svg class="card-logo">) kept as-is, monochrome via currentColor, above the title
-      c.logo && N("ModeHtml", { html: c.logo, sx: { color: "text.primary", lineHeight: 0, mb: .75, "& svg": { display: "block", width: 22, height: 22 } } }),
-      T(c.title, { fontSize: "1.1rem", fontWeight: 800, lineHeight: 1.2, color: "text.primary" }),
-      c.desc && T(c.desc, { fontSize: ".8125rem", color: "text.secondary", lineHeight: 1.5 }),
-      c.path && T(c.path, { fontFamily: MONO, fontSize: ".8125rem", color: "primary.main", overflowWrap: "anywhere" }),
+      c.logo && N("ModeHtml", { className: "card-logo", html: c.logo, sx: { color: "text.primary", lineHeight: 0, mb: .75, "& svg": { display: "block", width: 22, height: 22 } } }),
+      T(c.title, { fontSize: "1.25rem", fontWeight: 800, lineHeight: 1.2, color: "text.primary" }, { className: "card-title" }),
+      c.desc && T(c.desc, { fontSize: ".8125rem", color: "text.secondary", lineHeight: 1.5 }, { className: "card-desc" }),
+      c.path && T(c.path, { fontFamily: MONO, fontSize: ".8125rem", color: "primary.main", overflowWrap: "anywhere" }, { className: "card-path" }),
     ].filter(Boolean)),
   ]);
   // a plain card with an href (<a class="card card-plain">) links to it; its .card-path shows as a small mono line
