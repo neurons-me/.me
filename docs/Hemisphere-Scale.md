@@ -7,6 +7,8 @@ mepath:
   - text: Docs
     url: https://neurons-me.github.io/.me/docs/
 crumb: Hemisphere Scale
+scripts:
+  - /assets/hemisphere-viz/hemisphere-viz.js?v=2
 view_content_name: "Doc - Hemisphere Scale"
 view_content_category: "Docs"
 ---
@@ -18,6 +20,8 @@ This demo teaches one simple idea:
 > One sensor flips. Six derivations cascade across four domains. One million other nodes never move.
 
 A hemisphere of one million districts. One district loses power. In under a millisecond, the graph propagates through geo → grid → traffic → services — touching exactly the nodes that depend on that one change, and nothing else.
+
+<div data-live="HemisphereViz"><p>Live demo: a real this.me kernel in your browser (needs JavaScript).</p></div>
 
 [`.me Docs`](https://neurons-me.github.io/.me) · [Hemisphere Scale Source Code](https://github.com/neurons-me/.me/blob/main/Typescript/tests/Demos/Hemisphere_1M.ts)
 
