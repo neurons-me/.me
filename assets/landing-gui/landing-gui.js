@@ -203,8 +203,14 @@
     React.useEffect(() => { const re = () => setMode("measure"); window.addEventListener("resize", re); if (document.fonts && document.fonts.ready) document.fonts.ready.then(re); return () => window.removeEventListener("resize", re); }, []);
     React.useEffect(() => { const b = pathRef.current; if (mode === "measure" && b) setMode(b.scrollWidth > b.clientWidth + 1 ? "col" : "full"); }, [mode]);
     const mids = P.slice(1, last).map((x) => x.text).join(" / ");
-    const seg = (s, i) => { const hide = col && i > 0 && i < last, ell = col && i === last && last > 1;
-      return [i > 0 && !P[i - 1].text.endsWith("://") && !hide && !ell ? h(Box, { component: "span", key: `sep${i}`, sx: { color: "text.disabled", mx: .15 } }, "/") : null,
+    // The bar shows the real path (`/.me/Demos`), not the scheme: `me://` stays in the data (the sibling menus read its
+    // href) and is drawn as the leading `/`; followed by anything but `.me`, the `.me` root is drawn after it.
+    const scheme = (j) => !!P[j] && /:\/\/$/.test(P[j].text), dotMe = (j) => !!P[j] && P[j].text === ".me";
+    const lead = (k) => h(Box, { component: "span", key: k, sx: { color: "text.disabled", fontFamily: MONO, fontSize: { xs: 12, sm: 13 } } }, "/");
+    const seg = (s0, i) => { if (scheme(i) && dotMe(i + 1)) return lead("lead"); const s = scheme(i) ? { ...s0, text: ".me" } : s0;
+      if (scheme(i)) return [lead("lead"), h(Link, { key: "root", href: s.href, underline: "hover", title: s.title, sx: { color: "primary.main", fontFamily: MONO, fontSize: { xs: 12, sm: 13 } } }, ".me")];
+      const hide = col && i > 0 && i < last, ell = col && i === last && last > 1;
+      return [i > 0 && !(scheme(i - 1) && dotMe(i)) && !hide && !ell ? h(Box, { component: "span", key: `sep${i}`, sx: { color: "text.disabled", mx: .15 } }, "/") : null,
       ell ? h(Link, { key: "ell", href: P[last - 1].href, underline: "hover", title: mids, "aria-label": mids, sx: { color: "primary.main", fontFamily: MONO, fontSize: { xs: 12, sm: 13 } } }, "…") : null,
       ell ? h(Box, { component: "span", key: "ellsep", sx: { color: "text.disabled", mx: .15 } }, "/") : null,
       hide ? null : s.href ? h(Link, { key: s.text, href: s.href, underline: "hover", title: s.title, sx: { color: "primary.main", fontFamily: MONO, fontSize: { xs: 12, sm: 13 } } }, s.text)
@@ -254,10 +260,11 @@
   function BrandMark({ narrow }) {
     // GUI.SiteBrand draws the brand cell (its own link); the tab keeps the page's favicon, and the bar already says
     // .me's path, so the brand shows its logo and, on wide screens, where you are
-    const where = narrow ? null : h(Box, { component: "span", title: POSITION, "data-gui-node-id": "GUI.window.layout.marks.brand.where", sx: { fontFamily: MONO, fontSize: 13, color: "text.secondary", whiteSpace: "nowrap", display: { xs: "none", md: "inline" } } }, "@" + SITE);
+    const where = narrow ? null : h(Box, { component: "span", title: POSITION, "data-gui-node-id": "GUI.window.layout.marks.brand.where", sx: { ml: "6px", mr: "10px", fontFamily: MONO, fontSize: 13, color: "text.secondary", whiteSpace: "nowrap", display: { xs: "none", md: "inline" } } }, SITE);
     const mark = G.SiteBrand ? h(G.SiteBrand, { label: "neurons.me", logo: LOGO, href: "https://neurons-me.github.io/", showLabel: false, favicon: false, compact: true })
       : h(Link, { href: "https://neurons-me.github.io/", title: "neurons.me", underline: "none", sx: { display: "inline-flex", lineHeight: 0 } }, h("img", { src: LOGO, alt: "neurons.me", width: 28, height: 28, style: { display: "block", objectFit: "contain" } }));
-    return h(Box, { "data-gui-node-id": "GUI.window.layout.marks.brand", title: POSITION, sx: { display: "inline-flex", alignItems: "center", gap: .5, flexShrink: 0, lineHeight: 0 } }, mark, where);
+    return h(Box, { "data-gui-node-id": "GUI.window.layout.marks.brand", title: POSITION, sx: { display: "inline-flex", alignItems: "center", gap: 1.5, // logo ink -> host 12px, host -> path 20px (the path is another group)
+       flexShrink: 0, lineHeight: 0 } }, mark, where);
   }
   // The person's QR is .GUI's own mark: GUI.CleakerMark (this.gui >= 4.4.6), the badge and Cleaker's own panel
   // (CleakerQrMenu: the QR, the position, QR settings › QR.Position, sign in). This page only places it.
