@@ -31,12 +31,12 @@
     "@keyframes aops-in{from{transform:scale(.97);opacity:.6}to{transform:none;opacity:1}}" +
     ".aops-shake{animation:aops-shake .45s ease}.aops svg *{transition:stroke .3s ease,fill .3s ease,opacity .3s ease,transform .35s ease}" +
     ".aops-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0 6px}" +
-    ".aops-card{border:1.5px solid " + DIV + ";border-radius:12px;padding:10px 12px;transition:border-color .35s,background .35s,opacity .35s;font-size:.86rem}" +
+    ".aops-card{border:1.5px solid " + DIV + ";border-radius:12px;padding:10px 12px;transition:border-color .35s,background .35s,opacity .35s;font-size:.8125rem}" +
     ".aops-card.ok{border-color:" + OK + ";background:color-mix(in srgb," + OK + " 9%,transparent);animation:aops-in .35s ease}" +
     ".aops-card.no{opacity:.75}" +
-    ".aops-key{font:600 12.5px " + MONO + ";padding:4px 12px;border-radius:999px;border:1px solid " + DIV + ";background:transparent;color:inherit;cursor:pointer}" +
+    ".aops-key{font:600 13px " + MONO + ";padding:4px 12px;border-radius:999px;border:1px solid " + DIV + ";background:transparent;color:inherit;cursor:pointer}" +
     ".aops-key[aria-pressed=true]{border-color:" + P + ";background:color-mix(in srgb," + P + " 14%,transparent)}";
-  function code(src) { return h("code", { className: "me-code", style: { fontFamily: MONO, fontSize: 12.5, whiteSpace: "pre-wrap", overflowWrap: "anywhere" } },
+  function code(src) { return h("code", { className: "me-code", style: { fontFamily: MONO, fontSize: 13, whiteSpace: "pre-wrap", overflowWrap: "anywhere" } },
     root.MeSyntax ? root.MeSyntax.render(h, src) : src); }
   function rand() { return Array.from(crypto.getRandomValues(new Uint8Array(16)), function (b) { return b.toString(16).padStart(2, "0"); }).join(""); }
   async function sha256(s) { var d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return Array.from(new Uint8Array(d), function (b) { return b.toString(16).padStart(2, "0"); }).join(""); }
@@ -179,17 +179,17 @@
           background: on ? "color-mix(in srgb, " + OPC + " 16%, transparent)" : "transparent",
           border: "1px solid color-mix(in srgb, " + OPC + " " + (on ? 90 : 40) + "%, transparent)", color: "inherit", font: "inherit" } },
         h("span", { style: { font: "800 20px/1 " + MONO, color: OPC } }, o.glyph),
-        h("span", { style: { fontSize: 10.5, letterSpacing: ".04em", opacity: .8, whiteSpace: "nowrap" } }, o.name));
+        h("span", { style: { fontSize: 13, letterSpacing: ".04em", opacity: .8, whiteSpace: "nowrap" } }, o.name));
     };
     var card = function (n) {
       var r = state && state.reads && state.reads[n], c = state && state.checks && state.checks[n], hash = state && state.hashes ? state.hashes[n] : "", isOwner = n === you;
       return h("div", { key: n + (r ? (r.ok ? "1" : "0") : ""), className: "aops-card" + (r ? (r.ok ? " ok" : " no") : "") },
         h("div", { style: { display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 6 } },
-          h("strong", { style: { fontFamily: MONO } }, "@" + n), isOwner ? h("span", { style: { fontSize: 11, color: TX2 } }, "you") : null),
-        h("div", { style: { font: "10.5px " + MONO, color: TX2, marginTop: 2 } }, n + "." + ROOT),
-        h("div", { style: { font: "10.5px " + MONO, marginTop: 4, color: !c ? TX2 : c.ok ? OK : ERR } },
+          h("strong", { style: { fontFamily: MONO } }, "@" + n), isOwner ? h("span", { style: { fontSize: 13, color: TX2 } }, "you") : null),
+        h("div", { style: { font: "13px " + MONO, color: TX2, marginTop: 2 } }, n + "." + ROOT),
+        h("div", { style: { font: "13px " + MONO, marginTop: 4, color: !c ? TX2 : c.ok ? OK : ERR } },
           !c ? "claim …" : c.ok ? "claim ✓ " + hash.slice(0, 8) + "…" : "claim ✗ " + (!c.sig ? "signature" : "key mismatch")),
-        h("div", { style: { marginTop: 8, font: "700 15px " + MONO, color: !r ? TX2 : r.ok ? OK : ERR } }, !r ? "…" : r.ok ? "→ " + r.text : "✗"));
+        h("div", { style: { marginTop: 8, font: "700 16px " + MONO, color: !r ? TX2 : r.ok ? OK : ERR } }, !r ? "…" : r.ok ? "→ " + r.text : "✗"));
     };
     var src = 'const me = new ME("' + you + '", secret);\n' +
       "me.x(await ME.sealAudience(" + VALUE + ", [" + op.arg + ", me]));\n" +
@@ -199,28 +199,28 @@
     var bad = cleanName(youRaw) && BASE.indexOf(cleanName(youRaw)) >= 0;
     return h("div", { className: "aops", "data-audience-ops": op.id, style: { margin: "4px 0 18px" } },
       h("div", { role: "group", "aria-label": "audience operators", style: { display: "flex", flexWrap: "wrap", gap: 8 } }, OPS.map(chip)),
-      h("div", { style: { marginTop: 12, font: "600 1.05rem " + MONO } },
+      h("div", { style: { marginTop: 12, font: "600 1rem " + MONO } },
         h("span", { style: { color: OPC } }, op.say), h("span", { style: { color: TX2 } }, " ∪ @" + you)),
-      state && state.error ? h("div", { style: { color: ERR, font: "12px " + MONO, marginTop: 8 } }, "Kernel error: " + state.error) : null,
+      state && state.error ? h("div", { style: { color: ERR, font: "13px " + MONO, marginTop: 8 } }, "Kernel error: " + state.error) : null,
       h("div", { className: "aops-cards" }, [you].concat(BASE).map(card)),
-      state && state.together && state.together.length ? h("div", { style: { margin: "2px 0 6px", font: "12.5px/1.7 " + MONO } },
+      state && state.together && state.together.length ? h("div", { style: { margin: "2px 0 6px", font: "13px/1.7 " + MONO } },
         state.together.map(function (t, i) { return h("div", { key: i, style: { color: t.ok ? OK : ERR } }, t.who.map(function (n) { return "@" + n; }).join(" + ") + " → " + (t.ok ? t.text : "✗")); })) : null,
       h("div", { style: { display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap", margin: "8px 0" } },
-        h("span", { style: { font: "12.5px " + MONO, color: TX2 } }, "@"),
+        h("span", { style: { font: "13px " + MONO, color: TX2 } }, "@"),
         h("input", { type: "text", value: youRaw, placeholder: "your handle", "aria-label": "your handle", onChange: function (e) { setYouRaw(e.target.value); },
           style: { font: "13px " + MONO, padding: "5px 10px", borderRadius: 8, border: "1px solid " + DIV, background: "transparent", color: "inherit", width: 140 } }),
-        h("span", { style: { font: "12.5px " + MONO, color: TX2 } }, "." + ROOT),
-        bad ? h("span", { style: { fontSize: 12, color: ERR } }, "@" + cleanName(youRaw) + " is already claimed here") : null),
+        h("span", { style: { font: "13px " + MONO, color: TX2 } }, "." + ROOT),
+        bad ? h("span", { style: { fontSize: 13, color: ERR } }, "@" + cleanName(youRaw) + " is already claimed here") : null),
       h("pre", { style: { margin: "6px 0 0", padding: "8px 10px", borderRadius: 8, border: "1px solid " + DIV, overflowX: "auto" } }, code(src)),
-      state && state.ms != null ? h("div", { style: { font: "11px " + MONO, color: TX2, marginTop: 4 } },
+      state && state.ms != null ? h("div", { style: { font: "13px " + MONO, color: TX2, marginTop: 4 } },
         "local claims, no cleaker witness · " + state.ms.toFixed(1) + " ms") : null,
       h("details", { style: { marginTop: 8 } },
-        h("summary", { style: { cursor: "pointer", font: "12.5px " + MONO, opacity: .85 } }, "envelope"),
+        h("summary", { style: { cursor: "pointer", font: "13px " + MONO, opacity: .85 } }, "envelope"),
                 L ? h(Graph, { L: L, held: heldMap, verdict: gverdict, shakeKey: shake.current }) : null,
         h("div", { style: { display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap", margin: "4px 0 6px" } },
           (state && state.names || []).map(function (n) { return h("button", { key: n, type: "button", className: "aops-key", "aria-pressed": !!held[n],
             onClick: function () { var o = Object.assign({}, held); o[n] = !o[n]; setHeld(o); } }, (held[n] ? "🔑 @" : "+ @") + n); })),
-        gverdict ? h("div", { style: { textAlign: "center", font: "12.5px " + MONO, color: gverdict.ok ? OK : ERR } },
+        gverdict ? h("div", { style: { textAlign: "center", font: "13px " + MONO, color: gverdict.ok ? OK : ERR } },
           "openAudience(sealed, " + (heldKey ? "keys of " + heldKey.split("+").map(function (n) { return "@" + n; }).join(", ") : "no keys") + ") → " + (gverdict.ok ? "✓ " : "✗ ") + gverdict.text) : null));
   }
   root.LandingLive = root.LandingLive || {};

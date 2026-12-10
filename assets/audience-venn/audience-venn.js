@@ -18,11 +18,11 @@
   var CSS = ".av{margin:0 0 28px}.av svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}" +
     ".av-p{cursor:pointer;outline:none}.av-p:focus-visible circle.ring{stroke-width:3.5}" +
     ".av-bar{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0 10px}" +
-    ".av-btn{font:600 12.5px " + MONO + ";padding:4px 12px;border-radius:999px;border:1px solid " + DIV + ";background:transparent;color:" + TXT + ";cursor:pointer}" +
+    ".av-btn{font:600 13px " + MONO + ";padding:4px 12px;border-radius:999px;border:1px solid " + DIV + ";background:transparent;color:" + TXT + ";cursor:pointer}" +
     ".av-btn[aria-pressed=true]{border-color:" + P + ";background:color-mix(in srgb," + P + " 14%,transparent)}" +
-    ".av-k{text-align:center;font:12.5px " + MONO + ";color:" + TX2 + ";margin:2px 0 8px}.av-k b{color:" + TXT + "}" +
-    ".av-log{margin:0 auto;max-width:680px;padding:10px 12px;border-radius:8px;border:1px solid " + DIV + ";font:12px/1.6 " + MONO + ";white-space:pre-wrap;word-break:break-all;color:" + TXT + ";background:color-mix(in srgb," + TXT + " 4%,transparent)}" +
-    ".av-compact .av-btn{font-size:11.5px;padding:3px 10px}.av-more summary{list-style:none}.av-more summary::-webkit-details-marker{display:none}" +
+    ".av-k{text-align:center;font:13px " + MONO + ";color:" + TX2 + ";margin:2px 0 8px}.av-k b{color:" + TXT + "}" +
+    ".av-log{margin:0 auto;max-width:680px;padding:10px 12px;border-radius:8px;border:1px solid " + DIV + ";font:13px/1.6 " + MONO + ";white-space:pre-wrap;word-break:break-all;color:" + TXT + ";background:color-mix(in srgb," + TXT + " 4%,transparent)}" +
+    ".av-compact .av-btn{font-size:13px;padding:3px 10px}.av-more summary{list-style:none}.av-more summary::-webkit-details-marker{display:none}" +
     ".av-log .ok{color:var(--mui-palette-success-main,#2e9d6e)}.av-log .no{color:" + ERR + "}.av-log .dim{color:" + TX2 + "}";
   var NAMES = ["ana", "bob", "eve"], POS = { ana: [190, 130], bob: [330, 130], eve: [260, 245] }, R = 100;
   var short = function (s) { return s.length > 14 ? s.slice(0, 8) + "…" + s.slice(-4) : s; };

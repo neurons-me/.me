@@ -37,7 +37,7 @@
   const inline = (el) => [...el.childNodes].map((n) => n.nodeType === 1 && n.tagName === "A" ? N("Link", { href: n.getAttribute("href"), title: n.getAttribute("title") || undefined, underline: "hover",
       sx: n.classList.contains("strong") ? { color: "text.primary", fontWeight: 700 } : { color: "primary.main" } }, [n.textContent])
     // inline code that is a .me expression (me. / me( / me[) goes through the .me highlighter (window.MeSyntax), like on doc pages
-    : n.nodeType === 1 && n.tagName === "CODE" ? ((tx, isMe) => N("Box", { component: "code", className: isMe ? "me-code" : undefined, sx: { fontFamily: MONO, fontSize: ".85em", px: .5, py: .125, borderRadius: "4px", bgcolor: "action.hover", color: "text.primary", ...(isMe ? { whiteSpace: "nowrap" } : {}) } }, isMe ? window.MeSyntax.render(h, tx) : [tx]))(n.textContent, !!window.MeSyntax && isMeCode(n.textContent))
+    : n.nodeType === 1 && n.tagName === "CODE" ? ((tx, isMe) => N("Box", { component: "code", className: isMe ? "me-code" : undefined, sx: { fontFamily: MONO, fontSize: ".8125rem", px: .5, py: .125, borderRadius: "8px", bgcolor: "action.hover", color: "text.primary", ...(isMe ? { whiteSpace: "nowrap" } : {}) } }, isMe ? window.MeSyntax.render(h, tx) : [tx]))(n.textContent, !!window.MeSyntax && isMeCode(n.textContent))
     : n.textContent);
   const attrs = (img, names) => Object.fromEntries(names.map((k) => [k, img.getAttribute(k)]).filter(([, v]) => v != null));
   const docsIndex = SRC.dataset.layout === "docs-index", docPage = SRC.dataset.layout === "doc";
@@ -172,7 +172,7 @@
     const [anchor, setAnchor] = React.useState(null), { themeId } = G.useThemeContext(), close = () => setAnchor(null);
     return h(React.Fragment, null,
       h(Button, { id: "theme-picker", size: "small", variant: "outlined", "aria-label": `Theme: ${themeId}`, "aria-haspopup": "true", "aria-expanded": anchor ? "true" : "false", onClick: (e) => setAnchor(e.currentTarget),
-        sx: { minWidth: 0, py: { xs: .5, sm: .25 }, px: { xs: .5, sm: .75 }, gap: .5, fontFamily: MONO, fontSize: 11, textTransform: "none", color: "text.secondary", borderColor: { xs: "transparent", sm: "divider" }, whiteSpace: "nowrap", "& .lbl": { display: { xs: "none", sm: "inline" } } } },
+        sx: { minWidth: 0, py: { xs: .5, sm: .25 }, px: { xs: .5, sm: .75 }, gap: .5, fontFamily: MONO, fontSize: 13, textTransform: "none", color: "text.secondary", borderColor: { xs: "transparent", sm: "divider" }, whiteSpace: "nowrap", "& .lbl": { display: { xs: "none", sm: "inline" } } } },
         h(Ico, { kind: "palette", size: 15 }), h(Box, { component: "span", className: "lbl" }, themeId), h(Box, { component: "span", className: "lbl" }, h(Ico, { kind: "down", size: 14 }))),
       h(Menu, { id: "theme-menu", anchorEl: anchor, open: !!anchor, onClose: close, anchorOrigin: { vertical: "bottom", horizontal: "right" }, transformOrigin: { vertical: "top", horizontal: "right" }, "data-gui-inspector-control": "true",
         slotProps: { list: { "aria-label": "Themes", dense: true }, paper: { sx: { width: 220, p: .5, mt: .5 } } } },
@@ -225,7 +225,7 @@
         // a brand at the far end sits before the author's own elements; the QR is the last thing in the bar
         end[0],
         h(TopSearch),
-        page.docs && h(Link, { href: page.docs, underline: "hover", sx: { fontFamily: MONO, fontSize: 12, color: "text.secondary", mx: { xs: 1, sm: 0 } } }, "Docs"),
+        page.docs && h(Link, { href: page.docs, underline: "hover", sx: { fontFamily: MONO, fontSize: 13, color: "text.secondary", mx: { xs: 1, sm: 0 } } }, "Docs"),
         page.github && h(Link, { href: page.github, underline: "none", target: "_blank", rel: "noopener", title: "GitHub · " + page.github.replace(/^https?:\/\/github\.com\//, ""), "aria-label": "GitHub", sx: { display: "inline-flex", lineHeight: 0, color: "text.secondary", "&:hover": { color: "text.primary" } } }, h(Ico, { kind: "github", size: 18 })),
         // theme, light/dark, inspector and grid live in the QR.me panel (QR settings); the bar keeps them only where
         // that panel is not available (a this.gui without CleakerMark)
@@ -254,7 +254,7 @@
   function BrandMark({ narrow }) {
     // GUI.SiteBrand draws the brand cell (its own link); the tab keeps the page's favicon, and the bar already says
     // .me's path, so the brand shows its logo and, on wide screens, where you are
-    const where = narrow ? null : h(Box, { component: "span", title: POSITION, "data-gui-node-id": "GUI.window.layout.marks.brand.where", sx: { fontFamily: MONO, fontSize: 12, color: "text.secondary", whiteSpace: "nowrap", display: { xs: "none", md: "inline" } } }, "@" + SITE);
+    const where = narrow ? null : h(Box, { component: "span", title: POSITION, "data-gui-node-id": "GUI.window.layout.marks.brand.where", sx: { fontFamily: MONO, fontSize: 13, color: "text.secondary", whiteSpace: "nowrap", display: { xs: "none", md: "inline" } } }, "@" + SITE);
     const mark = G.SiteBrand ? h(G.SiteBrand, { label: "neurons.me", logo: LOGO, href: "https://neurons-me.github.io/", showLabel: false, favicon: false, compact: true })
       : h(Link, { href: "https://neurons-me.github.io/", title: "neurons.me", underline: "none", sx: { display: "inline-flex", lineHeight: 0 } }, h("img", { src: LOGO, alt: "neurons.me", width: 28, height: 28, style: { display: "block", objectFit: "contain" } }));
     return h(Box, { "data-gui-node-id": "GUI.window.layout.marks.brand", title: POSITION, sx: { display: "inline-flex", alignItems: "center", gap: .5, flexShrink: 0, lineHeight: 0 } }, mark, where);
@@ -319,13 +319,13 @@
     const mono = { fontFamily: MONO, letterSpacing: ".02em" };
     return h(Box, { component: "section", sx: { textAlign: "center", pt: { xs: 1, sm: 2 }, pb: { xs: 4, sm: 6 }, mb: 2, borderBottom: 1, borderColor: "divider" } },
       h(MeOrbMark, { alt: ".me as a coordinate", big: "clamp(180px, 42vw, 280px)" }),
-      h(Box, { title: hash ? "ID Hash: " + hash : "ID Hash", sx: { ...mono, mt: 2, fontSize: ".78rem", color: "text.secondary" } }, hash ? hash.slice(0, 8) + "…" + hash.slice(-6) : "…"),
-      h(Link, { href: seedHref, title: seedTitle, underline: "always", sx: { ...mono, display: "inline-block", mt: .25, fontSize: ".72rem", color: "primary.main" } }, "keccak-256"),
+      h(Box, { title: hash ? "ID Hash: " + hash : "ID Hash", sx: { ...mono, mt: 2, fontSize: ".8125rem", color: "text.secondary" } }, hash ? hash.slice(0, 8) + "…" + hash.slice(-6) : "…"),
+      h(Link, { href: seedHref, title: seedTitle, underline: "always", sx: { ...mono, display: "inline-block", mt: .25, fontSize: ".8125rem", color: "primary.main" } }, "keccak-256"),
       h(Box, { component: "h1", sx: { fontSize: "clamp(2rem, 6vw, 2.8rem)", fontWeight: 800, letterSpacing: "-.02em", lineHeight: 1.15, mt: 3, mb: 1 } },
         "Hello, I am ", field(who, setWho, ".me", "Type your own name", "text", { fontWeight: 800, borderColor: "text.primary" })),
       h(Box, { sx: { fontSize: "1.15rem", color: "text.secondary", display: "flex", flexDirection: "column", alignItems: "center", gap: .75 } },
         field(secret, setSecret, "<secret>", "Secret — feeds the hash, stays local, never a URL", "password", {})),
-      tag ? h(Box, { sx: { ...mono, mt: 2.5, fontSize: ".7rem", textTransform: "uppercase", letterSpacing: ".08em", color: "text.secondary" } }, tag) : null,
+      tag ? h(Box, { sx: { ...mono, mt: 2.5, fontSize: ".8125rem", textTransform: "uppercase", letterSpacing: ".08em", color: "text.secondary" } }, tag) : null,
       cards && cards.length ? h(Box, { sx: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: { xs: 1, sm: 2 }, mt: 3, maxWidth: 560, mx: "auto" } }, cards.map((c) => h(GlyphCard, c))) : null);
   }
   // .me landing cards: a monochrome line glyph (inline SVG, currentColor, so it follows the theme and never shows tofu) + title
@@ -350,14 +350,14 @@
     "&:hover": { borderColor: "primary.main", textDecoration: "none" } };
   const T = (text, sx, props) => N("Typography", { ...(props || {}), sx }, [].concat(text));
   const title = (t) => T(t, { fontWeight: 600, fontSize: "1.02rem", lineHeight: 1.6, color: "text.primary" });
-  const desc = (t) => T(t, { color: "text.secondary", fontSize: ".9rem", lineHeight: 1.6, mt: .5 });
+  const desc = (t) => T(t, { color: "text.secondary", fontSize: ".8125rem", lineHeight: 1.6, mt: .5 });
   const media = (img) => N("Box", { component: "img", src: img.src, width: img.width, height: img.height, alt: img.alt,
-    sx: { display: "block", width: "100%", height: "auto", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: "10px", mb: 1.5, border: 1, borderColor: "divider" } });
+    sx: { display: "block", width: "100%", height: "auto", aspectRatio: "16 / 9", objectFit: "cover", borderRadius: "12px", mb: 1.5, border: 1, borderColor: "divider" } });
   const listMedia = (img) => N("Box", { component: "img", src: img.src, width: img.width, height: img.height, alt: img.alt,
-    sx: { display: "block", width: "100%", height: "auto", maxHeight: 160, objectFit: "cover", borderRadius: "10px", mb: 1.5, border: 1, borderColor: "divider" } });
-  const code = (c) => N("Box", { component: "code", sx: (t) => ({ display: "block", mt: 1.25, px: 1.25, py: 1, borderRadius: "8px", fontFamily: MONO, fontSize: ".68rem", lineHeight: 1.6,
+    sx: { display: "block", width: "100%", height: "auto", maxHeight: 160, objectFit: "cover", borderRadius: "12px", mb: 1.5, border: 1, borderColor: "divider" } });
+  const code = (c) => N("Box", { component: "code", sx: (t) => ({ display: "block", mt: 1.25, px: 1.25, py: 1, borderRadius: "8px", fontFamily: MONO, fontSize: ".8125rem", lineHeight: 1.6,
     color: "primary.main", bgcolor: `color-mix(in srgb, ${t.palette.primary.main} 7%, transparent)`, border: 1, borderColor: `color-mix(in srgb, ${t.palette.primary.main} 20%, transparent)`, whiteSpace: "pre", overflowX: "auto" }) }, [c]);
-  const tag = (t) => T(t, { display: "inline-block", mt: "auto", pt: 1.25, fontSize: ".72rem", letterSpacing: ".06em", textTransform: "uppercase", color: "primary.main", lineHeight: 1.6 }, { component: "span" });
+  const tag = (t) => T(t, { display: "inline-block", mt: "auto", pt: 1.25, fontSize: ".8125rem", letterSpacing: ".06em", textTransform: "uppercase", color: "primary.main", lineHeight: 1.6 }, { component: "span" });
 
   const demoCard = (it) => N("Card", { component: "a", href: it.href, variant: "outlined", sx: { ...cardSx, display: "flex", flexDirection: "column", p: "12px 12px 16px" } }, [
     it.img && media(it.img), title(it.title), it.desc && desc(it.desc), it.code && code(it.code), it.tag && tag(it.tag)].filter(Boolean));
@@ -366,16 +366,16 @@
   const mlsCard = (m) => N("Card", { variant: "outlined", sx: { borderRadius: "14px", bgcolor: "background.paper", p: "16px 20px", mt: "18px" } }, [
     N("Box", { sx: { display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 2 } }, [
       N("Link", { href: m.href, underline: "hover", sx: { fontWeight: 600, fontSize: "1.02rem", color: "text.primary" } }, [m.title]),
-      m.meta && T(m.meta, { color: "text.secondary", fontSize: ".82rem", whiteSpace: "nowrap" }, { component: "span" })].filter(Boolean)),
+      m.meta && T(m.meta, { color: "text.secondary", fontSize: ".8125rem", whiteSpace: "nowrap" }, { component: "span" })].filter(Boolean)),
     m.desc && desc(m.desc),
     m.links.length ? N("Box", { sx: { display: "flex", flexWrap: "wrap", gap: 1, mt: 1.5 } }, m.links.map((l) => N("Chip", { label: l.text, component: "a", href: l.href, clickable: true, variant: "outlined", size: "small",
-      sx: { fontSize: ".82rem", color: "primary.main", borderColor: "divider", "&:hover": { borderColor: "primary.main" } } }))) : null,
+      sx: { fontSize: ".8125rem", color: "primary.main", borderColor: "divider", "&:hover": { borderColor: "primary.main" } } }))) : null,
   ].filter(Boolean));
   const gridSx = (kind) => kind === "list" ? { display: "flex", flexDirection: "column", gap: "10px" }
     : { display: "grid", gridTemplateColumns: "1fr", gap: kind === "demo" ? "14px" : "10px", [WIDE]: { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" } };
   const section = (s) => N("Box", { component: "section", sx: { py: 4, borderTop: 1, borderColor: "divider" } }, [
     s.title ? T(s.title, { fontSize: "clamp(1.6rem, 4vw, 2.2rem)", lineHeight: 1.1, letterSpacing: "-.02em", fontWeight: 800, m: 0, mb: "18px" }, { component: "h2" })
-      : T(s.label, { fontSize: ".78rem", textTransform: "uppercase", letterSpacing: ".08em", color: "text.secondary", m: 0, mb: "18px" }, { component: "p" }),
+      : T(s.label, { fontSize: ".8125rem", textTransform: "uppercase", letterSpacing: ".08em", color: "text.secondary", m: 0, mb: "18px" }, { component: "p" }),
     s.lede && T(s.lede, { color: "text.secondary", fontSize: ".95rem", lineHeight: 1.6, m: 0, mb: "6px" }, { component: "p" }),
     s.live ? N(s.live, s.props || {}) : s.mls ? N("Box", {}, s.mls.map(mlsCard)) : N("Box", { sx: gridSx(s.kind) }, s.items.map(s.kind === "demo" ? demoCard : docCard(s.kind))),
   ].filter(Boolean));
@@ -391,15 +391,15 @@
       // optional brand logomark (<svg class="card-logo">) kept as-is, monochrome via currentColor, above the title
       c.logo && N("ModeHtml", { html: c.logo, sx: { color: "text.primary", lineHeight: 0, mb: .75, "& svg": { display: "block", width: 22, height: 22 } } }),
       T(c.title, { fontSize: "1.1rem", fontWeight: 800, lineHeight: 1.2, color: "text.primary" }),
-      c.desc && T(c.desc, { fontSize: ".875rem", color: "text.secondary", lineHeight: 1.5 }),
-      c.path && T(c.path, { fontFamily: MONO, fontSize: ".75rem", color: "primary.main", overflowWrap: "anywhere" }),
+      c.desc && T(c.desc, { fontSize: ".8125rem", color: "text.secondary", lineHeight: 1.5 }),
+      c.path && T(c.path, { fontFamily: MONO, fontSize: ".8125rem", color: "primary.main", overflowWrap: "anywhere" }),
     ].filter(Boolean)),
   ]);
   // a plain card with an href (<a class="card card-plain">) links to it; its .card-path shows as a small mono line
   const plainCard = (c) => N("Card", { variant: "outlined", ...(c.href ? { component: "a", href: c.href } : {}), sx: { ...cardSx, borderRadius: "12px", p: 2.25, display: "flex", flexDirection: "column", gap: .75, textDecoration: "none", ...(c.href ? { "&:hover": { borderColor: "primary.main" } } : {}) } }, [
     T(c.title, { fontSize: "1rem", fontWeight: 800, color: "text.primary" }),
-    c.desc && T(c.desc, { fontSize: ".85rem", color: "text.secondary", lineHeight: 1.5 }),
-    c.path && T(c.path, { fontFamily: MONO, fontSize: ".72rem", color: "text.secondary", mt: "auto" }),
+    c.desc && T(c.desc, { fontSize: ".8125rem", color: "text.secondary", lineHeight: 1.5 }),
+    c.path && T(c.path, { fontFamily: MONO, fontSize: ".8125rem", color: "text.secondary", mt: "auto" }),
   ].filter(Boolean));
   // .core-flow: steps 1-4 with arrows, then a divider and a dashed card; column on narrow screens (arrows turn down)
   const flowSx = { display: "flex", alignItems: "stretch", gap: 1.25, mb: 6,
@@ -407,10 +407,10 @@
     "& .core-adapters": { borderStyle: "dashed" },
     "& .card-content": { display: "flex", flexDirection: "column", gap: .75 },
     "& .core-ico": { color: "primary.main", display: "block", mb: .5 },
-    "& .core-num": { position: "absolute", top: 10, right: 12, fontFamily: MONO, fontSize: ".75rem", fontWeight: 700, color: "primary.main", opacity: .7 },
+    "& .core-num": { position: "absolute", top: 10, right: 12, fontFamily: MONO, fontSize: ".8125rem", fontWeight: 700, color: "primary.main", opacity: .7 },
     "& .card-title": { fontSize: "1rem", fontWeight: 800, color: "text.primary" },
-    "& .card-desc": { fontSize: ".85rem", color: "text.secondary", lineHeight: 1.45 },
-    "& .card-path": { fontFamily: MONO, fontSize: ".72rem", color: "text.secondary", mt: "auto", pt: .5, overflowWrap: "anywhere" },
+    "& .card-desc": { fontSize: ".8125rem", color: "text.secondary", lineHeight: 1.45 },
+    "& .card-path": { fontFamily: MONO, fontSize: ".8125rem", color: "text.secondary", mt: "auto", pt: .5, overflowWrap: "anywhere" },
     "& .card-path a": { color: "primary.main", textDecoration: "none", "&:hover": { textDecoration: "underline" } },
     "& .core-arrow": { alignSelf: "center", color: "primary.main", opacity: .55, flex: "0 0 auto", fontSize: "1.1rem" },
     "& .core-sep": { flex: "0 0 1px", bgcolor: "divider", mx: 1 },
@@ -418,13 +418,13 @@
   const indexSpec = () => N("Box", { sx: { minHeight: "100vh", bgcolor: "background.default", color: "text.primary" } }, [
     N("LandingTopBar", {}),
     N("Box", { component: "main", sx: { maxWidth: 960, mx: "auto", px: 4, pt: 6, pb: 10, "@media (max-width:480px)": { px: 2.5, pt: 4 } } }, [
-      page.kicker && T(page.kicker, { fontSize: ".75rem", fontWeight: 600, letterSpacing: ".18em", textTransform: "uppercase", color: "text.secondary", mb: 1.5 }, { component: "p" }),
+      page.kicker && T(page.kicker, { fontSize: ".8125rem", fontWeight: 600, letterSpacing: ".18em", textTransform: "uppercase", color: "text.secondary", mb: 1.5 }, { component: "p" }),
       page.h1 && T(page.h1, page.h1Hidden ? { position: "absolute", width: "1px", height: "1px", overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" } : { fontSize: "2.75rem", fontWeight: 800, letterSpacing: "-.02em", lineHeight: 1.1, mb: 1.5 }, { component: "h1" }),
       page.subtitle && T(page.subtitle, { fontSize: "1.05rem", color: "text.secondary", mb: 6, maxWidth: 560 }, { component: "p" }),
       page.hero && page.hero.live && N("Box", { sx: { mb: 6 } }, N(page.hero.live, page.hero.props)),
       page.hero && !page.hero.live && N("Box", { component: "figure", sx: { m: 0, mb: 6 } }, [
         N("Box", { component: "img", src: page.hero.src, alt: page.hero.alt, sx: { width: "100%", height: "auto", display: "block", borderRadius: "12px", border: 1, borderColor: "divider" } }),
-        page.hero.caption && T(page.hero.caption, { fontFamily: MONO, fontSize: ".85rem", color: "text.secondary", mt: 1.5 }, { component: "figcaption" }),
+        page.hero.caption && T(page.hero.caption, { fontFamily: MONO, fontSize: ".8125rem", color: "text.secondary", mt: 1.5 }, { component: "figcaption" }),
       ].filter(Boolean)),
       ...page.groups.flatMap((g) => [
         g.title && T(g.title, { fontSize: "1.25rem", fontWeight: 800, mb: 2 }, { component: "h2" }),
@@ -432,7 +432,7 @@
       ].filter(Boolean)),
       page.quote && N("Box", { component: "figure", sx: { m: 0, mt: 4, pt: 5, borderTop: 1, borderColor: "divider", textAlign: "center" } }, [
         T("\u201c" + page.quote.text + "\u201d", { fontFamily: MONO, fontSize: ".95rem", lineHeight: 1.7, color: "text.secondary", maxWidth: 640, mx: "auto", mb: 1.5 }, { component: "blockquote" }),
-        N("Typography", { component: "figcaption", sx: { fontFamily: MONO, fontSize: ".8rem", color: "text.disabled" } }, ["\u2014 ", page.quote.href ? N("Box", { component: "a", href: page.quote.href, sx: { color: "inherit", textDecoration: "none", "&:hover": { color: "primary.main" } } }, [page.quote.who]) : page.quote.who]),
+        N("Typography", { component: "figcaption", sx: { fontFamily: MONO, fontSize: ".8125rem", color: "text.disabled" } }, ["\u2014 ", page.quote.href ? N("Box", { component: "a", href: page.quote.href, sx: { color: "inherit", textDecoration: "none", "&:hover": { color: "primary.main" } } }, [page.quote.who]) : page.quote.who]),
       ]),
     ].filter(Boolean)),
   ]);
@@ -442,18 +442,18 @@
     (c.img || c.svg) && N("DocsCover", { card: i }),
     N("Box", { sx: { display: "flex", flexDirection: "column", gap: 1.25, p: 2.5 } }, [
       T(c.title, { fontSize: "1rem", fontWeight: 700, lineHeight: 1.3, color: "text.primary" }),
-      T(c.desc, { fontSize: ".875rem", color: "text.secondary", lineHeight: 1.55 }),
+      T(c.desc, { fontSize: ".8125rem", color: "text.secondary", lineHeight: 1.55 }),
     ]),
   ].filter(Boolean));
   const docsSpec = () => N("Box", { sx: { minHeight: "100vh", bgcolor: "background.default", color: "text.primary" } }, [
     N("LandingTopBar", {}),
     N("Box", { component: "main", sx: { maxWidth: 960, mx: "auto", px: 4, pt: 6, pb: 4, "@media (max-width:480px)": { px: 2.5, pt: 4 } } }, [
-      T(page.kicker, { fontSize: ".75rem", fontWeight: 600, letterSpacing: ".18em", textTransform: "uppercase", color: "text.secondary", mb: 1.5 }, { component: "p" }),
+      T(page.kicker, { fontSize: ".8125rem", fontWeight: 600, letterSpacing: ".18em", textTransform: "uppercase", color: "text.secondary", mb: 1.5 }, { component: "p" }),
       T([page.mark && N("MeOrbMark", { src: page.mark.src, alt: page.mark.alt }), " " + page.h1].filter(Boolean),
         { fontSize: "2.75rem", fontWeight: 800, letterSpacing: "-.02em", lineHeight: 1.1, mb: 1.5, "@media (max-width:480px)": { fontSize: "2.2rem" } }, { component: "h1" }),
       T(page.subtitle, { fontSize: "1.05rem", color: "text.secondary", mb: 6, maxWidth: 560 }, { component: "p" }),
       page.langs.length && N("Box", { component: "nav", "aria-label": "Languages", sx: { display: "flex", flexWrap: "wrap", gap: 1, mb: 5 } }, page.langs.map((l) => N("Chip", { label: l.text, component: "a", href: l.href, clickable: true, variant: "outlined",
-        sx: { fontSize: ".8rem", fontWeight: 600, borderColor: "divider", "&:hover": { borderColor: "primary.main" } } }))),
+        sx: { fontSize: ".8125rem", fontWeight: 600, borderColor: "divider", "&:hover": { borderColor: "primary.main" } } }))),
       N("Box", { sx: { display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "20px", "@media (max-width:720px)": { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }, "@media (max-width:480px)": { gridTemplateColumns: "minmax(0, 1fr)" } } }, page.cards.map(docsCard)),
     ].filter(Boolean)),
     page.footer && N("Box", { component: "footer", sx: { mt: 8, py: 5, textAlign: "center", borderTop: 1, borderColor: "divider" } }, [
@@ -465,7 +465,7 @@
   const SYN = window.MeSyntax;
   function MeCodeBlock({ code, lang, narrow, "data-gui-node-id": id }) {
     const me = SYN && /^(ts|js|javascript|typescript|me)$/.test(lang || "");
-    return h(Box, { component: "pre", "data-gui-node-id": id, className: me ? "me-code" : undefined, "data-doc-input-width": narrow ? "" : undefined, sx: (t) => ({ m: 0, mb: 2.5, px: 2, py: 1.5, borderRadius: "10px", overflowX: "auto", fontFamily: MONO, fontSize: { xs: 12, sm: 13 }, lineHeight: me ? 1.6 : 1.25,
+    return h(Box, { component: "pre", "data-gui-node-id": id, className: me ? "me-code" : undefined, "data-doc-input-width": narrow ? "" : undefined, sx: (t) => ({ m: 0, mb: 2.5, px: 2, py: 1.5, borderRadius: "12px", overflowX: "auto", fontFamily: MONO, fontSize: 13, lineHeight: me ? 1.6 : 1.25,
         bgcolor: `color-mix(in srgb, ${t.palette.text.primary} 4%, ${t.palette.background.paper})`, border: 1, borderColor: "divider", color: "text.primary",
         ...(narrow ? { maxWidth: 520, width: "100%", boxSizing: "border-box" } : {}) }) },
       h("code", { style: { fontFamily: "inherit", whiteSpace: "pre" } }, ...(me ? SYN.render(h, code) : [code])));
@@ -605,14 +605,14 @@
       const over = r.right - (vw - 16), under = 16 - r.left;
       if (over > 0) setDx((d) => d - over); else if (under > 0) setDx((d) => d + under);
     }, [show]);
-    return h(Box, { component: "p", ref, "data-gui-node-id": id, className: "doc-kernel-badge", sx: { position: "relative", m: 0, mb: 2, fontSize: ".95rem", lineHeight: 1.7, color: "text.secondary", "& strong": { color: "text.primary" }, ...linkSx } },
+    return h(Box, { component: "p", ref, "data-gui-node-id": id, className: "doc-kernel-badge", sx: { position: "relative", m: 0, mb: 2, fontSize: ".8125rem", lineHeight: 1.6, color: "text.secondary", "& strong": { color: "text.primary" }, ...linkSx } },
       h(Box, { component: "span", dangerouslySetInnerHTML: { __html: html } }),
       tip && h(Box, { component: "span", sx: { display: "inline-block", position: "relative" }, onMouseEnter: () => setOpen(true), onMouseLeave: () => setOpen(false) },
         h(Box, { component: "button", type: "button", "aria-label": label, "aria-expanded": show, "aria-describedby": show ? "doc-kernel-tip" : undefined,
           onClick: () => setPin((v) => !v), onFocus: () => setOpen(true), onBlur: () => { setOpen(false); },
-          sx: { ml: .75, p: "0 2px", border: 0, background: "none", cursor: "pointer", color: "primary.main", fontSize: "1rem", lineHeight: 1, verticalAlign: "baseline", borderRadius: "4px", "&:focus-visible": { outline: "2px solid", outlineColor: "primary.main" } } }, "ⓘ"),
+          sx: { ml: .75, p: "0 2px", border: 0, background: "none", cursor: "pointer", color: "primary.main", fontSize: "1rem", lineHeight: 1, verticalAlign: "baseline", borderRadius: "8px", "&:focus-visible": { outline: "2px solid", outlineColor: "primary.main" } } }, "ⓘ"),
         show && h(Box, { ref: tipRef, id: "doc-kernel-tip", role: "tooltip", style: { transform: `translateX(${dx}px)` }, sx: { position: "absolute", zIndex: 20, top: "calc(100% + 6px)", left: "-12px", width: "max-content", maxWidth: "min(520px, calc(100vw - 32px))",
-            p: 1.5, borderRadius: "10px", border: 1, borderColor: "divider", bgcolor: "background.paper", boxShadow: 6, fontSize: ".84rem", lineHeight: 1.6, color: "text.secondary", whiteSpace: "normal",
+            p: 1.5, borderRadius: "12px", border: 1, borderColor: "divider", bgcolor: "background.paper", boxShadow: 6, fontSize: ".8125rem", lineHeight: 1.6, color: "text.secondary", whiteSpace: "normal",
             "& code": { fontFamily: MONO, fontSize: ".9em" }, "& p": { m: 0 }, ...linkSx },
           dangerouslySetInnerHTML: { __html: tip } })));
   }
@@ -635,29 +635,29 @@
     if (n.dataset && n.dataset.live && window.LandingLive && window.LandingLive[n.dataset.live]) return N(n.dataset.live, { ...n.dataset, text: n.textContent });
     // Inline code that is .me code (starts with me. / me( / me[) goes through the .me highlighter too.
     // a bare operator in prose (`@`, `_`, `->`, `=`, `[i]` …) is drawn as the operator token it is in code
-    if (t === "code" && SYN && BARE_OP.test(n.textContent)) return N("Box", { component: "code", className: "me-code", sx: { fontFamily: MONO, fontSize: ".86em", px: .5, py: .125, borderRadius: "4px", bgcolor: "action.hover", whiteSpace: "nowrap" } },
+    if (t === "code" && SYN && BARE_OP.test(n.textContent)) return N("Box", { component: "code", className: "me-code", sx: { fontFamily: MONO, fontSize: ".8125rem", px: .5, py: .125, borderRadius: "8px", bgcolor: "action.hover", whiteSpace: "nowrap" } },
       [N("Box", { component: "span", className: "mes-op" }, [n.textContent])]);
     if (t === "code") { const tx = n.textContent, isMe = SYN && (isMeCode(tx) || SEL_OR_VALUE.test(tx) || /^ME\.[\p{L}_$][\p{L}\p{N}_$]*$/u.test(tx) || (meTable && /^[\p{L}_$][\p{L}\p{N}_$]*(\.[\p{L}\p{N}_$]+|\[\d+\])+$/u.test(tx)));
-      return N("Box", { component: "code", className: isMe ? "me-code" : undefined, sx: { fontFamily: MONO, fontSize: ".86em", px: .5, py: .125, borderRadius: "4px", bgcolor: "action.hover", color: "text.primary", overflowWrap: "anywhere" } }, isMe ? SYN.render(h, tx) : [tx]); }
+      return N("Box", { component: "code", className: isMe ? "me-code" : undefined, sx: { fontFamily: MONO, fontSize: ".8125rem", px: .5, py: .125, borderRadius: "8px", bgcolor: "action.hover", color: "text.primary", overflowWrap: "anywhere" } }, isMe ? SYN.render(h, tx) : [tx]); }
     if (t === "strong" || t === "b") return N("Box", { component: "strong", sx: { fontWeight: 700, color: "text.primary" } }, inl(n));
     if (t === "em" || t === "i") return N("Box", { component: "em" }, inl(n));
     if (t === "br") return N("Box", { component: "br" });
     // <kbd>: a control named in the prose ("press <kbd>▶ Run</kbd>"), drawn like the .me-run button (assets/me-run/me-run.js)
-    if (t === "kbd") return N("Box", { component: "kbd", sx: { display: "inline-block", fontFamily: MONO, fontSize: 11, fontWeight: 600, lineHeight: 1, px: "9px", py: "5px", borderRadius: "6px", whiteSpace: "nowrap", verticalAlign: "middle",
+    if (t === "kbd") return N("Box", { component: "kbd", sx: { display: "inline-block", fontFamily: MONO, fontSize: 13, fontWeight: 600, lineHeight: 1, px: "9px", py: "5px", borderRadius: "6px", whiteSpace: "nowrap", verticalAlign: "middle",
       color: "primary.main", bgcolor: "background.paper", border: "1px solid color-mix(in srgb, var(--mui-palette-primary-main, #58a6ff) 45%, transparent)" } }, inl(n));
     // Images (and <picture> with its dark/light sources) keep their own markup.
     if (t === "img" || t === "picture") return N("ModeHtml", { inline: true, html: n.outerHTML, sx: { display: "inline-block", maxWidth: "100%", "& img": { maxWidth: "100%", height: "auto", verticalAlign: "middle" } } });
     return N("Box", { component: "span" }, inl(n));
   }).filter((x) => x != null && x !== "");
-  const cellSx = { textAlign: "left", verticalAlign: "top", px: 1.25, py: .75, borderBottom: 1, borderColor: "divider", fontSize: ".9rem", lineHeight: 1.5 };
+  const cellSx = { textAlign: "left", verticalAlign: "top", px: 1.25, py: .75, borderBottom: 1, borderColor: "divider", fontSize: ".8125rem", lineHeight: 1.5 };
   // in a table that already shows .me code, bare paths in code cells (profile.name, users.ana) are .me paths too
   let meTable = false;
   const tableNode = (el) => { meTable = !!SYN && [...el.querySelectorAll("code")].some((c) => isMeCode(c.textContent)); try { return tableNode0(el); } finally { meTable = false; } };
-  const tableNode0 = (el) => N("Box", { sx: { overflowX: "auto", mb: 2.5, border: 1, borderColor: "divider", borderRadius: "10px" } }, [
+  const tableNode0 = (el) => N("Box", { sx: { overflowX: "auto", mb: 2.5, border: 1, borderColor: "divider", borderRadius: "12px" } }, [
     N("Box", { component: "table", sx: { width: "100%", borderCollapse: "collapse", "& tr:last-of-type > td": { borderBottom: 0 } } },
       [...el.children].map((sec) => N("Box", { component: tagOf(sec) }, [...sec.children].map((tr) => N("Box", { component: "tr" }, [...tr.children].map((c) => {
         const al = c.getAttribute("style") && /right/.test(c.getAttribute("style")) ? "right" : "left";
-        return N("Box", { component: tagOf(c), sx: { ...cellSx, textAlign: al, ...(tagOf(c) === "th" ? { fontWeight: 700, color: "text.secondary", fontSize: ".78rem", textTransform: "uppercase", letterSpacing: ".04em", whiteSpace: "nowrap", bgcolor: "action.hover" } : {}) } }, inl(c));
+        return N("Box", { component: tagOf(c), sx: { ...cellSx, textAlign: al, ...(tagOf(c) === "th" ? { fontWeight: 700, color: "text.secondary", fontSize: ".8125rem", textTransform: "uppercase", letterSpacing: ".04em", whiteSpace: "nowrap", bgcolor: "action.hover" } : {}) } }, inl(c));
       })))))),
   ]);
   const docCards = (el, compact = el.classList.contains("doc-related")) => N("Box", { sx: { display: "grid", gridTemplateColumns: compact ? "repeat(4, minmax(0, 1fr))" : "repeat(3, minmax(0, 1fr))", gap: compact ? "12px" : "16px", mb: 3, "@media (max-width:860px)": { gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }, "@media (max-width:520px)": { gridTemplateColumns: compact ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)" } } },
@@ -667,15 +667,15 @@
           transition: "border-color .14s, box-shadow .14s, transform .14s", "&:hover": { borderColor: "primary.main", boxShadow: 3, transform: "translateY(-1px)", textDecoration: "none" } } }, [
         svg ? N("DocCardCover", { svg: svg.outerHTML, compact, alt: svg.getAttribute("aria-label") }) : img && N("DocCardCover", { src: img.getAttribute("src"), alt: img.getAttribute("alt"), compact }),
         N("Box", { sx: { display: "flex", flexDirection: "column", gap: compact ? .5 : .75, p: compact ? 1.5 : 2 } }, [
-          kind && T(txt(kind), { fontSize: ".7rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "primary.main" }),
-          T(txt(a.querySelector(".card-title")), { fontSize: compact ? ".92rem" : "1rem", fontWeight: 700, lineHeight: 1.3, color: "text.primary" }),
-          a.querySelector(".card-desc") && T(inl(a.querySelector(".card-desc")), { fontSize: compact ? ".8rem" : ".86rem", color: "text.secondary", lineHeight: 1.5 }),
+          kind && T(txt(kind), { fontSize: ".8125rem", fontWeight: 700, letterSpacing: ".1em", textTransform: "uppercase", color: "primary.main" }),
+          T(txt(a.querySelector(".card-title")), { fontSize: "1rem", fontWeight: 700, lineHeight: 1.3, color: "text.primary" }),
+          a.querySelector(".card-desc") && T(inl(a.querySelector(".card-desc")), { fontSize: ".8125rem", color: "text.secondary", lineHeight: 1.5 }),
         ].filter(Boolean)),
       ].filter(Boolean));
     }));
-  const H = { h1: { fontSize: "clamp(2.2rem, 6vw, 3rem)", fontWeight: 800, letterSpacing: "-.02em", lineHeight: 1.1, mt: 0, mb: 2 },
-    h2: { fontSize: "clamp(1.4rem, 3.6vw, 1.75rem)", fontWeight: 800, letterSpacing: "-.01em", lineHeight: 1.2, mt: 5, mb: 1.5 },
-    h3: { fontSize: "1.15rem", fontWeight: 700, lineHeight: 1.3, mt: 3.5, mb: 1 }, h4: { fontSize: "1rem", fontWeight: 700, mt: 3, mb: 1 } };
+  const H = { h1: { fontSize: "clamp(2.2rem, 6vw, 2.625rem)", fontWeight: 800, letterSpacing: "-.02em", lineHeight: 1.1, mt: 0, mb: 2 },
+    h2: { fontSize: "1.625rem", fontWeight: 800, letterSpacing: "-.01em", lineHeight: 1.25, mt: "55px", mb: 1.5 },
+    h3: { fontSize: "1.25rem", fontWeight: 700, lineHeight: 1.3, mt: "34px", mb: 1 }, h4: { fontSize: "1rem", fontWeight: 700, mt: 3, mb: 1 } };
   let runN = 0;
   const landing = docPage && page.body && page.body.querySelector(".me-landing-hero");
   const blocks = (el) => [...el.children].map((b) => {
@@ -696,11 +696,11 @@
         return N("Card", { component: "a", href: a.getAttribute("href"), variant: "outlined", sx: { display: "flex", flexDirection: "column", gap: .75, p: 2, borderRadius: "12px", textDecoration: "none",
             transition: "border-color .14s, box-shadow .14s, transform .14s", "&:hover": { borderColor: "primary.main", boxShadow: 3, transform: "translateY(-1px)", textDecoration: "none" } } }, [
           T(txt(a.querySelector(".card-title")), { fontSize: "1rem", fontWeight: 700, lineHeight: 1.3, color: "text.primary" }),
-          T(txt(a.querySelector(".card-desc")), { fontSize: ".86rem", color: "text.secondary", lineHeight: 1.5 }),
-          N("Box", { component: "code", className: "me-code", sx: { mt: "auto", display: "block", fontFamily: MONO, fontSize: ".76rem", lineHeight: 1.55, p: 1, borderRadius: "8px", bgcolor: "action.hover", color: "text.primary", overflowX: "auto", whiteSpace: "pre" } },
+          T(txt(a.querySelector(".card-desc")), { fontSize: ".8125rem", color: "text.secondary", lineHeight: 1.5 }),
+          N("Box", { component: "code", className: "me-code", sx: { mt: "auto", display: "block", fontFamily: MONO, fontSize: ".8125rem", lineHeight: 1.55, p: 1, borderRadius: "8px", bgcolor: "action.hover", color: "text.primary", overflowX: "auto", whiteSpace: "pre" } },
             window.MeSyntax ? window.MeSyntax.render(h, c) : [c]),
         ]); }));
-    if (b.classList.contains("me-demo-all")) return T(inl(b), { fontSize: ".9rem", mb: 4, textAlign: "center", "& a": { fontWeight: 700 } }, { component: "p" });
+    if (b.classList.contains("me-demo-all")) return T(inl(b), { fontSize: ".8125rem", mb: 4, textAlign: "center", "& a": { fontWeight: 700 } }, { component: "p" });
     // {: .doc-info}: the same ⓘ line, about a demo on the page (placed beside it) instead of the kernel
     const badge = (x) => x && (x.classList.contains("doc-kernel") || x.classList.contains("doc-info"));
     if (t === "p" && badge(b)) { const more = b.nextElementSibling && b.nextElementSibling.classList.contains("doc-kernel-more") ? b.nextElementSibling : null;
@@ -709,7 +709,7 @@
     if (H[t]) return T(inl(b), { ...H[t], scrollMarginTop: "64px" }, { component: t, id: b.id || undefined });
     // a formula paragraph marked {: .doc-expr}: monospace lines, no prose styling
     if (t === "p" && b.classList.contains("doc-expr")) return T(inl(b), { fontFamily: MONO, fontSize: { xs: ".8rem", sm: ".9rem" }, lineHeight: 2, color: "text.primary", mb: 2, overflowWrap: "anywhere" }, { component: "p", className: "doc-expr" });
-    if (t === "p") return T(inl(b), { fontSize: "1rem", lineHeight: 1.7, color: "text.primary", mb: 2 }, { component: "p" });
+    if (t === "p") return T(inl(b), { fontSize: "1rem", lineHeight: 1.6, color: "text.primary", mb: 2 }, { component: "p" });
     if (t === "blockquote") return N("Box", { component: "blockquote", sx: { m: 0, mb: 2.5, pl: 2, py: .25, borderLeft: 3, borderColor: "primary.main", color: "text.secondary", "& p": { mb: 0, color: "text.secondary" } } }, blocks(b));
     if (t === "ul" || t === "ol") return N("Box", { component: t, sx: { pl: 3, mt: 0, mb: 2.5, "& > li": { mb: .75, lineHeight: 1.65 }, "& > li p": { mb: .5 } } },
       [...b.children].map((li) => N("Box", { component: "li" }, li.querySelector(":scope > p, :scope > ul, :scope > ol, :scope > div") ? blocks(li) : inl(li))));
@@ -725,16 +725,16 @@
       return N("MeCodeBlock", { code, lang, narrow });
     }
     if (b.classList.contains("doc-cards")) return docCards(b);
-    if (b.classList.contains("doc-svg")) return N("Box", { component: "figure", className: "doc-svg", sx: { m: 0, mb: 2.5, color: "text.primary", overflowX: b.getAttribute("data-min") ? "auto" : undefined, "& svg": { display: "block", width: "100%", height: "auto", maxWidth: b.getAttribute("data-max") || "100%", minWidth: b.getAttribute("data-min") || 0 }, "& figure": { m: 0 }, "& figcaption": { fontSize: ".82rem", color: "text.secondary", mt: .75, lineHeight: 1.5 } }, dangerouslySetInnerHTML: { __html: b.innerHTML } });
+    if (b.classList.contains("doc-svg")) return N("Box", { component: "figure", className: "doc-svg", sx: { m: 0, mb: 2.5, color: "text.primary", overflowX: b.getAttribute("data-min") ? "auto" : undefined, "& svg": { display: "block", width: "100%", height: "auto", maxWidth: b.getAttribute("data-max") || "100%", minWidth: b.getAttribute("data-min") || 0 }, "& figure": { m: 0 }, "& figcaption": { fontSize: ".8125rem", color: "text.secondary", mt: .75, lineHeight: 1.5 } }, dangerouslySetInnerHTML: { __html: b.innerHTML } });
     if (b.classList.contains("kernel-timeline") && window.KernelTimeline) return N("KernelTimeline", { src: b.getAttribute("data-src") });
     if (b.classList.contains("audience-venn") && window.AudienceVenn) return N("AudienceVenn", { compact: b.classList.contains("compact") });
     // the .me landing's intro views (index.md: <section class="me-intro">): a compact card per README section, heading,
     // one or two lines, a live embed (Run block / AudienceVenn) and a "Read more →" link (p.me-intro-more) to its full page
     if (b.classList.contains("me-intro-grid")) return N("Box", { component: "div", sx: { display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "14px", mt: 2, mb: 3, "@media (max-width:860px)": { gridTemplateColumns: "minmax(0, 1fr)" } } }, blocks(b));
     if (b.classList.contains("me-intro")) return N("Card", { component: "section", variant: "outlined", sx: { ...cardSx, p: 2, pb: 1.25, borderRadius: "12px", minWidth: 0, display: "flex", flexDirection: "column", gridColumn: b.classList.contains("wide") ? "1 / -1" : undefined,
-        "& h2, & h3": { mt: 0, mb: .75, fontSize: "1.05rem", fontWeight: 800, lineHeight: 1.3 }, "& p": { fontSize: ".9rem", lineHeight: 1.6, mb: 1.25, color: "text.secondary" } } },
+        "& h2, & h3": { mt: 0, mb: .75, fontSize: "1.05rem", fontWeight: 800, lineHeight: 1.3 }, "& p": { fontSize: ".8125rem", lineHeight: 1.6, mb: 1.25, color: "text.secondary" } } },
       [...b.children].map((c) => c.classList.contains("me-intro-more")
-        ? N("Box", { sx: { mt: "auto", pt: .25, textAlign: "right", fontSize: ".86rem", fontWeight: 700, "& a": { fontWeight: 700 } } }, inl(c))
+        ? N("Box", { sx: { mt: "auto", pt: .25, textAlign: "right", fontSize: ".8125rem", fontWeight: 700, "& a": { fontWeight: 700 } } }, inl(c))
         : blocks({ children: [c] })[0]).filter(Boolean));
     if (b.classList.contains("social-graph-live") && window.SocialGraphLive) return N("SocialGraphLive", {});
     // a <div data-live="Name"> in a doc page: a component a page script put on window.LandingLive (e.g. LLMS/Meta/meta-demo.js)
@@ -749,11 +749,11 @@
       return N("Box", { component: "section", sx: (th) => ({ mt: 4, mb: 3, pl: { xs: 2, sm: 2.5 }, pr: { xs: 1.5, sm: 2 }, pt: 1.75, pb: .5, borderLeft: "3px solid", borderColor: "primary.main", borderRadius: "0 10px 10px 0",
           bgcolor: `color-mix(in srgb, ${th.palette.primary.main} 5%, transparent)`, "& > p:last-child": { mb: 1.5 } }) }, [
         N("Box", { component: hd.tagName.toLowerCase(), id: hd.id || undefined, sx: { m: 0, mb: 1.5, scrollMarginTop: "64px" } }, [
-          m[1] && N("Box", { component: "span", sx: { display: "block", fontFamily: MONO, fontSize: ".72rem", fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: "primary.main", mb: .25 } }, ["Axiom " + m[1]]),
+          m[1] && N("Box", { component: "span", sx: { display: "block", fontFamily: MONO, fontSize: ".8125rem", fontWeight: 700, letterSpacing: ".08em", textTransform: "uppercase", color: "primary.main", mb: .25 } }, ["Axiom " + m[1]]),
           N("Box", { component: "span", sx: { display: "block", fontSize: "clamp(1.3rem, 3.2vw, 1.6rem)", fontWeight: 800, letterSpacing: "-.01em", lineHeight: 1.2, color: "text.primary" } }, [m[2]]),
         ].filter(Boolean)),
         ...[...b.children].filter((c) => c !== hd).map((c) => c.classList.contains("doc-axiom-test")
-          ? T(inl(c), { fontSize: ".82rem", color: "text.secondary", lineHeight: 1.6, mt: -.5, mb: 1.5 }, { component: "p" })
+          ? T(inl(c), { fontSize: ".8125rem", color: "text.secondary", lineHeight: 1.6, mt: -.5, mb: 1.5 }, { component: "p" })
           : c.classList.contains("doc-axiom-statement") ? T(inl(c), { fontSize: "1.05rem", lineHeight: 1.65, color: "text.primary", mb: 1.5, "& strong": { fontVariant: "small-caps", letterSpacing: ".04em" } }, { component: "p" })
           : blocks({ children: [c] })[0]),
       ]);
@@ -857,7 +857,8 @@
           "@media (min-width:1000px)": { display: "grid", gridTemplateColumns: "minmax(0, 1fr) 380px", columnGap: "28px", alignItems: "start", "& > *": { gridColumn: 1, minWidth: 0 },
             "& > [data-doc-sidebar]": { gridColumn: 2, gridRow: "1 / span 400", alignSelf: "stretch" },
             "& > [data-doc-sidebar] > *": { position: "sticky", top: "60px", maxHeight: "calc(100vh - 72px)", overflowY: "auto", overscrollBehavior: "contain" } } } }, blocks(seedDemoSections(seedIntroSplit(axiomBlocks(relatedCards(page.body))))))
-      : N("Box", { component: "main", sx: { width: "min(860px, calc(100% - 40px))", mx: "auto", pt: 5, pb: 10, "@media (max-width:480px)": { pt: 3.5, width: "calc(100% - 32px)" } } }, blocks(seedDemoSections(seedIntroSplit(axiomBlocks(relatedCards(page.body)))))),
+      : N("Box", { component: "main", sx: { width: "min(610px, calc(100% - 40px))", mx: "auto", pt: 5, pb: 10, "@media (max-width:480px)": { pt: 3.5, width: "calc(100% - 32px)" },
+        "& > figure.doc-svg, & > table, & > .doc-wide, & > div:has(> table), & > div[style*=grid], & > .MuiBox-root:has(> a.MuiCard-root)": { width: "min(860px, calc(100vw - 40px))", position: "relative", left: "50%", transform: "translateX(-50%)" } } }, blocks(seedDemoSections(seedIntroSplit(axiomBlocks(relatedCards(page.body)))))),
   ]);
   const spec = docPage ? docSpec() : docsIndex ? docsSpec() : demosIndex ? indexSpec() : N("Box", { sx: { minHeight: "100vh", bgcolor: "background.default", color: "text.primary", lineHeight: 1.6 } }, [
     N("LandingTopBar", {}),
@@ -865,11 +866,11 @@
       N("Box", { component: "header", sx: { pt: 3.5, pb: 5 } }, [
         T(page.h1, { fontSize: "clamp(2.2rem, 6vw, 3.4rem)", lineHeight: 1.05, letterSpacing: "-.03em", fontWeight: 800, m: 0, mb: 1.75 }, { component: "h1" }),
         page.lede && T(page.lede, { fontSize: "1.05rem", color: "text.secondary", lineHeight: 1.6, m: 0, mb: 1 }, { component: "p" }),
-        ...(page.ledes2 || []).map((l) => T(l, { fontSize: ".9rem", color: "text.secondary", lineHeight: 1.6, m: 0, mb: 1 }, { component: "p" })),
+        ...(page.ledes2 || []).map((l) => T(l, { fontSize: ".8125rem", color: "text.secondary", lineHeight: 1.6, m: 0, mb: 1 }, { component: "p" })),
         ...page.mls.map(mlsCard),
       ].filter(Boolean)),
       ...page.sections.map(section),
-      page.footer && T(page.footer, { pt: 3.75, pb: 7.5, color: "text.secondary", fontSize: ".85rem", borderTop: 1, borderColor: "divider", mt: 2.5 }, { component: "footer" }),
+      page.footer && T(page.footer, { pt: 3.75, pb: 7.5, color: "text.secondary", fontSize: ".8125rem", borderTop: 1, borderColor: "divider", mt: 2.5 }, { component: "footer" }),
     ].filter(Boolean)),
   ]);
 
