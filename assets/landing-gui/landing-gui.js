@@ -810,7 +810,19 @@
     // card grids take elsewhere (main's `:has(> a.MuiCard-root)` rule), so the left edge does not jump while scrolling
     if (b.classList.contains("me-demo-cards")) return N("Box", { "data-column": "", sx: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: "13px", mt: 0, mb: "34px",
         width: "100% !important", left: "auto !important", transform: "none !important" } },
-      [...b.querySelectorAll("a.card")].map((a) => { const c = txt(a.querySelector(".card-code"));
+      [...b.children].filter((a) => a.classList.contains("card")).map((a) => { const c = txt(a.querySelector(".card-code"));
+        // one wallet card, two destinations: the description line holds the links, so the card itself is not a link
+        if (a.classList.contains("card-links")) return N("Card", { variant: "outlined", sx: { display: "flex", flexDirection: "column", gap: .75, p: 2, borderRadius: "12px" } }, [
+          T(txt(a.querySelector(".card-title")), { fontSize: "1rem", fontWeight: 700, lineHeight: 1.3, color: "text.primary" }),
+          N("Box", { sx: { fontSize: ".8125rem", color: "text.secondary", lineHeight: 1.5 } },
+            [...a.querySelector(".card-desc").childNodes].map((n) => n.nodeType === 1 && n.tagName.toLowerCase() === "a"
+              ? N("Box", { component: "a", href: n.getAttribute("href"), sx: { color: "primary.main", textDecoration: "none", "&:hover": { textDecoration: "underline" } } }, [n.textContent])
+              : n.textContent)),
+          N("Box", { component: "code", className: "me-code", sx: { mt: "7px", display: "block", fontFamily: MONO, fontSize: ".8125rem", lineHeight: 1.55, p: 1, borderRadius: "8px", bgcolor: "action.hover", color: "text.primary", overflowX: "auto", whiteSpace: "pre-wrap",
+                "& .mes-root + .mes-dot + wbr": { display: "none" },
+                "& .mes-paren + .mes-paren::before": { content: '"\\200B"' } } },
+            window.MeSyntax ? window.MeSyntax.render(h, c) : [c]),
+        ]);
         // last slot: the Demos mosaic (same cover as the docs index) over one line; the image fills whatever height the row gives
         if (a.classList.contains("card-all")) return N("Card", { component: "a", href: a.getAttribute("href"), variant: "outlined", "aria-label": "View all demos", sx: { display: "flex", flexDirection: "column", p: 0, overflow: "hidden", borderRadius: "12px", textDecoration: "none",
             transition: "border-color .14s, box-shadow .14s, transform .14s", "&:hover": { borderColor: "primary.main", boxShadow: 3, transform: "translateY(-1px)", textDecoration: "none" } } }, [
