@@ -24,6 +24,13 @@
   const { Box, Button, Link, IconButton } = G.Atoms;
   const { Menu, MenuItem, ListItemIcon, ListItemText } = G.Molecules;
   const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  // the address separator and the ink corrections of the two marks (measured: the logo PNG's ink starts 1.3px in and the
+  // site brand cell draws it 6px before the bar's padding; the QR badge's ink is 34 in a 48 cell, 7px each side)
+  const SEP_SX = { color: "text.disabled", fontFamily: MONO, fontSize: { xs: 12, sm: 13 }, mx: "2px", flexShrink: 0 };
+  // a name that starts with "." (.me): the monospace dot sits mid-cell, ~1.5px further than a letter's ink; pulled back so
+  // "/ .me" has the same air as "/ Docs"
+  const DOT_PULL = "-1.5px";
+  const INK = { brandStart: "5px", brandEnd: "0px", qr: "-7px" };
   const WIDE = "@media (min-width:640px)";
   const N = (type, props, children) => ({ type, props: props || {}, ...(children ? { children } : {}) });
   const txt = (el) => (el ? el.textContent.trim() : "");
@@ -123,6 +130,9 @@
     sun: "M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z",
     search: "M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
     down: "M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z",
+    hash: "M20 10V8h-4V4h-2v4h-4V4H8v4H4v2h4v4H4v2h4v4h2v-4h4v4h2v-4h4v-2h-4v-4h4zm-6 4h-4v-4h4v4z",
+    copy: "M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z",
+    check: "M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z",
     github: "M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z",
   };
   const Ico = ({ kind, size = 18, off }) => h("svg", { viewBox: kind === "github" ? "0 0 16 16" : "0 0 24 24", width: size, height: size, fill: "currentColor", "aria-hidden": "true", focusable: "false", style: { display: "block", flex: "none" } },
@@ -206,13 +216,17 @@
     // The bar shows the real path (`/.me/Demos`), not the scheme: `me://` stays in the data (the sibling menus read its
     // href) and is drawn as the leading `/`; followed by anything but `.me`, the `.me` root is drawn after it.
     const scheme = (j) => !!P[j] && /:\/\/$/.test(P[j].text), dotMe = (j) => !!P[j] && P[j].text === ".me";
-    const lead = (k) => h(Box, { component: "span", key: k, sx: { color: "text.disabled", fontFamily: MONO, fontSize: { xs: 12, sm: 13 } } }, "/");
+    // ONE separator for the whole address (host / .me / Docs / Syntax): the same glyph, size and color everywhere, and
+    // the same ink air on both sides (~4px, the bar's fine grid). A different "/" would read as a different meaning.
+    const sep = (k) => h(Box, { component: "span", key: k, "aria-hidden": "true", sx: SEP_SX }, "/"), lead = sep;
     const seg = (s0, i) => { if (scheme(i) && dotMe(i + 1)) return lead("lead"); const s = scheme(i) ? { ...s0, text: ".me" } : s0;
-      if (scheme(i)) return [lead("lead"), h(Link, { key: "root", href: s.href, underline: "hover", title: s.title, sx: { color: "primary.main", fontFamily: MONO, fontSize: { xs: 12, sm: 13 } } }, ".me")];
+      // the root (.me) is a level like any other: its own ▾ lists what sits beside it on the host
+      if (scheme(i)) return [lead("lead"), h(Link, { key: "root", href: s.href, underline: "hover", title: s.title, sx: { color: "primary.main", fontFamily: MONO, fontSize: { xs: 12, sm: 13 }, ml: DOT_PULL } }, ".me"),
+        h(SibSlot, { key: "sibroot", path: [{ text: ".me", href: s.href }], i: 0 })];
       const hide = col && i > 0 && i < last, ell = col && i === last && last > 1;
-      return [i > 0 && !(scheme(i - 1) && dotMe(i)) && !hide && !ell ? h(Box, { component: "span", key: `sep${i}`, sx: { color: "text.disabled", mx: .15 } }, "/") : null,
+      return [i > 0 && !(scheme(i - 1) && dotMe(i)) && !hide && !ell ? sep(`sep${i}`) : null,
       ell ? h(Link, { key: "ell", href: P[last - 1].href, underline: "hover", title: mids, "aria-label": mids, sx: { color: "primary.main", fontFamily: MONO, fontSize: { xs: 12, sm: 13 } } }, "…") : null,
-      ell ? h(Box, { component: "span", key: "ellsep", sx: { color: "text.disabled", mx: .15 } }, "/") : null,
+      ell ? sep("ellsep") : null,
       hide ? null : s.href ? h(Link, { key: s.text, href: s.href, underline: "hover", title: s.title, sx: { color: "primary.main", fontFamily: MONO, fontSize: { xs: 12, sm: 13 } } }, s.text)
         : h(Box, { component: "span", key: s.text, "aria-current": "page", sx: { color: "text.primary", fontFamily: MONO, fontSize: { xs: 12, sm: 13 }, fontWeight: 600, flexShrink: 0 } }, s.text),
       hide ? null : h(SibSlot, { key: "sib" + i, path: P, i: i })]; };
@@ -221,10 +235,16 @@
     const narrow = useNarrow(), [corner, setCorner] = React.useState(readCorner), marks = placeMarksFor(corner, narrow);
     const sel = G.useOptionalSelection ? G.useOptionalSelection() : null;
     React.useEffect(() => { if (sel && params.get("grid") === "1" && !sel.gridEnabled) sel.setGridEnabled(true); }, []);
-    const pathEl = h(Box, { key: "path", ref: pathRef, sx: { display: "inline-flex", alignItems: "center", minWidth: 0, overflowX: "auto", whiteSpace: "nowrap", scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } } }, ...page.path.flatMap(seg));
+    // where you are, as ONE address: the host and the path read as the URL they are (neurons-me.github.io / .me / Docs),
+    // same rhythm from the first character to the last; on narrow screens the host is left out and the path starts at "/"
+    const host = narrow ? null : h(Box, { component: "span", key: "host", title: POSITION, "data-gui-node-id": "GUI.window.layout.marks.brand.where", sx: { fontFamily: MONO, fontSize: 13, color: "text.secondary", display: { xs: "none", md: "inline" } } }, SITE);
+    const pathEl = h(Box, { key: "path", ref: pathRef, sx: { display: "inline-flex", alignItems: "center", minWidth: 0, overflowX: "auto", whiteSpace: "nowrap", scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" }, } }, host, ...page.path.flatMap(seg));
     const brandEl = h(BrandMark, { key: "brand", narrow }), qrEl = marks ? h(QrMark, { key: "qr", corner, setCorner, slot: marks.identity }) : null;
     const at = (slot) => [marks && marks.brand === slot ? brandEl : null, marks && marks.identity === slot ? qrEl : null];
-    const start = marks ? at("top.start") : [brandEl], end = marks ? at("top.end") : [];
+    // the eye measures ink, not cells: the logo's ink and the QR's ink sit the same 20px from their edges
+    const edge = (el, side) => el && h(Box, { key: "edge-" + side, sx: { display: "inline-flex", flexShrink: 0, [side === "start" ? "ml" : "mr"]: el === brandEl ? (side === "start" ? INK.brandStart : INK.brandEnd) : INK.qr } }, el);
+    const S0 = marks ? at("top.start") : [brandEl], E0 = marks ? at("top.end") : [];
+    const start = [edge(S0[0] || S0[1], "start")], end = [E0[0], E0[1] ? edge(E0[1], "end") : null]; // a brand at the far end sits before the author's own items
     return h(Box, { component: "nav", "aria-label": "me path", "data-gui-node-id": p["data-gui-node-id"], sx: { position: "sticky", top: 0, zIndex: 100, display: "flex", alignItems: "center", gap: { xs: .5, sm: 1.25 }, px: { xs: .75, sm: 2.5 }, minHeight: 48, borderBottom: 1, borderColor: "divider", bgcolor: "background.paper" } },
       ...start.filter(Boolean), pathEl,
       h(Box, { sx: { ml: "auto", display: "inline-flex", alignItems: "center", gap: { xs: .25, sm: 1.25 }, flexShrink: 0 } },
@@ -260,12 +280,12 @@
   function BrandMark({ narrow }) {
     // GUI.SiteBrand draws the brand cell (its own link); the tab keeps the page's favicon, and the bar already says
     // .me's path, so the brand shows its logo and, on wide screens, where you are
-    const where = narrow ? null : h(Box, { component: "span", title: POSITION, "data-gui-node-id": "GUI.window.layout.marks.brand.where", sx: { ml: "6px", mr: "10px", fontFamily: MONO, fontSize: 13, color: "text.secondary", whiteSpace: "nowrap", display: { xs: "none", md: "inline" } } }, SITE);
+    // (where you are is drawn by the bar as the start of the address, not here: see LandingTopBar's host)
+    const where = null;
     const mark = G.SiteBrand ? h(G.SiteBrand, { label: "neurons.me", logo: LOGO, href: "https://neurons-me.github.io/", showLabel: false, favicon: false, compact: true })
       : h(Link, { href: "https://neurons-me.github.io/", title: "neurons.me", underline: "none", sx: { display: "inline-flex", lineHeight: 0 } }, h("img", { src: LOGO, alt: "neurons.me", width: 28, height: 28, style: { display: "block", objectFit: "contain" } }));
-    return h(Box, { "data-gui-node-id": "GUI.window.layout.marks.brand", title: POSITION, sx: { display: "inline-flex", alignItems: "center", gap: 1.5, // logo ink -> host 12px, host -> path 20px (the path is another group)
-      // without the host (narrow), the path starts 12px after the logo's ink (the logo overflows its cell by 6px; the bar adds 4px)
-      mr: { xs: "14px", md: where ? 0 : "14px" },  flexShrink: 0, lineHeight: 0 } }, mark, where);
+    // logo ink -> address ink 12px on every width (the bar's gap is 4 on phones, 10 from 600px)
+    return h(Box, { "data-gui-node-id": "GUI.window.layout.marks.brand", title: POSITION, sx: { display: "inline-flex", alignItems: "center", flexShrink: 0, lineHeight: 0, mr: { xs: "10px", sm: "5px" } } }, mark, where);
   }
   // The person's QR is .GUI's own mark: GUI.CleakerMark (this.gui >= 4.4.6), the badge and Cleaker's own panel
   // (CleakerQrMenu: the QR, the position, QR settings › QR.Position, sign in). This page only places it.
@@ -318,30 +338,70 @@
   // floating in place of the old image. Mirrors me.ts: compoundSeed = keccak256("me.seed/compound:v1::" + who + "::" + secret),
   // identityHash = keccak256("this.me/identity:v1::" + seed); no namespace is needed; secret never leaves the input.
   function MeLandingHero({ tag, seedHref, seedTitle, cards }) {
-    const [who, setWho] = React.useState(""), [secret, setSecret] = React.useState("");
+    // Read in the order it works (cause -> effect): who you say you are, the secret it asks for once there is a name (right
+    // under it: the two are what you type), the hash both produce, and what that hash is (its caption). The orb above is the page's mark (a fixed seed): it does not react, so
+    // it is not drawn as the result. Vertical rhythm on the harmony scale (8 / 13 / 21 / 34), the cards on the same 610px
+    // column as the rest of the page.
+    const [who, setWho] = React.useState(""), [secret, setSecret] = React.useState(""); const [full, setFull] = React.useState(false);
+    // the greeting's width, kept current: a callback ref (re-attaches if the node is replaced) + ResizeObserver (name typed,
+    // font loaded, window resized); a 0 reading (not laid out yet, e.g. a background tab) is ignored, not applied
+    const [helloW, setHelloW] = React.useState(0), helloRO = React.useRef(null);
+    const helloRef = React.useCallback((el) => { if (helloRO.current) { helloRO.current.disconnect(); helloRO.current = null; }
+      if (!el || !window.ResizeObserver) return;
+      const read = () => { const w = Math.round(el.getBoundingClientRect().width); if (w > 0) setHelloW(w); };
+      helloRO.current = new ResizeObserver(read); helloRO.current.observe(el); read(); }, []); const [copied, setCopied] = React.useState(false), copyT = React.useRef(0);
+    React.useEffect(() => () => clearTimeout(copyT.current), []);
+    const iconBtn = { color: "text.secondary", p: "4px", "&:hover": { color: "primary.main" } };
     const k = window.keccak256, name = who || ".me";
     const hash = k ? k("this.me/identity:v1::" + (secret ? k("me.seed/compound:v1::" + name + "::" + secret) : name)) : "";
-    const field = (value, set, ph, label, type, sx) => h(Box, { component: "input", type, value, placeholder: ph, "aria-label": label, spellCheck: false, autoComplete: "off",
-      onChange: (e) => set(e.target.value), sx: { font: "inherit", fontFamily: MONO, color: "inherit", bgcolor: "transparent", border: 0, borderBottom: "2px solid", borderColor: "divider",
-        outline: "none", px: .25, width: `${(value || ph).length + 1}ch`, maxWidth: "100%", textAlign: "center", "&:focus": { borderColor: "primary.main" }, ...sx } });
+    // the secret is asked for once a name is written (and stays while it holds a value): before that it is not there at all
+    const askSecret = !!who || !!secret;
+    const field = (value, set, ph, label, type, sx, extra) => h(Box, { component: "input", type, value, placeholder: ph, "aria-label": label, title: label, spellCheck: false, autoComplete: "off",
+      onChange: (e) => set(e.target.value), ...(extra || {}),
+      sx: { font: "inherit", fontFamily: MONO, color: "inherit", bgcolor: "transparent", border: 0, borderBottom: "2px solid", borderColor: "divider", cursor: "text",
+        outline: "none", px: .25, width: `${(value || ph).length + 1}ch`, maxWidth: "100%", textAlign: "center", caretColor: (t) => t.palette.primary.main,
+        transition: "border-color .14s", "&:hover": { borderColor: "primary.main" }, "&:focus": { borderColor: "primary.main" }, ...sx } });
     const mono = { fontFamily: MONO, letterSpacing: ".02em" };
-    return h(Box, { component: "section", sx: { textAlign: "center", pt: { xs: 1, sm: 2 }, pb: { xs: 4, sm: 6 }, mb: 2, borderBottom: 1, borderColor: "divider" } },
-      h(MeOrbMark, { alt: ".me as a coordinate", big: "clamp(180px, 42vw, 280px)" }),
-      h(Box, { title: hash ? "ID Hash: " + hash : "ID Hash", sx: { ...mono, mt: 2, fontSize: ".8125rem", color: "text.secondary" } }, hash ? hash.slice(0, 8) + "…" + hash.slice(-6) : "…"),
-      h(Link, { href: seedHref, title: seedTitle, underline: "always", sx: { ...mono, display: "inline-block", mt: .25, fontSize: ".8125rem", color: "primary.main" } }, "keccak-256"),
-      h(Box, { component: "h1", sx: { fontSize: "clamp(2rem, 6vw, 2.8rem)", fontWeight: 800, letterSpacing: "-.02em", lineHeight: 1.15, mt: 3, mb: 1 } },
-        "Hello, I am ", field(who, setWho, ".me", "Type your own name", "text", { fontWeight: 800, borderColor: "text.primary" })),
-      h(Box, { sx: { fontSize: "1.15rem", color: "text.secondary", display: "flex", flexDirection: "column", alignItems: "center", gap: .75 } },
-        field(secret, setSecret, "<secret>", "Secret — feeds the hash, stays local, never a URL", "password", {})),
-      tag ? h(Box, { sx: { ...mono, mt: 2.5, fontSize: ".8125rem", textTransform: "uppercase", letterSpacing: ".08em", color: "text.secondary" } }, tag) : null,
-      cards && cards.length ? h(Box, { sx: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: { xs: 1, sm: 2 }, mt: 3, maxWidth: 560, mx: "auto" } }, cards.map((c) => h(GlyphCard, c))) : null);
+    return h(Box, { component: "section", sx: { textAlign: "center", pt: { xs: "8px", sm: "13px" }, pb: "34px", mb: "34px", borderBottom: 1, borderColor: "divider" } },
+      h(MeOrbMark, { alt: ".me as a coordinate", big: "clamp(144px, 30vw, 233px)" }),
+      h(Box, { component: "h1", sx: { fontSize: "clamp(2rem, 6vw, 2.8rem)", fontWeight: 800, letterSpacing: "-.02em", lineHeight: 1.15, mt: "21px", mb: 0 } },
+        h("span", { ref: helloRef, style: { display: "inline-block", maxWidth: "100%" } }, "Hello, I am ", field(who, setWho, ".me", "Type your own name", "text", { fontWeight: 800, color: who ? "inherit" : "primary.main", borderColor: "primary.main", "&::placeholder": { color: "primary.main", opacity: .75 } }))),
+      // revealed, not jumped to: its row opens (grid 0fr -> 1fr) and fades in; while closed it is out of the tab order
+      h(Box, { "aria-hidden": askSecret ? undefined : "true", sx: { display: "grid", gridTemplateRows: askSecret ? "1fr" : "0fr", opacity: askSecret ? 1 : 0, visibility: askSecret ? "visible" : "hidden",
+          transition: "grid-template-rows .24s ease, opacity .24s ease, visibility .24s", "@media (prefers-reduced-motion: reduce)": { transition: "none" } } },
+        h(Box, { sx: { minHeight: 0, overflow: "hidden" } },
+          h(Box, { sx: { pt: "13px", fontSize: "1.15rem", color: "text.secondary" } },
+            field(secret, setSecret, "<secret>", "Secret — feeds the hash, stays local, never a URL", "password", {}, askSecret ? {} : { tabIndex: -1 })))),
+      // the result of both: the identity hash, and how it is made
+      // as wide as "Hello, I am <name>" (measured), so the whole hash folds into a block under it instead of a long line
+      h(Box, { sx: { mt: "21px", display: "flex", justifyContent: "center", alignItems: "baseline", gap: "8px", flexWrap: "nowrap", ...mono, fontSize: ".8125rem",
+          maxWidth: helloW ? helloW + "px" : "100%", mx: "auto" } },
+        // short by default; a click shows the whole 64-hex hash (selectable, wrapping inside the column) and folds it back
+        hash ? h(Box, { component: "button", type: "button", onClick: () => setFull((v) => !v), "aria-expanded": full ? "true" : "false",
+            "aria-label": full ? "ID Hash (show short)" : "ID Hash (show all of it)", title: full ? "Show short" : "ID Hash: " + hash, "aria-live": "polite",
+            sx: { font: "inherit", color: "text.secondary", bgcolor: "transparent", border: 0, p: 0, cursor: "pointer", userSelect: full ? "text" : "none",
+              wordBreak: "break-all", minWidth: 0, textAlign: full ? "justify" : "center", textAlignLast: "center", lineHeight: 1.6, borderBottom: "1px dashed", borderColor: "divider", transition: "color .14s, border-color .14s",
+              "&:hover": { color: "text.primary", borderColor: "text.secondary" }, "&:focus-visible": { outline: "2px solid", outlineColor: "primary.main", outlineOffset: "2px" } } },
+          full ? hash : hash.slice(0, 8) + "…" + hash.slice(-6)) : h(Box, { component: "span", sx: { color: "text.secondary" } }, "…"),
+        // how it is made (an icon, its name in the tooltip, linked to the doc) and a copy of the whole hash
+        h(Box, { component: "span", sx: { display: "inline-flex", alignItems: "center", gap: "2px", alignSelf: "center" } },
+          h(G.Atoms.Tooltip, { title: "keccak-256", arrow: true, placement: "top" },
+            h(IconButton, { component: "a", href: seedHref, "aria-label": "keccak-256: how the ID hash is made", size: "small", sx: iconBtn }, h(Ico, { kind: "hash", size: 15 }))),
+          hash ? h(G.Atoms.Tooltip, { title: copied ? "Copied" : "Copy ID hash", arrow: true, placement: "top" },
+            h(IconButton, { "aria-label": copied ? "ID hash copied" : "Copy the whole ID hash", size: "small", sx: { ...iconBtn, ...(copied ? { color: "success.main" } : null) },
+              onClick: () => { const done = () => { setCopied(true); clearTimeout(copyT.current); copyT.current = setTimeout(() => setCopied(false), 1500); };
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(hash).then(done, () => {}); } },
+              h(Ico, { kind: copied ? "check" : "copy", size: 15 }))) : null)),
+      // what that hash is, as its caption: right under it
+      tag ? h(Box, { sx: { ...mono, mt: "8px", fontSize: ".8125rem", textTransform: "uppercase", letterSpacing: ".08em", color: "text.secondary" } }, tag) : null,
+      cards && cards.length ? h(Box, { sx: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: { xs: "8px", sm: "13px" }, mt: "34px", maxWidth: 610, mx: "auto" } }, cards.map((c) => h(GlyphCard, c))) : null);
   }
   // .me landing cards: a monochrome line glyph (inline SVG, currentColor, so it follows the theme and never shows tofu) + title
   function GlyphCard(p) {
-    return h(Box, { "data-gui-node-id": p["data-gui-node-id"], component: "a", href: p.href, sx: { display: "flex", flexDirection: "column", alignItems: "center", gap: 1.25, py: 3, px: { xs: .5, sm: 2 },
+    return h(Box, { "data-gui-node-id": p["data-gui-node-id"], component: "a", href: p.href, sx: { display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", py: { xs: "13px", sm: "21px" }, px: { xs: .5, sm: 2 },
         border: 1, borderColor: "divider", borderRadius: "12px", bgcolor: "background.paper", color: "text.primary", textDecoration: "none", transition: "border-color .14s, transform .14s",
         "&:hover": { borderColor: "primary.main", transform: "translateY(-1px)", "& svg": { color: "primary.main" } } } },
-      h("svg", { viewBox: "0 0 24 24", width: 40, height: 40, "aria-hidden": "true", fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round", strokeLinejoin: "round", style: { display: "block" },
+      h("svg", { viewBox: "0 0 24 24", width: 34, height: 34, "aria-hidden": "true", fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round", strokeLinejoin: "round", style: { display: "block" },
         dangerouslySetInnerHTML: { __html: p.glyph } }),
       h("span", { style: { fontWeight: 700, fontSize: "clamp(.85rem, 3.6vw, 1.05rem)" } }, p.title));
   }
@@ -699,7 +759,10 @@
       return N("MeLandingHero", { tag: txt(b.querySelector(".me-hero-tag")), seedHref: a && a.getAttribute("href"), seedTitle: a && a.getAttribute("title"), cards }); }
     if (landing && (b.classList.contains("static-hero") || b.classList.contains("readme-intro") || b.classList.contains("readme-demos"))) return null;
     // the landing's demo grid (index.md): emoji title, one line, a 1-2 line .me example (.me highlighter), whole card links
-    if (b.classList.contains("me-demo-cards")) return N("Box", { sx: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: "14px", mt: 1, mb: 2 } },
+    // on the page's own 610px column (the hero, its cards and READ.me share it): it opts out of the wide breakout that
+    // card grids take elsewhere (main's `:has(> a.MuiCard-root)` rule), so the left edge does not jump while scrolling
+    if (b.classList.contains("me-demo-cards")) return N("Box", { "data-column": "", sx: { display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(250px, 1fr))", gap: "13px", mt: 0, mb: "34px",
+        width: "100% !important", left: "auto !important", transform: "none !important" } },
       [...b.querySelectorAll("a.card")].map((a) => { const c = txt(a.querySelector(".card-code"));
         // last slot: the Demos mosaic (same cover as the docs index) over one line; the image fills whatever height the row gives
         if (a.classList.contains("card-all")) return N("Card", { component: "a", href: a.getAttribute("href"), variant: "outlined", "aria-label": "View all demos", sx: { display: "flex", flexDirection: "column", p: 0, overflow: "hidden", borderRadius: "12px", textDecoration: "none",
@@ -711,7 +774,12 @@
             transition: "border-color .14s, box-shadow .14s, transform .14s", "&:hover": { borderColor: "primary.main", boxShadow: 3, transform: "translateY(-1px)", textDecoration: "none" } } }, [
           T(txt(a.querySelector(".card-title")), { fontSize: "1rem", fontWeight: 700, lineHeight: 1.3, color: "text.primary" }),
           T(txt(a.querySelector(".card-desc")), { fontSize: ".8125rem", color: "text.secondary", lineHeight: 1.5 }),
-          N("Box", { component: "code", className: "me-code", sx: { mt: "auto", display: "block", fontFamily: MONO, fontSize: ".8125rem", lineHeight: 1.55, p: 1, borderRadius: "8px", bgcolor: "action.hover", color: "text.primary", overflowX: "auto", whiteSpace: "pre" } },
+          N("Box", { component: "code", className: "me-code", sx: { mt: "7px", display: "block", fontFamily: MONO, fontSize: ".8125rem", lineHeight: 1.55, p: 1, borderRadius: "8px", bgcolor: "action.hover", color: "text.primary", overflowX: "auto", whiteSpace: "pre-wrap",
+                // on the 610 column a card is ~300px: the code wraps at me-syntax's own break points (after "." and ","),
+                // never right after the root (`me.` alone on a line reads as a typo)
+                "& .mes-root + .mes-dot + wbr": { display: "none" },
+                // ...and between two calls, `as(null)` | `("security.alertLevel")`, so a chain never runs past the card
+                "& .mes-paren + .mes-paren::before": { content: '"\\200B"' } } },
             window.MeSyntax ? window.MeSyntax.render(h, c) : [c]),
         ]); }));
     if (b.classList.contains("me-demo-all")) return T(inl(b), { fontSize: ".8125rem", mb: 4, textAlign: "center", "& a": { fontWeight: 700 } }, { component: "p" });
