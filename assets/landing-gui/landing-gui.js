@@ -207,6 +207,41 @@
   }
   // me:// sibling switcher: ▾ after a path segment lists the pages at the same level (shared map + menu: /assets/me-siblings.js, loaded on demand)
   function SibSlot(p) { var f = React.useState(0)[1]; React.useEffect(function () { if (window.MeSiblings) return; var on = function () { f(1); }; addEventListener("me-siblings", on); if (!document.getElementById("me-siblings")) { var s = document.createElement("script"); s.id = "me-siblings"; s.src = "/assets/me-siblings.js?v=4"; document.head.appendChild(s); } return function () { removeEventListener("me-siblings", on); }; }, []); return window.MeSiblings ? window.MeSiblings.node(p.path, p.i) : null; }
+  // ── where you are, as ONE .GUI component: GUI.Address (this.gui >= 4.5.6, Address-Design.md). The host and the path
+  //    read as the URL (neurons-me.github.io / .me / Docs / Syntax), a ▾ on every level the shared sibling map
+  //    (/assets/me-siblings.js) declares, and "# place" for the URL's fragment (a place inside the page, not another
+  //    page). P is the page's me:// path: P[0] is the scheme, drawn as the root it points to (.me) unless the next
+  //    segment already is it. The host is left out on phones (the path starts at "/"); a long path collapses to "…".
+  function useMeSiblings() {
+    const f = React.useState(0)[1];
+    React.useEffect(() => { if (window.MeSiblings) return undefined; const on = () => f((n) => n + 1); addEventListener("me-siblings", on);
+      if (!document.getElementById("me-siblings")) { const s = document.createElement("script"); s.id = "me-siblings"; s.src = "/assets/me-siblings.js?v=5"; document.head.appendChild(s); }
+      return () => removeEventListener("me-siblings", on); }, []);
+  }
+  function useHash() {
+    const [x, set] = React.useState(location.hash);
+    React.useEffect(() => { const on = () => set(location.hash); addEventListener("hashchange", on); return () => removeEventListener("hashchange", on); }, []);
+    return x;
+  }
+  function MeAddress({ P }) {
+    useMeSiblings(); const hash = useHash();
+    const parts = [], at = [];   // at[k]: the (path, index) the sibling map knows part k by
+    P.forEach((s, i) => {
+      if (/:\/\/$/.test(s.text)) { const r = /\/\.me\/?$/.test(s.href || "") ? ".me" : "";
+        if (r && !(P[i + 1] && P[i + 1].text === r)) { parts.push({ text: r, href: s.href, title: s.title }); at.push([[{ text: r, href: s.href }], 0]); }
+        return; }
+      // the site's own root (neurons.me -> https://neurons-me.github.io/) is the host itself: drawn once, as the root
+      if (s.href && /^(https:\/\/neurons-me\.github\.io)?\/$/.test(s.href)) return;
+      parts.push({ text: s.text, href: s.href || null, title: s.title }); at.push([P, i]);
+    });
+    let frag = hash.replace(/^#/, ""); try { frag = decodeURIComponent(frag); } catch (e) { /* keep it as written */ }
+    if (frag) parts.push({ text: frag, fragment: true, title: "#" + frag });
+    const levelOf = (k) => { const M = window.MeSiblings, a = at[k]; if (!M || !a) return null;
+      // .me written as a page of its own (the .me landing) is the same level as .me reached through me://
+      const items = M.list(a[0], a[1]) || (parts[k] && parts[k].text === ".me" ? M.list([{ text: ".me", href: "https://neurons-me.github.io/.me/" }], 0) : null);
+      return items && items.length ? items : null; };
+    return h(G.Address, { root: { kind: "host", text: SITE, href: "https://neurons-me.github.io/", title: POSITION }, parts, levelOf, hideRootBelow: "md", title: location.href });
+  }
   function LandingTopBar(p) {
     // when the path doesn't fit (deep pages on phones), the middle segments collapse to "…" (a link to the parent), so the last one shows in full
     const P = page.path, last = P.length - 1, [mode, setMode] = React.useState("measure"), col = mode === "col", pathRef = React.useRef(null);
@@ -238,7 +273,7 @@
     // where you are, as ONE address: the host and the path read as the URL they are (neurons-me.github.io / .me / Docs),
     // same rhythm from the first character to the last; on narrow screens the host is left out and the path starts at "/"
     const host = narrow ? null : h(Box, { component: "span", key: "host", title: POSITION, "data-gui-node-id": "GUI.window.layout.marks.brand.where", sx: { fontFamily: MONO, fontSize: 13, color: "text.secondary", display: { xs: "none", md: "inline" } } }, SITE);
-    const pathEl = h(Box, { key: "path", ref: pathRef, sx: { display: "inline-flex", alignItems: "center", minWidth: 0, overflowX: "auto", whiteSpace: "nowrap", scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" }, } }, host, ...page.path.flatMap(seg));
+    const pathEl = G.Address ? h(Box, { key: "path", sx: { display: "flex", alignItems: "center", minWidth: 0 } }, h(MeAddress, { P: page.path })) : h(Box, { key: "path", ref: pathRef, sx: { display: "inline-flex", alignItems: "center", minWidth: 0, overflowX: "auto", whiteSpace: "nowrap", scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" }, } }, host, ...page.path.flatMap(seg));
     const brandEl = h(BrandMark, { key: "brand", narrow }), qrEl = marks ? h(QrMark, { key: "qr", corner, setCorner, slot: marks.identity }) : null;
     const at = (slot) => [marks && marks.brand === slot ? brandEl : null, marks && marks.identity === slot ? qrEl : null];
     // the eye measures ink, not cells: the logo's ink and the QR's ink sit the same 20px from their edges

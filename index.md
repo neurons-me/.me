@@ -43,17 +43,27 @@ A declarative language for building an infinite semantic tree, a universe of mea
 
 ### Declare & resolve meaning
 
-Any path is valid: you invent the graph as you write it, then resolve it inside a namespace. Writing a path again replaces its value; a path you never wrote resolves to `undefined`.
+Any path is valid: you invent the graph as you write it, then resolve it inside a namespace. Writing a path again replaces its value (`city`, `language`: the one chosen); numbered members make a collection (`cities[]`, `languages[]` count them); a path you never wrote resolves to `undefined`.
 
 ```ts
 me.profile.name("Abella.e")
 me.profile.city("Vancouver")
 me.profile.city("CDMX")
-me.profile.languages(["es", "en"])
+me.profile.cities[1]("Vancouver")
+me.profile.cities[2]("CDMX")
+me.profile.language("English")
+me.profile.language("Spanish")
+me.profile.languages[1]("English")
+me.profile.languages[2]("Japanese")
+me.profile.languages[3]("Spanish")
 me.trips.japan.year(2027)
 me("profile.name")
 me("profile.city")
-me("profile.languages")
+me("profile.cities[]")
+me("profile.cities[2]")
+me("profile.language")
+me("profile.languages[]")
+me("profile.languages[2]")
 me("trips.japan.year")
 me("profile.age")
 ```
