@@ -245,7 +245,8 @@
     const edge = (el, side) => el && h(Box, { key: "edge-" + side, sx: { display: "inline-flex", flexShrink: 0, [side === "start" ? "ml" : "mr"]: el === brandEl ? (side === "start" ? INK.brandStart : INK.brandEnd) : INK.qr } }, el);
     const S0 = marks ? at("top.start") : [brandEl], E0 = marks ? at("top.end") : [];
     const start = [edge(S0[0] || S0[1], "start")], end = [E0[0], E0[1] ? edge(E0[1], "end") : null]; // a brand at the far end sits before the author's own items
-    return h(Box, { component: "nav", "aria-label": "me path", "data-gui-node-id": p["data-gui-node-id"], sx: { position: "sticky", top: 0, zIndex: 100, display: "flex", alignItems: "center", gap: { xs: .5, sm: 1.25 }, px: { xs: .75, sm: 2.5 }, minHeight: 48, borderBottom: 1, borderColor: "divider", bgcolor: "background.paper" } },
+    // right padding 7px on phones: the QR badge's slot hangs 7px into it (CleakerMark, mr -7px); 6px let the page scroll 1px sideways
+    return h(Box, { component: "nav", "aria-label": "me path", "data-gui-node-id": p["data-gui-node-id"], sx: { position: "sticky", top: 0, zIndex: 100, display: "flex", alignItems: "center", gap: { xs: .5, sm: 1.25 }, pl: { xs: .75, sm: 2.5 }, pr: { xs: "7px", sm: 2.5 }, minHeight: 48, borderBottom: 1, borderColor: "divider", bgcolor: "background.paper" } },
       ...start.filter(Boolean), pathEl,
       h(Box, { sx: { ml: "auto", display: "inline-flex", alignItems: "center", gap: { xs: .25, sm: 1.25 }, flexShrink: 0 } },
         // a brand at the far end sits before the author's own elements; the QR is the last thing in the bar
@@ -343,6 +344,10 @@
     // it is not drawn as the result. Vertical rhythm on the harmony scale (8 / 13 / 21 / 34), the cards on the same 610px
     // column as the rest of the page.
     const [who, setWho] = React.useState(""), [secret, setSecret] = React.useState(""); const [full, setFull] = React.useState(false);
+    const [heroTop, setHeroTop] = React.useState(0), heroEl = React.useRef(null);
+    const heroRef = React.useCallback((el) => { heroEl.current = el; if (el) setHeroTop(Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY))); }, []);
+    React.useEffect(() => { const on = () => { const el = heroEl.current; if (el) setHeroTop(Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY))); };
+      window.addEventListener("resize", on); return () => window.removeEventListener("resize", on); }, []);
     // the greeting's width, kept current: a callback ref (re-attaches if the node is replaced) + ResizeObserver (name typed,
     // font loaded, window resized); a 0 reading (not laid out yet, e.g. a background tab) is ignored, not applied
     const [helloW, setHelloW] = React.useState(0), helloRO = React.useRef(null);
@@ -362,9 +367,16 @@
         outline: "none", px: .25, width: `${(value || ph).length + 1}ch`, maxWidth: "100%", textAlign: "center", caretColor: (t) => t.palette.primary.main,
         transition: "border-color .14s", "&:hover": { borderColor: "primary.main" }, "&:focus": { borderColor: "primary.main" }, ...sx } });
     const mono = { fontFamily: MONO, letterSpacing: ".02em" };
-    return h(Box, { component: "section", sx: { textAlign: "center", pt: { xs: "8px", sm: "13px" }, pb: "34px", mb: "34px", borderBottom: 1, borderColor: "divider" } },
-      h(MeOrbMark, { alt: ".me as a coordinate", big: "clamp(144px, 30vw, 233px)" }),
-      h(Box, { component: "h1", sx: { fontSize: "clamp(2rem, 6vw, 2.8rem)", fontWeight: 800, letterSpacing: "-.02em", lineHeight: 1.15, mt: "21px", mb: 0 } },
+    // The hero is the first screen: it fills it (100svh minus where it starts: the top bar and main's padding,
+    // measured) and centres its content. What is in it scales with the screen's HEIGHT (orb, gaps, cards), so the whole
+    // hero, cards included, fits a short laptop screen as well as a tall phone; the bottom keeps room for the fixed
+    // Privacy chip (bottom-right) so it never sits on the cards. Sizes stay on the harmony scale at both ends.
+    const v = (min, vh, max) => `clamp(${min}px, ${vh}svh, ${max}px)`;
+    return h(Box, { component: "section", ref: heroRef, sx: { textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "center",
+        minHeight: heroTop ? `calc(100svh - ${heroTop}px)` : undefined, boxSizing: "border-box",
+        pt: v(8, 1.5, 13), pb: v(55, 7, 89), mb: "34px", borderBottom: 1, borderColor: "divider" } },
+      h(MeOrbMark, { alt: ".me as a coordinate", big: "clamp(89px, min(30vw, 23svh), 233px)" }),
+      h(Box, { component: "h1", sx: { fontSize: "clamp(2rem, min(6vw, 6.5svh), 2.8rem)", fontWeight: 800, letterSpacing: "-.02em", lineHeight: 1.15, mt: v(8, 2.6, 21), mb: 0 } },
         h("span", { ref: helloRef, style: { display: "inline-block", maxWidth: "100%" } }, "Hello, I am ", field(who, setWho, ".me", "Type your own name", "text", { fontWeight: 800, color: who ? "inherit" : "primary.main", borderColor: "primary.main", "&::placeholder": { color: "primary.main", opacity: .75 } }))),
       // revealed, not jumped to: its row opens (grid 0fr -> 1fr) and fades in; while closed it is out of the tab order
       h(Box, { "aria-hidden": askSecret ? undefined : "true", sx: { display: "grid", gridTemplateRows: askSecret ? "1fr" : "0fr", opacity: askSecret ? 1 : 0, visibility: askSecret ? "visible" : "hidden",
@@ -374,7 +386,7 @@
             field(secret, setSecret, "<secret>", "Secret — feeds the hash, stays local, never a URL", "password", {}, askSecret ? {} : { tabIndex: -1 })))),
       // the result of both: the identity hash, and how it is made
       // as wide as "Hello, I am <name>" (measured), so the whole hash folds into a block under it instead of a long line
-      h(Box, { sx: { mt: "21px", display: "flex", justifyContent: "center", alignItems: "baseline", gap: "8px", flexWrap: "nowrap", ...mono, fontSize: ".8125rem",
+      h(Box, { sx: { mt: v(13, 2.6, 21), display: "flex", justifyContent: "center", alignItems: "baseline", gap: "8px", flexWrap: "nowrap", ...mono, fontSize: ".8125rem",
           maxWidth: helloW ? helloW + "px" : "100%", mx: "auto" } },
         // short by default; a click shows the whole 64-hex hash (selectable, wrapping inside the column) and folds it back
         hash ? h(Box, { component: "button", type: "button", onClick: () => setFull((v) => !v), "aria-expanded": full ? "true" : "false",
@@ -394,14 +406,14 @@
               h(Ico, { kind: copied ? "check" : "copy", size: 15 }))) : null)),
       // what that hash is, as its caption: right under it
       tag ? h(Box, { sx: { ...mono, mt: "8px", fontSize: ".8125rem", textTransform: "uppercase", letterSpacing: ".08em", color: "text.secondary" } }, tag) : null,
-      cards && cards.length ? h(Box, { sx: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: { xs: "8px", sm: "13px" }, mt: "34px", maxWidth: 610, mx: "auto" } }, cards.map((c) => h(GlyphCard, c))) : null);
+      cards && cards.length ? h(Box, { sx: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: { xs: "8px", sm: v(8, 1.6, 13) }, mt: v(21, 4.2, 34), width: "100%", maxWidth: 610, mx: "auto" } }, cards.map((c) => h(GlyphCard, c))) : null);
   }
   // .me landing cards: a monochrome line glyph (inline SVG, currentColor, so it follows the theme and never shows tofu) + title
   function GlyphCard(p) {
-    return h(Box, { "data-gui-node-id": p["data-gui-node-id"], component: "a", href: p.href, sx: { display: "flex", flexDirection: "column", alignItems: "center", gap: "8px", py: { xs: "13px", sm: "21px" }, px: { xs: .5, sm: 2 },
+    return h(Box, { "data-gui-node-id": p["data-gui-node-id"], component: "a", href: p.href, sx: { display: "flex", flexDirection: "column", alignItems: "center", gap: "clamp(5px, 1svh, 8px)", py: { xs: "clamp(8px, 1.6svh, 13px)", sm: "clamp(8px, 2.6svh, 21px)" }, px: { xs: .5, sm: 2 },
         border: 1, borderColor: "divider", borderRadius: "12px", bgcolor: "background.paper", color: "text.primary", textDecoration: "none", transition: "border-color .14s, transform .14s",
         "&:hover": { borderColor: "primary.main", transform: "translateY(-1px)", "& svg": { color: "primary.main" } } } },
-      h("svg", { viewBox: "0 0 24 24", width: 34, height: 34, "aria-hidden": "true", fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round", strokeLinejoin: "round", style: { display: "block" },
+      h("svg", { viewBox: "0 0 24 24", width: 34, height: 34, "aria-hidden": "true", fill: "none", stroke: "currentColor", strokeWidth: 1.4, strokeLinecap: "round", strokeLinejoin: "round", style: { display: "block", width: "clamp(21px, 4.2svh, 34px)", height: "clamp(21px, 4.2svh, 34px)" },
         dangerouslySetInnerHTML: { __html: p.glyph } }),
       h("span", { style: { fontWeight: 700, fontSize: "clamp(.85rem, 3.6vw, 1.05rem)" } }, p.title));
   }
