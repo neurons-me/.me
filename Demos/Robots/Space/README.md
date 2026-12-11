@@ -24,7 +24,7 @@ by all three, and mean something different in each kernel.
 |---|---|---|
 | `this.me@4.2.0/dist/me.es.js` | `8cc94d5273b05728713e7c06bcba6ab0d88c85d2a748dc885e7bca745605a61a` | fetched, hashed in the browser, imported only if it matches (unpkg fallback). SRI form: `sha384-mE9tYKOMpHpBjwb8N4EORuiVt5pS3hcfXirKkcrzSYdzub3Vvj2yqbwGdpqeeYFD` |
 | `this.me@4.1.0/dist/me.es.js` | `47cc8f9a9b5ee2921a59023d400e694d6c9b9f80a0782db850b06156cbb46afa` | `verify.mjs` only (4.1 comparison) |
-| `this.gui@4.5.7/dist/this.gui.umd.js` | `ce6970d7b76d675e707c173d186a776a10620b1434ca053ce531a680011fde16` | `<script>` SRI `sha384-2nsn6j+ycXlhY4vvAqbTcVsBi6arRmao6JIcCiBH/FjhCBAmaTyfVYYl5s1lMYmf` + sha256 re-check |
+| `this.gui@4.5.8/dist/this.gui.umd.js` | `07dbbd67c6cfde026dfc18fc389787df3c769b4010036f2257c37b58934975ae` | `<script>` SRI `sha384-TG6AholXx6oQsLDp6UxwSTwNA/8qCaoqwfuuEK7jQUIeVeBtr0SUmZ8HUeFOEfwF` + sha256 re-check |
 | `react@18.3.1` / `react-dom@18.3.1` UMD | | SRI (same pins as the Veracruz .GUI page) |
 
 ## Files
