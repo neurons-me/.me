@@ -24,10 +24,8 @@ import { normalizeSelectorPath } from "../src/utils.ts";
 type Mode = "eager" | "lazy";
 let passed = 0;
 const failures: string[] = [];
-function test(name: string, fn: () => void) {
-  try { fn(); passed++; console.log(`  ok  ${name}`); }
-  catch (e: any) { failures.push(name); console.log(`  FAIL ${name}\n       ${e?.message?.split("\n").join("\n       ")}`); }
-}
+const cases: Array<{name: string; fn: () => void | Promise<void>}> = [];
+function test(name: string, fn: () => void | Promise<void>) { cases.push({name, fn}); }
 function fresh(mode: Mode): any {
   const me: any = new (ME as any)();
   me.setRecomputeMode(mode);
@@ -572,34 +570,35 @@ for (const mode of ["eager", "lazy"] as Mode[]) {
     assert.equal(keep('z.["x"].w'), 5, "a quoted selector after a dot without brackets keeps the 4.1 read");
   });
   // S2 close, decision 2: per-input causes, fixed precedence, both input orders
-  t("decision 2: per-input causes and fixed precedence, identical in both input orders", () => {
-    const run = (expr: string, setup: (me: any) => void, target = ["s", "v"]) => {
+  t("decision 2: per-input causes and fixed precedence, identical in both input orders", async () => {
+    const run = async (expr: string, setup: (me: any) => void, target = ["s", "v"]) => {
       const me = fresh(mode);
+      await me.createIdentityRoot("aggregate-path-owner-fixture");
       me.x[1].f(1); me.x[2].g(1);                 // x[].f is incomplete (x.2.f missing)
       setup(me);
       me[target[0]]["="](target[1], expr);
       const e = me.explain(target.join("."));
       return { v: me(target.join(".")), u: e.meta.unresolved, st: e.derivation.inputs.map((i: any) => [i.path, i.status]).sort() };
     };
-    const both = (a: string, b: string, setup: (me: any) => void = () => {}, target?: string[]) => {
-      const r1 = run(a, setup, target), r2 = run(b, setup, target);
+    const both = async (a: string, b: string, setup: (me: any) => void = () => {}, target?: string[]) => {
+      const [r1, r2] = await Promise.all([run(a, setup, target), run(b, setup, target)]);
       assert.deepEqual(r1, r2, `${a} vs ${b}`);
       return r1;
     };
     // missing scalar + incomplete aggregate → missing-input; both causes kept
-    let r = both("nothere + x[].f", "x[].f + nothere");
+    let r = await both("nothere + x[].f", "x[].f + nothere");
     assert.deepEqual(r.u, { reason: "missing-input", inputs: ["s.nothere"], causes: [{ path: "s.nothere", status: "missing" }, { path: "x[].f", status: "incomplete" }] });
     assert.deepEqual(r.st, [["nothere", "missing"], ["x[].f", "incomplete"]]);
     // absent aggregate (empty collection) + incomplete aggregate → missing-input
-    r = both("y[].f + x[].f", "x[].f + y[].f");
+    r = await both("y[].f + x[].f", "x[].f + y[].f");
     assert.deepEqual(r.u, { reason: "missing-input", inputs: ["y[].f"], causes: [{ path: "x[].f", status: "incomplete" }, { path: "y[].f", status: "absent" }] });
     // incomplete only → incomplete
-    r = both("x[].f + 1", "1 + x[].f");
+    r = await both("x[].f + 1", "1 + x[].f");
     assert.deepEqual(r.u, { reason: "incomplete", inputs: ["x[].f"], causes: [{ path: "x[].f", status: "incomplete" }] });
     // authorized context (target inside a scope): the aggregate stays unsupported, never incomplete
-    r = both("nothere + x[].f", "x[].f + nothere", (me) => me.w["_"]("k"), ["w", "t"]);
+    r = await both("nothere + x[].f", "x[].f + nothere", (me) => me.w["_"]("k"), ["w", "t"]);
     assert.deepEqual(r.u, { reason: "missing-input", inputs: ["w.nothere"], causes: [{ path: "w.nothere", status: "missing" }, { path: "x[].f", status: "unsupported" }] });
-    r = both("x[].f + 1", "1 + x[].f", (me) => me.w["_"]("k"), ["w", "t"]);
+    r = await both("x[].f + 1", "1 + x[].f", (me) => me.w["_"]("k"), ["w", "t"]);
     assert.deepEqual(r.u, { reason: "evaluation-failed", inputs: ["x[].f"], causes: [{ path: "x[].f", status: "unsupported" }] });
     assert.equal(r.v, undefined);
   });
@@ -653,5 +652,9 @@ for (const mode of ["eager", "lazy"] as Mode[]) {
   });
 }
 
+for (const {name, fn} of cases) {
+  try { await fn(); passed++; console.log(`  ok  ${name}`); }
+  catch (e: any) { failures.push(name); console.log(`  FAIL ${name}\n       ${e.stack ?? e}`); }
+}
 console.log(`\n${passed} passed, ${failures.length} failed`);
 if (failures.length) { console.log("failed:\n  " + failures.join("\n  ")); process.exit(1); }

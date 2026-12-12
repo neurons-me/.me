@@ -630,6 +630,7 @@ export type MEDerivationUnresolved =
   | { reason: "evaluation-failed"; inputs?: string[]; detail?: string; causes?: MEUnresolvedCause[] };
 
 export interface MEDerivationRecord {
+  privateDeclaration?: boolean;
   expression: string;
   evalScope: SemanticPath;
   /**
@@ -736,6 +737,7 @@ export interface MEExplainResult {
   };
   meta: {
     dependsOn: string[];
+    declaration?: {status: "blocked" | "pending" | "historical"; reason?: string; historicalValue?: unknown};
     lastComputedAt?: number;
     /** Derivations evaluated by the last wave that touched this path. */
     k?: number;
@@ -853,6 +855,10 @@ export interface MEKernelLike extends Record<string, any> {
   /** Next `seq` to assign to a new memory — see kernel-state.ts. */
   seqCounter: number;
   _memories: KernelMemory[];
+  declarationStatus: Record<string, import('./declaration-state.ts').DeclarationStatus>;
+  declarationBarriers: Array<{pattern:Array<string|null>;reason:string}>;
+  declarationValues: Record<string, any>;
+  historicalValues: Record<string, any>;
   derivations: Record<string, MEDerivationRecord>;
   iteratorRules: Record<string, MEIteratorRule>;
   refSubscribers: Record<string, Set<string>>;

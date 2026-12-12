@@ -1,0 +1,58 @@
+{
+  "formatVersion": 2,
+  "memories": [
+    {
+      "path": "input",
+      "operator": null,
+      "expression": 10,
+      "value": 10,
+      "hash": "e926c070",
+      "prevHash": "",
+      "timestamp": 1797048000000,
+      "seq": 0
+    },
+    {
+      "path": "output",
+      "operator": "=",
+      "expression": 11,
+      "value": 11,
+      "hash": "083b106b",
+      "prevHash": "e926c070",
+      "timestamp": 1797048000000,
+      "seq": 1
+    }
+  ],
+  "localSecrets": {},
+  "localNoises": {},
+  "encryptedBranches": {},
+  "keySpaces": {},
+  "operators": {
+    "_": {
+      "kind": "secret"
+    },
+    "~": {
+      "kind": "noise"
+    },
+    "__": {
+      "kind": "pointer"
+    },
+    "->": {
+      "kind": "pointer"
+    },
+    "@": {
+      "kind": "identity"
+    },
+    "=": {
+      "kind": "eval"
+    },
+    "?": {
+      "kind": "query"
+    },
+    "-": {
+      "kind": "remove"
+    }
+  },
+  "identityRoot": null,
+  "migrationV4": {},
+  "migrationV4Values": {}
+}

@@ -105,6 +105,8 @@ const publicTrace = showExplain("users.pablo.isAdult");
 assert.equal(publicTrace.value, true);
 assert.deepEqual(publicTrace.meta.dependsOn, ["users.pablo.age"]);
 
+// Private formula declarations are sealed by this demo owner, not the hosting runtime.
+await me.createIdentityRoot("Social_Graph.ts-synthetic-owner-password");
 me.contacts.ana["_"]("thread-ana-key");
 me.contacts.ana.lastSeenDays(3);
 me.contacts.ana.priority(0.9);

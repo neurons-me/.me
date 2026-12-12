@@ -1,3 +1,5 @@
+import {restoreDeclarations,DECLARATION_OPERATOR} from "./declaration-state.ts";
+import {restoreOperatorDeclarations} from "./operator-state.ts";
 import { isPointer, pathStartsWith } from "./operators.ts";
 import { resolveBranchScope } from "./secret.ts";
 import { MEMORY_LOG_SECRET_PLACEHOLDER } from "./core-write.ts";
@@ -91,6 +93,7 @@ function clearIndexWinnerPrefix(self: MEKernelLike, prefix: string): void {
 import { noteIndexChange, noteIndexReplaced } from "./aggregate-index.ts";
 
 export function applyMemoryToIndex(self: MEKernelLike, t: KernelMemory): void {
+  if(t.operator===DECLARATION_OPERATOR||t.operator==='+')return;
   const p = t.path;
   const pathParts = p.split(".").filter(Boolean);
   if (t.operator === "_") {
@@ -186,6 +189,8 @@ export function rebuildIndex(self: MEKernelLike) {
   for (const t of orderedMemories) {
     applyMemoryToIndex(self, t);
   }
+  restoreOperatorDeclarations(self);
+  restoreDeclarations(self);
 }
 
 export function getIndex(self: MEKernelLike, path: SemanticPath): any {

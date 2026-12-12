@@ -100,6 +100,8 @@ const publicTrace = showExplain("shops[1].menu.isPremium");
 assert.equal(publicTrace.value, true);
 assert.deepEqual(publicTrace.meta.dependsOn, ["shops.1.menu.breakfastDeal"]);
 
+// Private formula declarations are sealed by this demo owner, not the hosting runtime.
+await me.createIdentityRoot("ShopsExample.ts-synthetic-owner-password");
 me.shops[1].ops["_"]("downtown-ops-key");
 me.shops[1].ops.beansKg(3);
 me.shops[1].ops["="]("needsRestock", "beansKg < 4");

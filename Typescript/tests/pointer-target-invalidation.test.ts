@@ -22,7 +22,7 @@ import { fileURLToPath } from "node:url";
 import ME from "../dist/index.js";
 
 type Mode = "eager" | "lazy";
-type Case = { name: string; run: (mode: Mode) => void };
+type Case = { name: string; run: (mode: Mode) => void | Promise<void> };
 
 function fresh(mode: Mode): any {
   const me: any = new (ME as any)();
@@ -279,8 +279,9 @@ const cases: Case[] = [
   },
   {
     name: "pointer into a secret scope: target write recomputes; explain still names only the literal path",
-    run(mode) {
+    async run(mode) {
       const me = fresh(mode);
+      await me.createIdentityRoot("pointer-formula-owner-fixture");
       me.vault["_"]("vault-door-01");
       me.vault.x(3);
       me.pick["->"]("vault");
@@ -318,7 +319,7 @@ let failed = 0;
 for (const mode of ["eager", "lazy"] as const) {
   for (const c of cases) {
     try {
-      c.run(mode);
+      await c.run(mode);
       console.log(`ok   [${mode}] ${c.name}`);
     } catch (err: any) {
       failed++;

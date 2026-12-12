@@ -1,5 +1,34 @@
 # TypeScript .me Changelog
 
+## Unreleased — isolated declaration-persistence candidate
+
+No release version assigned. This candidate retains snapshot format 2 and the
+existing linear FNV/prevHash history. It does not enable DAG, CBOR, a new AEAD,
+per-version DEKs or verified multi-host replay.
+
+- Persist formula/template declarations separately from their materialized values.
+  Secret-dependent declarations require the author's configured/unlocked identity
+  root and reuse existing authenticated v4 encryption. Scope keys remain separate.
+- Bare historical `=` records have ambiguous provenance: they could be literals
+  or computed values. Preserve their original records/values, expose an owner-only
+  historical diagnostic, and withhold them from current reads until explicitly
+  redeclared. New literal `=` writes record explicit provenance and survive restart.
+  This is a behavior change for old literals too; it is not a transparent patch.
+- Public diagnostics do not expose private failure reasons. A stale public result
+  whose declaration is private is unavailable to a public reader until the owner
+  recomputes; a public read cannot poison its producer's lazy cache.
+- Add `projectPublic(path)` for current public leaves/subtrees, using kernel
+  visibility/currentness. It never answers from raw historical rows. Consumers must
+  adopt it explicitly; changing a package pin does not fix their own projections.
+- Operator definitions now produce declaration events for memory-only replay;
+  legacy snapshot registries remain readable. No new runtime dependencies.
+- Tests provision author identity roots where private definitions require them,
+  and replace static-old-result expectations with blocked/resume expectations.
+
+This candidate intentionally does not change legacy replay into immutable DAG
+admission: its existing linear replay/hash behavior remains outside this hotfix.
+
+
 ## 5.0.0
 
 One breaking change: a seedless kernel is the public void seed. Everything else is 4.5.0.

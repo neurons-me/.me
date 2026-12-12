@@ -12,10 +12,11 @@ import { MEConstructor as ME, assert, makeSuite } from "./helpers.ts";
 const { test, summarize } = makeSuite("Interaction: root-scope secret × [] paths");
 const MODES = ["eager", "lazy"] as const;
 
-function kernel(mode: string, withData = true): any {
+async function kernel(mode: string, withData = true): Promise<{me: any}> {
   const me: any = new ME();
   me.setRecomputeMode(mode);
-  if (!withData) return me;
+  if (!withData) return {me};
+  await me.createIdentityRoot("root-aggregate-formula-owner");
   me["_"]("rk");
   me.z["[]"].w(1);
   me.z.a.w(5);
@@ -23,23 +24,18 @@ function kernel(mode: string, withData = true): any {
   me.robots[1].batteries[1].charge(40);
   me.robots[1].batteries[2].charge(30);
   me.t["="]("o", 'z["[]"].w + 1');
-  return me;
+  return {me};
 }
 const READS = ['z["[]"].w', "z['[]'].w", "z[]", "z[].w", "robots[1].batteries[]", "robots.1.batteries[].charge",
   "z.[].w", "z[ ].w", "a[]b", "x[][]", "z.w", "z.a.w", "t.o", "z"];
-// explain() of a DERIVATION under a secret exposes expr / input paths / dependsOn to guests in 4.1 already
-// (pre-existing, see the KNOWN case below), so the twin compares value and status for every path, and the full
-// shape only for paths that are not derivation targets.
-const stable = (e: any, full: boolean) => JSON.stringify(full
-  ? { path: e.path, value: e.value, expr: e.expr, derivation: e.derivation, dependsOn: e.meta?.dependsOn, unresolved: e.meta?.unresolved }
-  : { path: e.path, value: e.value });
-const DERIVED = new Set(["t.o"]);
+// Private source metadata is owner-only too; guests match empty kernels.
+const stable = (e: any) => JSON.stringify({path:e.path,value:e.value,expr:e.expr,derivation:e.derivation,dependsOn:e.meta?.dependsOn,unresolved:e.meta?.unresolved});
 
 async function main() {
   console.log("\n### Interaction — root-scope _ × [] paths");
   for (const mode of MODES) {
-    await test(`[${mode}] owner and key holder read the literal [] child and the formula; guest and wrong key do not`, () => {
-      const me = kernel(mode);
+    await test(`[${mode}] owner and key holder read the literal [] child and the formula; guest and wrong key do not`, async () => {
+      const {me} = await kernel(mode);
       assert.equal(me('z["[]"].w'), 1, "owner literal");
       assert.equal(me("t.o"), 2, "owner formula over the literal");
       assert.equal(me.as("rk")('z["[]"].w'), 1, "holder literal");
@@ -50,8 +46,8 @@ async function main() {
         assert.equal(g("z.w"), undefined);
       }
     });
-    await test(`[${mode}] aggregate and invalid []-form reads under a root secret: undefined, nothing written, any caller`, () => {
-      const me = kernel(mode);
+    await test(`[${mode}] aggregate and invalid []-form reads under a root secret: undefined, nothing written, any caller`, async () => {
+      const {me} = await kernel(mode);
       const before = JSON.stringify({ n: me.memories.length, idx: me.inspect().index });
       for (const caller of [me, me.as(null), me.as("wrong"), me.as("rk")]) {
         for (const p of ["z[]", "z[].w", "robots[1].batteries[]", "robots.1.batteries[].charge", "z.[].w", "z[ ].w", "a[]b", "x[][]", "[]"]) {
@@ -60,35 +56,30 @@ async function main() {
       }
       assert.equal(JSON.stringify({ n: me.memories.length, idx: me.inspect().index }), before, "no write");
     });
-    await test(`[${mode}] twin: a guest sees the same as on an empty kernel (reads and explain)`, () => {
-      const B = kernel(mode, true).as(null);
-      const A = kernel(mode, false).as(null);
+    await test(`[${mode}] twin: a guest sees the same as on an empty kernel (reads and explain)`, async () => {
+      const B = (await kernel(mode, true)).me.as(null);
+      const A = (await kernel(mode, false)).me.as(null);
       for (const p of READS) {
         assert.deepEqual(B(p), A(p), `read ${p}`);
-        assert.equal(stable(B.explain(p), !DERIVED.has(p)), stable(A.explain(p), !DERIVED.has(p)), `explain ${p}`);
+        assert.equal(stable(B.explain(p)), stable(A.explain(p)), `explain ${p}`);
       }
     });
-    await test(`[${mode}] KNOWN pre-existing (4.1): guest explain of a derivation under a secret shows expr and input paths — same shape for a literal-path formula as for a plain one (no new class)`, () => {
-      const shape = (expr: string, ref: string) => {
+    await test(`[${mode}] protected source metadata is absent to guests for literal and plain refs`, async () => {
+      for (const expr of ['z["[]"].w + 1', 'a + 1']) {
         const me: any = new ME();
-        me.setRecomputeMode(mode);
-        me["_"]("rk");
-        me.z["[]"].w(1); me.a(1);
-        me.t["="]("o", expr);
-        const e = me.as(null).explain("t.o");
-        assert.equal(e.value, undefined, "no value");
-        assert.equal(e.derivation.inputs[0].value, undefined, "no input value");
-        return JSON.stringify({ hasExpr: e.expr === expr, inputs: e.derivation.inputs.map((i: any) => ({ ...i, label: i.label === ref, path: i.path === ref })) });
-      };
-      assert.equal(shape('z["[]"].w + 1', 'z["[]"].w'), shape("a + 1", "a"));
+        await me.createIdentityRoot('root-aggregate-formula-owner');
+        me.setRecomputeMode(mode);me['_']('rk');me.z['[]'].w(1);me.a(1);me.t['=']('o',expr);
+        const e=me.as(null).explain('t.o');
+        assert.equal(e.value,undefined);assert.equal(e.expr,null);assert.equal(e.derivation,null);assert.deepEqual(e.meta.dependsOn,[]);
+      }
     });
-    await test(`[${mode}] explain of a quoted literal path goes through the stealth check (guest value undefined)`, () => {
-      const me = kernel(mode);
+    await test(`[${mode}] explain of a quoted literal path goes through the stealth check (guest value undefined)`, async () => {
+      const {me} = await kernel(mode);
       assert.equal(me.explain('z["[]"].w').value, 1, "owner");
       assert.equal(me.as(null).explain('z["[]"].w').value, undefined, "guest");
       assert.equal(me.as("wrong").explain('z["[]"].w').value, undefined, "wrong key");
     });
-    await test(`[${mode}] root _ plus the historical z["[]"]["_"] scope: scopes "" and "z"; guest reads nothing`, () => {
+    await test(`[${mode}] root _ plus the historical z["[]"]["_"] scope: scopes "" and "z"; guest reads nothing`, async () => {
       const me: any = new ME();
       me.setRecomputeMode(mode);
       me["_"]("rk");
@@ -103,17 +94,18 @@ async function main() {
         assert.equal(g('z["[]"].w'), undefined);
       }
     });
-    await test(`[${mode}] snapshot → hydrate: guest still blocked; owner after resupply reads the literal`, () => {
-      const me = kernel(mode);
+    await test(`[${mode}] snapshot → hydrate: guest still blocked; owner after resupply reads the literal`, async () => {
+      const {me} = await kernel(mode);
       const k: any = new ME();
       k.setRecomputeMode(mode);
       k.hydrate(JSON.parse(JSON.stringify(me.exportSnapshot())));
       for (const p of READS) assert.equal(k.as(null)(p), undefined, `guest ${p} after hydrate`);
+      await k.unlockIdentity("root-aggregate-formula-owner");
       k["_"]("rk");
       assert.equal(k('z["[]"].w'), 1, "owner after resupply");
       for (const p of READS) assert.equal(k.as(null)(p), undefined, `guest ${p} after resupply`);
     });
   }
-  summarize();
+  if (!summarize()) process.exitCode = 1;
 }
-main();
+main().catch(error => { console.error(error); process.exitCode = 1; });

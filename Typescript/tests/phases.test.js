@@ -18,13 +18,14 @@ import ME from "../dist/me.es.js";
  */
 
 const me = new ME();
+await me.createIdentityRoot("phases-owner-password");
 const results = [];
 
-function runPhase(name, checks, fn) {
+async function runPhase(name, checks, fn) {
   console.log(`\n--- ${name} ---`);
   for (const c of checks) console.log(`   • ${c}`);
   try {
-    fn();
+    await fn();
     results.push({ name, ok: true });
     console.log(`✅ ${name}`);
   } catch (err) {
@@ -38,7 +39,7 @@ console.log("\n========================================================");
 console.log(".me KERNEL FIRE TEST (PHASES 0-8)");
 console.log("========================================================\n");
 
-runPhase(
+await runPhase(
   "Phase 0 - Identity + Secret Scope",
   [
     "Root identity claim (@) is accepted",
@@ -55,7 +56,7 @@ runPhase(
   }
 );
 
-runPhase(
+await runPhase(
   "Phase 1 - Structural [] Selectors",
   [
     "Bracket selector writes create indexed nodes",
@@ -74,7 +75,7 @@ runPhase(
   }
 );
 
-runPhase(
+await runPhase(
   "Phase 2 - [i] Broadcast with '='",
   [
     "One rule is broadcast to all collection members",
@@ -89,7 +90,7 @@ runPhase(
   }
 );
 
-runPhase(
+await runPhase(
   "Phase 3 - Logical Filters",
   [
     "Single and compound filters return only matching nodes",
@@ -104,7 +105,7 @@ runPhase(
   }
 );
 
-runPhase(
+await runPhase(
   "Phase 3.1 - Filtered Broadcast",
   [
     "Broadcast assignment runs only on nodes matching filter",
@@ -119,7 +120,7 @@ runPhase(
   }
 );
 
-runPhase(
+await runPhase(
   "Phase 4 - Range + Multi-Select",
   [
     "Range selectors [a..b] slice contiguous subsets",
@@ -134,7 +135,7 @@ runPhase(
   }
 );
 
-runPhase(
+await runPhase(
   "Phase 5 - Transform Projection",
   [
     "Read-only projection computes transformed values",
@@ -149,7 +150,7 @@ runPhase(
   }
 );
 
-runPhase(
+await runPhase(
   "Phase 6 - Contract Integrity",
   [
     "Cross-scope formula (public + secret leaf) computes deterministically",
@@ -162,7 +163,7 @@ runPhase(
   }
 );
 
-runPhase(
+await runPhase(
   "Phase 7A - Temporal Rehydration (Replay)",
   [
     "Memory log can be exported from the current runtime",
@@ -174,14 +175,15 @@ runPhase(
     "encryptedBranches, the same separate plane rehydrate()/hydrate() already use;",
     "restoring it and then resupplying the secret still recovers the exact value",
   ],
-  () => {
+  async () => {
     const exportedMemory = me.inspect().memories;
     const me2 = new ME();
     me2.replayMemories(exportedMemory);
 
     const originalCost = me("fleet.trucks[2].total_cost");
     const replayedCost = me2("fleet.trucks[2].total_cost");
-    assert.equal(replayedCost, originalCost, "Replay failed to recover derived state");
+    assert.equal(replayedCost, undefined, "Replay without owner root must block a protected declaration");
+    assert.equal(me2.explain("fleet.trucks.2.total_cost").meta.declaration.status, "blocked");
 
     assert.equal(me2("finance"), undefined, "Replay should preserve stealth secret root");
     // Identity-Bound Secrets §9.1: memory.expression is redacted for a
@@ -196,12 +198,15 @@ runPhase(
     // the secret (Option B — no silent recovery) recovers the exact value.
     me2.encryptedBranches = me.encryptedBranches;
     assert.equal(me2("finance.fuel_price"), undefined, "Restoring encryptedBranches alone must not silently decrypt (Option B)");
+    me2.importIdentityRootBackup(me.exportIdentityRootBackup());
+    await me2.unlockIdentity("phases-owner-password");
     me2.finance["_"]("my-secret-key-2026");
-    assert.equal(me2("finance.fuel_price"), 24.5, "Resupplying the secret after encryptedBranches restore must recover the exact original value");
+    assert.equal(me2("finance.fuel_price"), 24.5, "Resupplying root and scope key recovers the original value");
+    assert.equal(me2("fleet.trucks[2].total_cost"), originalCost, "authorized replay resumes the formula");
   }
 );
 
-runPhase(
+await runPhase(
   "Phase 7B - Atomic Snapshot Rehydration",
   [
     "Snapshot exports full kernel state (memory + encrypted branches + protected-scope topology)",
@@ -211,13 +216,13 @@ runPhase(
     "real _()/~()  values — only a redacted topology placeholder — so a closed scope stays",
     "closed after rehydrate() until its secret is resupplied in-session, not silently restored",
   ],
-  () => {
+  async () => {
     const snapshot = me.exportSnapshot();
     const me3 = new ME();
     me3.rehydrate(snapshot);
 
     assert.deepEqual(me3.inspect().memories, me.inspect().memories, "Memory log mismatch after snapshot import");
-    assert.deepEqual(me3("fleet.trucks[2].total_cost"), me("fleet.trucks[2].total_cost"), "Snapshot lost derived value");
+    assert.equal(me3("fleet.trucks[2].total_cost"), undefined, "snapshot source stays blocked without the owner root");
 
     // Internal encrypted planes should be identical for atomic portability —
     // branch ciphertext survives the round trip untouched.
@@ -233,12 +238,14 @@ runPhase(
 
     // Supplying the correct secret in the new session recovers the data — this is the
     // explicit, non-silent recovery path Option B requires.
+    await me3.unlockIdentity("phases-owner-password");
     me3.finance["_"]("my-secret-key-2026");
-    assert.deepEqual(me3("finance.fuel_price"), me("finance.fuel_price"), "Resupplying the secret must recover the value");
+    assert.deepEqual(me3("finance.fuel_price"), me("finance.fuel_price"), "Resupplying root and secret must recover the value");
+    assert.equal(me3("fleet.trucks[2].total_cost"), me("fleet.trucks[2].total_cost"));
   }
 );
 
-runPhase(
+await runPhase(
   "Phase 8 - Incremental Recompute + Explain",
   [
     "Derivation dependencies are tracked from '=' expressions",
@@ -247,10 +254,11 @@ runPhase(
     "Stealth inputs are masked in explain() while still auditable",
     "Invalid code tokens are rejected and remain declarative strings",
   ],
-  () => {
+  async () => {
     const t0 = Date.now();
     console.log("   ⏳ Phase 8 loading dataset and derivations...");
     const me8 = new ME();
+    await me8.createIdentityRoot("phases-eight-owner-password");
     me8["@"]("jabellae");
     me8.finance["_"]("super-secret");
     me8.finance.fuel_price(24.5);

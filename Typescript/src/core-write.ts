@@ -1,3 +1,6 @@
+import {restoreOperatorDeclarations} from "./operator-state.ts";
+import {noteIndexChange} from "./aggregate-index.ts";
+import {persistFormula,persistTemplate,requireFormulaIdentity,resumeDeclarations,restoreDeclarations,DECLARATION_OPERATOR,persistLiteral} from "./declaration-state.ts";
 import {
   encryptBlobV3WithDerivedKeys,
   encryptBlobV4WithDerivedKeys,
@@ -60,6 +63,7 @@ import {
 } from "./memory-redaction.ts";
 import {
   cloneValue,
+  createDefaultOperators,
   getPrevMemoryHash,
   hashFn,
   normalizeSelectorPath,
@@ -316,7 +320,7 @@ function registerStealthScope(self: MEKernelLike, scopePath: SemanticPath, scope
   (self as any)._ownerScope = scopeValue;
 }
 
-export function learn(self: MEKernelLike, memory: unknown): void {
+function learnLegacy(self: MEKernelLike, memory: unknown): void {
   const next = cloneValue(memory ?? {}) as Partial<ReplayMemoryInput>;
   const path = String(next.path || "")
     .split(".")
@@ -358,7 +362,17 @@ export function learn(self: MEKernelLike, memory: unknown): void {
   applyGenericReplayWrite(self, path, next.expression, next.operator ?? null, next.value);
 }
 
+export function learn(self: MEKernelLike,memory:unknown):void {
+ const m=memory as ReplayMemoryInput;
+ if(m && (m.operator===DECLARATION_OPERATOR||m.operator==='+'||m.operator==='='&&(typeof m.hash==='string'||typeof m.seq==='number'||typeof m.timestamp==='number')))commitMemoryOnly(self,String(m.path??"").split(".").filter(Boolean),m.operator??null,cloneValue(m.expression),cloneValue(m.value));
+ else {learnLegacy(self,memory);return;}
+ restoreOperatorDeclarations(self);
+ restoreDeclarations(self);
+}
+
 export function replayMemories(self: MEKernelLike, memories: ReplayMemoryInput[]): void {
+  self.operators=createDefaultOperators();
+  self.declarationStatus={};self.declarationBarriers=[];self.declarationValues={};self.historicalValues={};
   self.localSecrets = {};
   self.localNoises = {};
   self.protectedScopeKeys.clear();
@@ -410,7 +424,11 @@ export function replayMemories(self: MEKernelLike, memories: ReplayMemoryInput[]
       continue;
     }
 
-    if (t.operator === "=" || t.operator === "?") {
+    if ([DECLARATION_OPERATOR,"+","="].includes(t.operator??"")) {
+      commitMemoryOnly(self,path,t.operator,t.expression,t.value);
+      continue;
+    }
+    if (t.operator === "?") {
       self.postulate(path, t.value, t.operator);
       continue;
     }
@@ -891,7 +909,7 @@ export function commitValueMapping(
     storedValue = MEMORY_LOG_SECRET_PLACEHOLDER;
     loggedExpression = MEMORY_LOG_SECRET_PLACEHOLDER;
   } else if (effectiveSecret) {
-    const shouldEncryptValue = operator !== "=" && operator !== "?";
+    const shouldEncryptValue = operator !== "?";
     if (isPointer(expression) || isIdentityRef(expression) || !shouldEncryptValue) {
       storedValue = expression;
     } else {
@@ -952,6 +970,9 @@ export function commitValueMapping(
     storedValue = expression;
   }
 
+  delete self.declarationValues[targetPath.join('.')];
+  if(operator==='='&&!self.derivations[targetPath.join('.')])persistLiteral(self,targetPath);
+  if(self.declarationStatus[targetPath.join('.')]?.status==='historical'){delete self.declarationStatus[targetPath.join('.')];delete self.historicalValues[targetPath.join('.')];}
   return commitMemoryOnly(self, targetPath, operator, loggedExpression, storedValue);
 }
 
@@ -973,7 +994,9 @@ export function commitMapping(
       const normalizedScopePath = normalizeSecretScopePath41(instruction.path);
       registerStealthScope(self, normalizedScopePath, instruction.value);
       bumpSecretEpoch(self);
-      return commitMemoryOnly(self, normalizedScopePath, "_", "***", "***");
+      const memory=commitMemoryOnly(self, normalizedScopePath, "_", "***", "***");
+      resumeDeclarations(self);
+      return memory;
     }
     default:
       return undefined;
@@ -989,8 +1012,9 @@ export function postulate(
   const targetPath = path;
   const def = isDefineOpCall(targetPath, expression);
   if (def) {
-    self.operators[def.op] = { kind: def.kind };
-    return;
+    if(def.op===DECLARATION_OPERATOR)throw new Error("RESERVED_DECLARATION_OPERATOR");
+    Object.defineProperty(self.operators,def.op,{value:{kind:def.kind},enumerable:true,writable:true,configurable:true});
+    return commitMemoryOnly(self,[],"+",[def.op,def.kind],{name:def.op,kind:def.kind});
   }
 
   const { leaf } = splitPath(targetPath);
@@ -1045,6 +1069,9 @@ export function postulate(
         name: ev.name,
         expr: ev.expr,
       };
+      const indices=collectIteratorIndices(self,ev.targetPath);
+      for(const idx of indices){const scope=normalizeSelectorPath(substituteIteratorInPath(rule.targetPath,idx));requireFormulaIdentity(self,[...scope,rule.name],scope,substituteIteratorInExpression(rule.expr,idx));}
+      persistTemplate(self,rule);
       setIteratorRule(self, iteratorRuleKey(rule), rule);
       let out: any = undefined;
       for (const idx of collectIteratorIndices(self, ev.targetPath)) {
@@ -1091,7 +1118,9 @@ export function postulate(
     self.localNoises[noiseCall.scopeKey] = expression;
     bumpSecretEpoch(self);
     const scopePath = noiseCall.scopeKey ? noiseCall.scopeKey.split(".").filter(Boolean) : [];
-    return commitMemoryOnly(self, scopePath, "~", "***", "***");
+    const memory=commitMemoryOnly(self, scopePath, "~", "***", "***");
+    resumeDeclarations(self);
+    return memory;
   }
 
   const memory = commitValueMapping(self, targetPath, expression, operator);
@@ -1127,10 +1156,13 @@ function instantiateIteratorRule(self: MEKernelLike, rule: MEIteratorRule, idx: 
 // missing input, a cycle, a failed evaluation) the value is `undefined` and the
 // reason is kept for explain().
 function declareDerivation(self: MEKernelLike, assignTarget: SemanticPath, evalScope: SemanticPath, expr: string): any {
+  const privateDeclaration=persistFormula(self,assignTarget,evalScope,expr);
   registerDerivation(self, assignTarget, evalScope, expr);
   const d = self.derivations[assignTarget.join(".")];
+  d.privateDeclaration=privateDeclaration;
   const { value, unresolved } = computeDerivation(self, d, assignTarget.join("."));
   d.unresolved = unresolved;
+  self.declarationStatus[assignTarget.join(".")]={status:privateDeclaration&&unresolved?"pending":"ready",private:privateDeclaration};
   const out = postulate(self, assignTarget, value, "=");
   d.lastValue = value;
   return out;
@@ -1269,4 +1301,11 @@ export function removeSubtree(self: MEKernelLike, targetPath: SemanticPath) {
     (key) => pathStr === "" || key === pathStr || key.startsWith(pathStr + "."),
   );
   invalidateFromPaths(self, removedRoots, pathStr);
+}
+
+/** Reconstructed views never append history or change a retained record. */
+export function projectFormulaValue(self:MEKernelLike,path:SemanticPath,value:any):void {
+  const p=path.join('.');
+  if(resolveBranchScope(self,path)!==null)self.declarationValues[p]=value;
+  else {self.index[p]=value;noteIndexChange(self,p);}
 }

@@ -1,3 +1,4 @@
+import {restoreDeclarations} from "./declaration-state.ts";
 /**
  * Kernel glue for Identity-Bound Secrets. Wires `identity-root.ts` (pure
  * crypto) into `ME` instances: where the wrapped root lives, session-only
@@ -94,6 +95,7 @@ export async function unlockIdentity(self: MEKernelLike, password: string): Prom
   self.identityRootUnwrapped = root;
   self.identityRootId = self.identityRootEnvelope.rootId;
   bumpSecretEpoch(self);
+  restoreDeclarations(self);
   return { rootId: self.identityRootId };
 }
 
@@ -126,6 +128,7 @@ export function lockIdentity(self: MEKernelLike): void {
   self.localNoises = {};
   (self as any)._ownerScope = null;
   bumpSecretEpoch(self);
+  restoreDeclarations(self);
 }
 
 /**
@@ -228,6 +231,7 @@ export async function rotateIdentityRoot(
   self.migrationV4 = {};
   self.migrationV4Values = {};
   bumpSecretEpoch(self);
+  restoreDeclarations(self);
   return { rootId, previousRootId };
 }
 
@@ -266,6 +270,7 @@ export function importIdentityRootBackup(
   wipe(self.identityRootUnwrapped);
   self.identityRootUnwrapped = null;
   bumpSecretEpoch(self);
+  restoreDeclarations(self);
   return { rootId: envelope.rootId };
 }
 

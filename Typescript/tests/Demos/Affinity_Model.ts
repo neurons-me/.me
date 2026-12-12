@@ -127,6 +127,8 @@ assert.deepEqual(publicTrace.meta.dependsOn, [
   "affinity.targets.2.quality",
 ]);
 
+// Private formula declarations are sealed by this demo owner, not the hosting runtime.
+await me.createIdentityRoot("Affinity_Model.ts-synthetic-owner-password");
 me.affinity.private["_"]("affinity-private-key");
 me.affinity.private.boostThreshold(0.7);
 me.affinity.private["="]("readyToBoost", "boostThreshold >= 0.7");

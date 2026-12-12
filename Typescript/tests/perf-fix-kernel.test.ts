@@ -7,9 +7,13 @@ let passed = 0;
 let failed = 0;
 // PERF_FIX_BASELINE=1 runs only the behavior checks (the ones v4.2.0 must pass too), skipping memo internals.
 const BASELINE = process.env.PERF_FIX_BASELINE === "1";
-function test(name: string, fn: () => void) {
+const cases: Array<{name: string; fn: () => void | Promise<void>}> = [];
+function test(name: string, fn: () => void | Promise<void>) {
+  cases.push({name, fn});
+}
+async function run(name: string, fn: () => void | Promise<void>) {
   if (BASELINE && name.startsWith("[memo]")) { console.log(`  skip ${name}`); return; }
-  try { fn(); passed++; console.log(`  ok  ${name}`); }
+  try { await fn(); passed++; console.log(`  ok  ${name}`); }
   catch (e: any) { failed++; console.log(`  FAIL ${name}\n       ${e?.message ?? e}`); }
 }
 const memo = (me: any): Map<string, unknown> => me.compiledEvalMemo;
@@ -61,14 +65,18 @@ test("[memo] memo is text-only and cleared on every secret epoch (scope declared
   me.w["_"]("k");
   assert.equal(memo(me).size, 0, "cleared when a scope is declared");
   me.p["="]("e", "q + 1");
+  memo(me).set("previous-session-cache-marker", {});
   me("ana", "luna");
-  assert.equal(memo(me).size, 0, "cleared on identity transition");
+  assert.equal(memo(me).has("previous-session-cache-marker"), false, "old session cache cleared before public declarations reconstruct");
+  assert.equal(me("p.e"), 987655, "public declarations reconstruct after the transition");
   const me2: any = new ME(); me2.hydrate(me.exportSnapshot());
-  assert.equal(memo(me2).size, 0, "fresh after hydrate");
+  assert.equal(memo(me2).has("previous-session-cache-marker"), false, "hydrate does not import runtime cache entries");
+  assert.equal(me2("p.e"), 987655, "fresh view re-evaluates the public source");
 });
 
-test("fast path flips at the first scope: stealth root, owner reads, guest reads, explain masking", () => {
+test("fast path flips at the first scope: stealth root, owner reads, guest reads, explain masking", async () => {
   const me: any = new ME();
+  await me.createIdentityRoot("perf-formula-owner-fixture");
   me.p.q(3); me.p["="]("d", "q * 2");
   assert.deepEqual([me("p.d"), me.as(null)("p.d")], [6, 6]);
   me.fin["_"]("k1"); me.fin.price(2); me.p["="]("c", "q * fin.price");
@@ -82,15 +90,17 @@ test("fast path flips at the first scope: stealth root, owner reads, guest reads
   assert.equal(me("p.c"), 9);
 });
 
-test("after snapshot hydrate and memory replay the scoped answers hold (same as 4.2.0)", () => {
+test("after snapshot hydrate and memory replay the scoped answers hold (same as 4.2.0)", async () => {
   const me: any = new ME();
+  await me.createIdentityRoot("perf-formula-owner-fixture");
   me.p.q(3); me.p["="]("d", "q * 2");
   me.fin["_"]("k1"); me.fin.price(3); me.p["="]("c", "q * fin.price");
   for (const other of [(() => { const x: any = new ME(); x.hydrate(me.exportSnapshot()); return x; })(),
                        (() => { const x: any = new ME(); x.replayMemories(me.inspect().memories); return x; })()]) {
     assert.equal(other("fin"), undefined);
     assert.equal(other.as(null)("fin.price"), undefined);
-    assert.equal(other("p.c"), 9);
+    assert.equal(other("p.c"), undefined, "protected formula cannot be reopened without the owner root");
+    assert.equal(other.explain("p.c").meta.declaration.status, "blocked");
     assert.equal(other("p.d"), 6);
   }
   me["-"]("fin");
@@ -99,15 +109,16 @@ test("after snapshot hydrate and memory replay the scoped answers hold (same as 
   assert.equal(me("p.d"), 6);
 });
 
-test("root _ : scope over everything after it, guest sees nothing, snapshot keeps it", () => {
+test("root _ : scope over everything after it, guest sees nothing, snapshot keeps it", async () => {
   const me: any = new ME();
+  await me.createIdentityRoot("perf-formula-owner-fixture");
   me.a(1); me["="]("b", "a + 1");
   assert.deepEqual([me("a"), me("b")], [1, 2]);
   me["_"]("root-secret"); me.c(5); me["="]("d", "c * 2");
   assert.deepEqual([me("c"), me("d")], [5, 10]);
   assert.deepEqual([me.as(null)("c"), me.as(null)("d"), me.as(null)("a")], [undefined, undefined, undefined]);
   const me2: any = new ME(); me2.hydrate(me.exportSnapshot());
-  assert.equal(me2("d"), 10);
+  assert.equal(me2("d"), undefined, "restored protected declaration is blocked, never stale");
   assert.equal(me2.as(null)("c"), undefined);
 });
 
@@ -140,5 +151,6 @@ test("inherited-key paths behave exactly as in 4.2.0 (no-scope path keeps the wa
   }
 });
 
+for (const {name, fn} of cases) await run(name, fn);
 console.log(`\n${passed} passed, ${failed} failed`);
 if (failed > 0) process.exit(1);

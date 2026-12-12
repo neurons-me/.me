@@ -1,3 +1,4 @@
+import {unavailablePublicDeclaration} from "./declaration-visibility.ts";
 /**
  * Reference evaluator for the collection aggregate (contract v4.1 §1–§3; stage S3).
  *
@@ -92,7 +93,7 @@ function publicEntry(self: MEKernelLike, key: string): boolean {
  * A formula whose target is protected is not part of the public view and is never refreshed from here.
  */
 export function refreshPublicMemberFormulas(self: MEKernelLike, prefix: string, ownTarget?: string, refresh?: (key: string) => void): void {
-  if (self.recomputeMode !== "lazy") return;
+  if (self.recomputeMode !== "lazy" && !refresh) return;
   const dot = prefix + ".";
   for (const key of Object.keys(self.derivations)) {
     if (key === ownTarget || !key.startsWith(dot) || !isPublicKey(self, key)) continue;
@@ -170,7 +171,7 @@ export function evaluateAggregate(
     if (isPointer(self.index[tk])) return { value: undefined, status: "deferred", reason: "pointer", members: m, terms: null, domain: null };
     const path = renderSegments(parts);
     let v: any;
-    if (publicEntry(self, tk)) v = self.index[tk];
+    if (publicEntry(self, tk)) v = unavailablePublicDeclaration(self,parts)?undefined:self.index[tk];
     else if (groups.get(member)!.some((k) => k.startsWith(tk + "."))) v = {}; // a subtree, not a term
     if (v === undefined) problems.push({ path, kind: "missing" });
     else if (v === null) problems.push({ path, kind: "null" });

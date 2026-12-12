@@ -7,9 +7,9 @@ import {
   legacyXorEncrypt,
 } from "./_fixtures/secret-blobs.fixture.mjs";
 
-function test(name, fn) {
+async function test(name, fn) {
   try {
-    fn();
+    await fn();
     console.log(`✅ ${name}`);
   } catch (err) {
     console.error(`❌ ${name}`);
@@ -34,7 +34,7 @@ function waitNextMs() {
 
 console.log("\n### DSL Contract Tests (Phase 6)");
 
-test("boot + basic set/get", () => {
+await test("boot + basic set/get", () => {
   const me = new ME();
   assert.equal(typeof me, "function");
   me.profile.name("Abella");
@@ -43,7 +43,7 @@ test("boot + basic set/get", () => {
   assert.equal(me("profile.age"), 30);
 });
 
-test("constructor bootstrap preserves callable proxy after hydrate", () => {
+await test("constructor bootstrap preserves callable proxy after hydrate", () => {
   const me = new ME();
   me.profile.name("Bootstrap");
   me.wallet["_"]("ctor-steel-door");
@@ -68,7 +68,7 @@ test("constructor bootstrap preserves callable proxy after hydrate", () => {
   assert.equal(typeof restored["!"].snapshot.export, "function");
 });
 
-test("execute dispatch keeps kernel and keyspace routes stable", () => {
+await test("execute dispatch keeps kernel and keyspace routes stable", () => {
   const me = new ME();
 
   me.execute("me://self:write/profile/name", "Dispatch");
@@ -83,7 +83,7 @@ test("execute dispatch keeps kernel and keyspace routes stable", () => {
   assert.deepEqual(me.execute("me://self:read/keys/app"), envelope);
 });
 
-test("mutation helpers preserve learn + replay semantics", () => {
+await test("mutation helpers preserve learn + replay semantics", () => {
   const me = new ME();
 
   me.learn({ path: "profile.name", expression: "Writer" });
@@ -138,7 +138,7 @@ test("mutation helpers preserve learn + replay semantics", () => {
   assert.notEqual(restored("profile.legacy"), "remove-me");
 });
 
-test("public memory surfaces redact effectiveSecret and stay replayable", () => {
+await test("public memory surfaces redact effectiveSecret and stay replayable", () => {
   const me = new ME();
   me.profile.name("Public");
   me.vault["_"]("steel-door");
@@ -168,7 +168,7 @@ test("public memory surfaces redact effectiveSecret and stay replayable", () => 
   assert.equal(replayed("vault.balance"), 33);
 });
 
-test("snapshot import accepts both public and legacy memory payloads", () => {
+await test("snapshot import accepts both public and legacy memory payloads", () => {
   const me = new ME();
   me.profile.name("Legacy");
   me.vault["_"]("steel-door");
@@ -199,7 +199,7 @@ test("snapshot import accepts both public and legacy memory payloads", () => {
   assert.equal(legacyRestored("vault.balance"), 44);
 });
 
-test("phase1 selector [] fixed id", () => {
+await test("phase1 selector [] fixed id", () => {
   const me = new ME();
   me.finca.lote[1].kilos(100);
   me.finca.lote[1].precio(45);
@@ -207,7 +207,7 @@ test("phase1 selector [] fixed id", () => {
   assert.equal(me("finca.lote[1].precio"), 45);
 });
 
-test("phase2 iterator broadcast [i] with '='", () => {
+await test("phase2 iterator broadcast [i] with '='", () => {
   const me = new ME();
   me.finca.lote[1].kilos(100);
   me.finca.lote[1].precio(45);
@@ -220,7 +220,7 @@ test("phase2 iterator broadcast [i] with '='", () => {
   assert.equal(me("finca.lote[2].total"), 6000);
 });
 
-test("phase3 filter read + phase3.1 logical filters", () => {
+await test("phase3 filter read + phase3.1 logical filters", () => {
   const me = new ME();
   me.finca.lote[1].kilos(100);
   me.finca.lote[1].precio(45);
@@ -235,7 +235,7 @@ test("phase3 filter read + phase3.1 logical filters", () => {
   assert.deepEqual(orFilter, { "1": 45, "3": 40 });
 });
 
-test("phase3.1 filtered broadcast for '='", () => {
+await test("phase3.1 filtered broadcast for '='", () => {
   const me = new ME();
   me.transporte.camion[1].km(500);
   me.transporte.camion[1].diesel(100);
@@ -251,7 +251,7 @@ test("phase3.1 filtered broadcast for '='", () => {
   assert.equal(me("transporte.camion[3].alerta"), undefined);
 });
 
-test("phase4 multi-select and range", () => {
+await test("phase4 multi-select and range", () => {
   const me = new ME();
   me.finca.lote[1].kilos(100);
   me.finca.lote[2].kilos(120);
@@ -262,7 +262,7 @@ test("phase4 multi-select and range", () => {
   assert.deepEqual(me("finca.lote[2..4].kilos"), { "2": 120, "3": 80, "4": 130 });
 });
 
-test("phase5 transform projection", () => {
+await test("phase5 transform projection", () => {
   const me = new ME();
   me.finca.lote[1].kilos(100);
   me.finca.lote[2].kilos(120);
@@ -272,7 +272,7 @@ test("phase5 transform projection", () => {
   assert.deepEqual(projected, { "1": 90, "2": 108, "3": 72 });
 });
 
-test("runtime escape plane exposes reflective kernel helpers", () => {
+await test("runtime escape plane exposes reflective kernel helpers", () => {
   const me = new ME();
   me.profile.name("Abella");
 
@@ -310,7 +310,7 @@ test("runtime escape plane exposes reflective kernel helpers", () => {
   assert.equal(typeof me2["!"].snapshot.rehydrate, "function");
 });
 
-test("explicit guest scope does not collapse back to owner scope", () => {
+await test("explicit guest scope does not collapse back to owner scope", () => {
   const me = new ME();
   me.finance["_"]("k-2026");
   me.finance.fuel_price(99);
@@ -322,8 +322,9 @@ test("explicit guest scope does not collapse back to owner scope", () => {
   assert.equal(me.as(null)("finance.public_note"), undefined);
 });
 
-test("explain() masks stealth inputs while keeping public inputs visible", () => {
+await test("explain() masks stealth inputs while keeping public inputs visible", async () => {
   const me = new ME();
+  await me.createIdentityRoot("dsl-contract-owner-fixture");
   me.finance["_"]("k-2026");
   me.finance.fuel_price(24.5);
   me.fleet.trucks[1].fuel(100);
@@ -347,7 +348,7 @@ test("explain() masks stealth inputs while keeping public inputs visible", () =>
   assert.equal(priceInput.value, "●●●●");
 });
 
-test("explain() exposes expr plus recompute wave metadata for the selected target", () => {
+await test("explain() exposes expr plus recompute wave metadata for the selected target", () => {
   const me = new ME();
   me.units[1].seed(1);
   me.units[1]["="]("mid", "seed + 1");
@@ -364,7 +365,7 @@ test("explain() exposes expr plus recompute wave metadata for the selected targe
   assert.equal(trace.meta.sourcePath, "units.1.seed");
 });
 
-test("secret branch blobs are non-deterministic across identical writes", () => {
+await test("secret branch blobs are non-deterministic across identical writes", () => {
   const me = new ME();
   me.wallet["_"]("steel-door");
   me.wallet.balance(100);
@@ -380,7 +381,7 @@ test("secret branch blobs are non-deterministic across identical writes", () => 
   assert.equal(me("wallet.balance"), 100);
 });
 
-test("tampered v2 secret blobs fail closed", () => {
+await test("tampered v2 secret blobs fail closed", () => {
   const me = new ME();
   me.setSecretBlobVersionForTesting("v2");
   me.wallet["_"]("steel-door");
@@ -398,7 +399,7 @@ test("tampered v2 secret blobs fail closed", () => {
   assert.equal(me2("wallet.balance"), undefined);
 });
 
-test("legacy xor secret snapshots still decrypt after v2 hardening", () => {
+await test("legacy xor secret snapshots still decrypt after v2 hardening", () => {
   const rawSecret = "legacy-steel-door";
   const effectiveScopeSecret = hashFn(`root::${rawSecret}`);
   const legacyBlob = legacyXorEncrypt({ payload: 42 }, effectiveScopeSecret, ["vault"]);
@@ -422,7 +423,7 @@ test("legacy xor secret snapshots still decrypt after v2 hardening", () => {
   assert.equal(me("vault.payload"), 42);
 });
 
-test("secret caches stay bounded under broad secret traversal", () => {
+await test("secret caches stay bounded under broad secret traversal", () => {
   const me = new ME();
   const total = 320;
   me.vault["_"]("bounded-cache");

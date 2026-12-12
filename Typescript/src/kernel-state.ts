@@ -99,6 +99,11 @@ export type SecretState = {
 };
 
 export type DerivationState = {
+  declarationStatus: Record<string, import('./declaration-state.ts').DeclarationStatus>;
+  declarationBarriers: Array<{pattern:Array<string|null>;reason:string}>;
+  declarationValues: Record<string, any>;
+  historicalValues: Record<string, any>;
+
   derivations: Record<string, MEDerivationRecord>;
   iteratorRules: Record<string, MEIteratorRule>;
   refSubscribers: Record<string, Set<string>>;
@@ -163,6 +168,7 @@ export function createInitialKernelState(options: MEOptions = {}): KernelState {
       migrationV4Values: {},
     },
     derivation: {
+      declarationStatus: {}, declarationBarriers: [], declarationValues: {}, historicalValues: {},
       derivations: {},
       iteratorRules: {},
       refSubscribers: {},

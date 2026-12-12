@@ -1,3 +1,4 @@
+import {blockedDeclaration} from "./declaration-visibility.ts";
 import { isPointer, pathStartsWith } from "./operators.ts";
 import { hasPointerOnPath, pointerReadTrajectory } from "./core-index.ts";
 import { resolveBranchScope } from "./secret.ts";
@@ -171,6 +172,13 @@ export function explain(self: MEKernelLike, path: string): MEExplainResult {
   const rawParts = String(path ?? "").split(".").filter(Boolean);
   const target = normalizeSelectorPath(rawParts);
   const key = target.join(".");
+  const declaration=blockedDeclaration(self,target);
+  if(declaration && declaration.status!=="pending") {
+    if((self as any)._currentCallerScope!==undefined || callerCannotRead(self,target))return {path:key,value:undefined,expr:null,derivation:null,meta:{dependsOn:[]}};
+    return {path:key,value:undefined,expr:null,derivation:null,meta:{dependsOn:[],declaration:{status:declaration.status as "blocked"|"historical",reason:declaration.reason,...(declaration.status==='historical'?{historicalValue:self.historicalValues[key]}:{})}}};
+  }
+  if(self.derivations[key]?.privateDeclaration && (self as any)._currentCallerScope!==undefined)return {path:key,value:self.readPath(target),expr:null,derivation:null,meta:{dependsOn:[]}};
+
   // A formula with aggregates that the caller cannot read is answered exactly like a path that does not exist (no
   // expression, no inputs, no context or coverage, no wave), and is not refreshed on the caller's behalf.
   // (Formulas without aggregates keep the 4.1 explain, including its known exposure of formula text to guests.)
@@ -244,6 +252,7 @@ export function explain(self: MEKernelLike, path: string): MEExplainResult {
     meta: {
       dependsOn: [...new Set([...effectiveRefs.map((r) => renderKey(r.path)), ...aggregateInputs.map((a) => a.path)])],
       lastComputedAt: d.lastComputedAt,
+      ...(self.declarationStatus[key]?.status==='pending'?{declaration:{status:"pending" as const,reason:self.declarationStatus[key].reason}}:{}),
       ...(unresolved ? { unresolved } : {}),
       ...(wave ? renderWave(wave) : {}),
     },
@@ -682,6 +691,8 @@ function commitDerivedValue(
 ): boolean {
   const d = self.derivations[targetKey];
   if (!d) return false;
+  if(d.privateDeclaration)self.declarationStatus[targetKey]={status:unresolved?"pending":"ready",private:true,reason:unresolved?"inputs-unavailable":undefined};
+  delete self.declarationValues[targetKey];
   d.unresolved = unresolved;
   d.lastComputedAt = Date.now();
   const targetPath = normalizeSelectorPath(targetKey.split(".").filter(Boolean));
@@ -762,6 +773,7 @@ export function ensureTargetFresh(
   if (self.recomputeMode !== "lazy") return false;
   const d = self.derivations[targetKey];
   if (!d) return false;
+  if(d.privateDeclaration&&(self as any)._currentCallerScope!==undefined&&derivationContext(self,targetKey)==="public-view")return false;
   const onStack = ctx.stack.indexOf(targetKey);
   if (onStack >= 0) {
     const members = ctx.stack.slice(onStack);

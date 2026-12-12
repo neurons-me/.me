@@ -1,3 +1,4 @@
+import {blockedDeclaration,unavailablePublicDeclaration} from "./declaration-visibility.ts";
 import {
   decryptBlobV3WithDerivedKeys,
   decryptBlobV4WithDerivedKeys,
@@ -286,7 +287,30 @@ export function inspectAtPath(self: MEKernelLike, scopeKey: string) {
   };
 }
 
-export function readPath(self: MEKernelLike, rawPath: SemanticPath): any {
+export function readPath(self:MEKernelLike,rawPath:SemanticPath):any {
+ const path=normalizeSelectorPath(rawPath),key=path.join('.');
+ const status=blockedDeclaration(self,path);
+ if(status && status.status!=='pending')return undefined;
+ const caller=(self as any)._currentCallerScope;
+ if(caller!==undefined&&resolveBranchScope(self,path)===null&&unavailablePublicDeclaration(self,path))return undefined;
+ if((self as any).isStealthBlocked?.(path,caller))return undefined;
+ if(self.recomputeMode==='lazy'&&self.derivations[key])self.ensureTargetFresh(key);
+ if(blockedDeclaration(self,path))return undefined;
+ if(Object.prototype.hasOwnProperty.call(self.declarationValues,key))return cloneValue(self.declarationValues[key]);
+ const value=readStoredPath(self,rawPath);
+ if(value===null||typeof value!=='object')return value;
+ const result=cloneValue(value);
+ for(const p of Object.keys(self.declarationStatus)) {
+  if(key!==''&&!p.startsWith(key+'.'))continue;
+  const tail=(key?p.slice(key.length+1):p).split('.');let cursor=result;
+  for(let i=0;i<tail.length-1;i++){cursor=cursor?.[tail[i]];if(!cursor||typeof cursor!=='object')break;}
+  if(!cursor||typeof cursor!=='object')continue;
+  if(self.declarationStatus[p].status!=='ready')delete cursor[tail[tail.length-1]];
+  else if(Object.prototype.hasOwnProperty.call(self.declarationValues,p))cursor[tail[tail.length-1]]=cloneValue(self.declarationValues[p]);
+ }
+ return result;
+}
+function readStoredPath(self: MEKernelLike, rawPath: SemanticPath): any {
   const transformed = evaluateTransformPath(self, rawPath);
   if (transformed !== undefined) return transformed;
 

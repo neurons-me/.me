@@ -1,3 +1,4 @@
+import {compareLWW} from "./core-index.ts";
 import { bumpSecretEpoch } from "./secret.ts";
 import { toKernelMemories, toPublicMemories } from "./memory-redaction.ts";
 import type {
@@ -77,6 +78,14 @@ export function hydrate(self: MEKernelLike, snapshot: MESnapshotInput): void {
     : [];
   self.localSecrets = data.localSecrets && typeof data.localSecrets === "object" ? data.localSecrets : {};
   self.localNoises = data.localNoises && typeof data.localNoises === "object" ? data.localNoises : {};
+  // Older transports may carry history/ciphertext without a scope map.
+  // Reconstruct protection from canonical history; never reconstruct keys.
+  self.protectedScopeKeys=new Set([...Object.keys(self.localSecrets),...Object.keys(data.encryptedBranches??{})]);
+  for(const m of self._memories.slice().sort(compareLWW)) {
+    if(m.operator==='_')self.protectedScopeKeys.add(m.path);
+    if(m.operator==='-')for(const scope of self.protectedScopeKeys)
+      if(m.path===''||scope===m.path||scope.startsWith(m.path+'.'))self.protectedScopeKeys.delete(scope);
+  }
   (self as any)._ownerScope = deriveOwnerScope(self.localSecrets);
   (self as any)._currentCallerScope = undefined;
   self.identityRootEnvelope =
@@ -92,6 +101,7 @@ export function hydrate(self: MEKernelLike, snapshot: MESnapshotInput): void {
     data.encryptedBranches && typeof data.encryptedBranches === "object" ? data.encryptedBranches : {},
   );
   self.keySpaces = data.keySpaces && typeof data.keySpaces === "object" ? data.keySpaces : {};
+  self.declarationValues={};self.historicalValues={};
   self.derivations = {};
   self.iteratorRules = {};
   self.refSubscribers = {};

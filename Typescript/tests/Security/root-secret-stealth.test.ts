@@ -119,8 +119,9 @@ async function main() {
     assert.equal(r.as(null)("notes.pin"), undefined, "replay guest");
   });
 
-  await test("V8: derived value under root _ — guest blocked; holder and owner read", () => {
+  await test("V8: derived value under root _ — guest blocked; holder and owner read", async () => {
     const me: any = new ME();
+    await me.createIdentityRoot("root-stealth-formula-owner");
     me["_"]("rootkey");
     me.notes.pin(10);
     me.notes["="]("doubled", "pin * 2");

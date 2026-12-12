@@ -258,6 +258,8 @@ note("Public observers (guests) see undefined — not an error, just honest abse
 note("The city kernel (owner) can still read and derive directly from its private base fields.");
 note("explain() shows the expression and dependencies, but masks the values.");
 
+// Private formula declarations are sealed by this demo owner, not the hosting runtime.
+await me.createIdentityRoot("Smart_City.ts-synthetic-owner-password");
 me.security["_"]("city-security-ops-2026");
 me.security.activePatrols(12);
 me.security.incidentsToday(3);

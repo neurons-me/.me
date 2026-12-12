@@ -24,10 +24,8 @@ Date.now = () => FIXED;
 type Mode = "eager" | "lazy";
 let passed = 0;
 const failures: string[] = [];
-function test(name: string, fn: () => void) {
-  try { fn(); passed++; console.log(`  ok  ${name}`); }
-  catch (e: any) { failures.push(name); console.log(`  FAIL ${name}\n       ${String(e?.message ?? e).split("\n").slice(0, 14).join("\n       ")}`); }
-}
+const cases: Array<{name: string; fn: () => void | Promise<void>}> = [];
+function test(name: string, fn: () => void | Promise<void>) { cases.push({name, fn}); }
 function fresh(mode: Mode): any {
   const me: any = new (ME as any)();
   me.setRecomputeMode(mode);
@@ -466,14 +464,15 @@ for (const mode of ["eager", "lazy"] as Mode[]) {
       }
     }
   });
-  t("AC10: T inside a scope over A (fully public) and over B: unsupported, coverage authorized in both (R4)", () => {
+  t("AC10: T inside a scope over A (fully public) and over B: unsupported, coverage authorized in both (R4)", async () => {
     const A = fresh(mode); batteriesA(A);
     const B = fresh(mode); batteriesA(B); protectThird(B);
-    const res = [A, B].map((k) => {
+    const res = await Promise.all([A, B].map(async (k) => {
+      await k.createIdentityRoot("aggregate-owner-fixture");
       k.vault["_"]("v"); k.vault["="]("total", "batteries[].charge");
       const e = k.explain("vault.total");
       return [k("vault.total"), e.derivation.inputs[0].aggregate, e.meta.unresolved];
-    });
+    }));
     assert.deepEqual(res[1], res[0]);
     assert.equal(res[0][0], undefined);
     assert.deepEqual([res[0][1].status, res[0][1].reason, res[0][1].context, res[0][1].coverage],
@@ -522,9 +521,9 @@ for (const mode of ["eager", "lazy"] as Mode[]) {
     K1("x[].f"); K1.explain("x[].f");
     assert.equal(K1.memories.length, n, "a second read appends nothing");
   });
-  t("S3 close A2: a protected member formula is never refreshed by a public-view read (owner, guest, key); twins identical", () => {
+  t("S3 close A2: a protected member formula is never refreshed by a public-view read (owner, guest, key); twins identical", async () => {
     const A = fresh(mode); A.x[1].f(1);
-    const B = fresh(mode); B.x[1].f(1); B.x[3]["_"]("k"); B.x[3].a(1); B.x[3]["="]("f", "a * 2"); B.x[3].a(7);
+    const B = fresh(mode); await B.createIdentityRoot("aggregate-owner-fixture"); B.x[1].f(1); B.x[3]["_"]("k"); B.x[3].a(1); B.x[3]["="]("f", "a * 2"); B.x[3].a(7);
     for (const r of [B, B.as(null), B.as("k"), B.as("nope")]) {
       const n = B.memories.length;
       assert.equal(r("x[].f"), 1);
@@ -534,10 +533,10 @@ for (const mode of ["eager", "lazy"] as Mode[]) {
     for (const r of [null, "nope"]) assert.deepEqual(B.as(r).explain("x[].f"), A.as(r).explain("x[].f"));
     assert.equal(B.as("k")("x.3.f"), 14, "the protected formula still follows the normal rules when read by path");
   });
-  t("S3 close A3: explain of an aggregate formula the reader cannot see = explain of a path that does not exist", () => {
+  t("S3 close A3: explain of an aggregate formula the reader cannot see = explain of a path that does not exist", async () => {
     const E = fresh(mode);
     for (const extra of [false, true]) {
-      const k = fresh(mode); batteriesA(k); if (extra) protectThird(k);
+      const k = fresh(mode); await k.createIdentityRoot("aggregate-owner-fixture"); batteriesA(k); if (extra) protectThird(k);
       k.vault["_"]("v"); k.vault["="]("total", "batteries[].charge");
       for (const r of [k.as(null), k.as("nope"), k.as("k")]) {
         const n = k.memories.length;
@@ -545,7 +544,8 @@ for (const mode of ["eager", "lazy"] as Mode[]) {
         assert.equal(r("vault.total"), undefined);
         assert.equal(k.memories.length, n, "nothing refreshed on the reader's behalf");
       }
-      for (const r of [k, k.as("v")]) assert.equal(r.explain("vault.total").derivation.inputs[0].aggregate.coverage, "authorized", "visible to who can read it");
+      assert.equal(k.explain("vault.total").derivation.inputs[0].aggregate.coverage, "authorized", "owner can inspect the declaration");
+      assert.equal(k.as("v").explain("vault.total").expr, null, "scope access alone does not disclose owner source");
     }
   });
   t("S3 close A4: a write to a non-term field wakes T (later optimisation): no result changes, nothing protected shows", () => {
@@ -560,7 +560,7 @@ for (const mode of ["eager", "lazy"] as Mode[]) {
     }
     assert.deepEqual(observeT(B, "stats.total"), observeT(A, "stats.total"));
   });
-  t("S3 close A5: a real example of each status, as a formula input (status, primary reason, causes)", () => {
+  t("S3 close A5: a real example of each status, as a formula input (status, primary reason, causes)", async () => {
     const cases: Array<[string, (me: any) => void, string[], any]> = [
       ["unsupported", (me) => { me.x[1].f(1); me.v["_"]("k"); }, ["v", "t"], { reason: "evaluation-failed", inputs: ["x[].f"], causes: [{ path: "x[].f", status: "unsupported" }] }],
       ["cycle", (me) => { me.x[1].f(1); }, ["x", "t"], { reason: "cycle", cycle: ["x.t"] }],
@@ -571,7 +571,7 @@ for (const mode of ["eager", "lazy"] as Mode[]) {
       ["non-finite", (me) => { me.x[1].f(Number.MAX_VALUE); me.x[2].f(Number.MAX_VALUE); }, ["s", "t"], { reason: "evaluation-failed", inputs: ["x[].f"], causes: [{ path: "x[].f", status: "non-finite" }] }],
     ];
     for (const [status, setup, [a, b], unresolved] of cases) {
-      const me = fresh(mode); setup(me);
+      const me = fresh(mode); await me.createIdentityRoot("aggregate-owner-fixture"); setup(me);
       me[a]["="](b, "x[].f + 1");
       const e = me.explain(`${a}.${b}`);
       assert.equal(me(`${a}.${b}`), undefined, status);
@@ -581,8 +581,9 @@ for (const mode of ["eager", "lazy"] as Mode[]) {
     const mixed = fresh(mode); mixed.x[1].f(1); mixed.x[2].f(true);
     assert.deepEqual(mixed.explain("x[].f").derivation.inputs[0].aggregate.problems.sample, [{ path: "x.2.f", kind: "mixed-domain" }]);
   });
-  t("AC12: me('wallet') stays undefined with aggregates declared over wallet.*", () => {
+  t("AC12: me('wallet') stays undefined with aggregates declared over wallet.*", async () => {
     const me = fresh(mode);
+    await me.createIdentityRoot("aggregate-owner-fixture");
     me.wallet["_"]("k"); me.wallet.items[1].v(10);
     me.report["="]("n", "wallet.items[]");
     me("wallet.items[].v");
@@ -602,5 +603,9 @@ test("AC13: aggregate.ts / aggregate-index.ts do not reference protectedScopeKey
   }
 });
 
+for (const {name, fn} of cases) {
+  try { await fn(); passed++; console.log(`  ok  ${name}`); }
+  catch (e: any) { failures.push(name); console.log(`  FAIL ${name}\n       ${e.stack ?? e}`); }
+}
 console.log(`\n${passed} passed, ${failures.length} failed`);
 if (failures.length) { console.log("failed:\n  " + failures.join("\n  ")); process.exit(1); }

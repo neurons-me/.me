@@ -1,3 +1,4 @@
+import {projectPublic as projectPublicView} from "./public-projection.ts";
 /**
  * 𓋹 .me Semantic Kernel
  * ---------------------------------------------------------
@@ -229,6 +230,10 @@ export class ME {
   private recipientKeyring!: Record<string, CryptoKey>;
   private index!: Record<string, any>;
   private _memories!: KernelMemory[];
+  private declarationStatus!: Record<string, import('./declaration-state.ts').DeclarationStatus>;
+  private declarationBarriers!: Array<{pattern:Array<string|null>;reason:string}>;
+  private declarationValues!: Record<string, any>;
+  private historicalValues!: Record<string, any>;
   private derivations!: Record<string, MEDerivationRecord>;
   private iteratorRules!: Record<string, MEIteratorRule>;
   private refSubscribers!: Record<string, Set<string>>;
@@ -422,6 +427,11 @@ export class ME {
    * Explain how a semantic path is derived.
    * Useful for debugging pointers, operators, and derived values.
    */
+  /** Read a public leaf or subtree without reconstructing values from the log. */
+  projectPublic(path: string = ""): unknown {
+    return projectPublicView(this as unknown as MEKernelLike,path);
+  }
+
   explain(path: string) {
     return Derivation.explain(this as unknown as MEKernelLike, path);
   }

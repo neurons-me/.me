@@ -47,23 +47,24 @@ const MIXED: [string, string] = ["mixed", "vault.balance * fx.rate"];
 // Anything computed from A that a probe could surface.
 const SECRET_MARKERS = [String(A_VALUE), String(A_VALUE * FX)];
 
-function makeSource() {
+async function makeSource() {
   const me: any = new ME();
+  await me.createIdentityRoot(PASSWORD);
   me.vault["_"](SCOPE_KEY);           // A lives under a secret "_" branch
   me.vault.balance(A_VALUE);
   me.report["="]("doubled", B_FORMULA); // B is a public derivation of A
-  return me;
+  return {me};
 }
 
-function makeSourceWithPublicInput() {
-  const me = makeSource();
+async function makeSourceWithPublicInput() {
+  const {me} = await makeSource();
   me.fx.rate(FX);
-  return me;
+  return {me};
 }
 
 /** Every way this file obtains a kernel that holds the data but not the key. */
 async function keylessParties(): Promise<Array<[string, any]>> {
-  const snap = clone(makeSourceWithPublicInput().exportSnapshot());
+  const snap = clone((await makeSourceWithPublicInput()).me.exportSnapshot());
 
   const hydrated: any = new ME();
   hydrated.hydrate(clone(snap));
@@ -108,8 +109,8 @@ async function main() {
   console.log("\n### Derived-from-secret: secret A, public derivation B");
 
   // ── Setup ────────────────────────────────────────────────────────
-  await test("1. A under `_`, B public derivation of A (live session)", () => {
-    const me = makeSource();
+  await test("1. A under `_`, B public derivation of A (live session)", async () => {
+    const {me} = await makeSource();
     assert.equal(me("report.doubled"), B_VALUE, "B computes from A in-session");
     assert.equal(me("vault"), undefined, "secret branch root is not readable");
     const ex = me.explain("report.doubled");
@@ -121,24 +122,24 @@ async function main() {
   });
 
   // ── Hostile full dump ────────────────────────────────────────────
-  await test("2. public snapshot + log never contain A raw or the scope key", () => {
-    const dump = JSON.stringify(makeSource().exportSnapshot());
+  await test("2. public snapshot + log never contain A raw or the scope key", async () => {
+    const dump = JSON.stringify((await makeSource()).me.exportSnapshot());
     assert.equal(dump.includes(String(A_VALUE)), false, "A raw value must not appear");
     assert.equal(dump.includes(SCOPE_KEY), false, "scope key must not appear");
   });
 
-  await test("2b. BY DESIGN: B's computed value is public (the owner's disclosure); its formula is not logged", () => {
-    const snap = makeSource().exportSnapshot();
+  await test("2b. BY DESIGN: B's computed value is public (the owner's disclosure); its formula is retained only as owner ciphertext", async () => {
+    const snap = (await makeSource()).me.exportSnapshot();
     const dump = JSON.stringify(snap);
     assert.equal(dump.includes(String(B_VALUE)), true, "B value is logged as its own memory");
-    assert.equal(dump.includes(B_FORMULA), false, "B formula is not logged");
+    assert.equal(dump.includes(B_FORMULA), false, "B formula is not logged in clear");
     const bMem = snap.memories.filter((m: any) => m.path === "report.doubled");
     assert.ok(bMem.length >= 1, "there is a memory for B");
     assert.equal(bMem.at(-1).value, B_VALUE);
   });
 
-  await test("2c. BY DESIGN: each recompute of B appends a new public memory (standing disclosure declared by the owner)", () => {
-    const me = makeSource();
+  await test("2c. BY DESIGN: each recompute of B appends a new public memory (standing disclosure declared by the owner)", async () => {
+    const {me} = await makeSource();
     me.vault.balance(100);
     assert.equal(me("report.doubled"), 200, "B follows A live");
     const snap = me.exportSnapshot();
@@ -149,36 +150,39 @@ async function main() {
   });
 
   // ── Replay without key ───────────────────────────────────────────
-  await test("3. BY DESIGN: without key, A is absent and the disclosed B is available", () => {
-    const snap = clone(makeSource().exportSnapshot());
+  await test("3. without owner identity root, A is absent and B is explicitly blocked", async () => {
+    const snap = clone((await makeSource()).me.exportSnapshot());
     const hydrated: any = new ME();
     hydrated.hydrate(snap);
     assert.equal(hydrated("vault.balance"), undefined, "A unreadable without key");
-    assert.equal(hydrated("report.doubled"), B_VALUE, "B restored from its logged value");
+    assert.equal(hydrated("report.doubled"), undefined, "old B must not masquerade as an active formula");
+    assert.equal(hydrated.explain("report.doubled").meta.declaration.status, "blocked");
 
     const logOnly: any = new ME();
     logOnly.replayMemories(snap.memories);
     assert.equal(logOnly("vault.balance") ?? undefined, undefined, "A absent from log-only replay");
-    assert.equal(logOnly("report.doubled"), B_VALUE, "B restored from log alone");
+    assert.equal(logOnly("report.doubled"), undefined, "log-only restoration is blocked too");
   });
 
   // ── Replay with key ──────────────────────────────────────────────
-  await test("4. with key: A readable, B present", () => {
-    const snap = clone(makeSource().exportSnapshot());
+  await test("4. with owner identity root and scope key: A readable, B active", async () => {
+    const snap = clone((await makeSource()).me.exportSnapshot());
     const f: any = new ME();
     f.hydrate(snap);
+    await f.unlockIdentity(PASSWORD);
     f.vault["_"](SCOPE_KEY);
     assert.equal(f("vault.balance"), A_VALUE, "A decrypts with key");
     assert.equal(f("report.doubled"), B_VALUE);
   });
 
-  await test("4b. BY DESIGN: after replay, B is a static value; the formula is not persisted, so the disclosure does not carry over", () => {
-    const snap = clone(makeSource().exportSnapshot());
+  await test("4b. owner reopening the protected declaration restores standing disclosure after replay", async () => {
+    const snap = clone((await makeSource()).me.exportSnapshot());
     const f: any = new ME();
     f.hydrate(snap);
+    await f.unlockIdentity(PASSWORD);
     f.vault["_"](SCOPE_KEY);
     f.vault.balance(7);
-    assert.equal(f("report.doubled"), B_VALUE, "B does not recompute (formula was not persisted)");
+    assert.equal(f("report.doubled"), 14, "B resumes recomputing from its protected declaration");
   });
 
   // ── Keyless parties cannot declare a leaking derivation ──────────
@@ -186,7 +190,9 @@ async function main() {
     for (const [label, me] of await keylessParties()) {
       assert.equal(me("vault.balance") ?? undefined, undefined, `${label}: sanity, A is absent`);
       for (const [name, expr] of PROBES) {
-        me.probe["="](name, expr);
+        const before = me.memories.length;
+        assert.throws(() => me.probe["="](name, expr), /DECLARATION_IDENTITY_REQUIRED/);
+        assert.equal(me.memories.length, before, "refusal must not add declaration or value events");
         assertNotDerived(me(`probe.${name}`), `${label}: probe.${name} = ${expr}`);
       }
       assertNoSecretInDump(me, label);
@@ -196,14 +202,14 @@ async function main() {
   await test("6. GUARANTEE: mixing the secret with a public value (price * fuel) reveals nothing to a keyless party", async () => {
     for (const [label, me] of await keylessParties()) {
       assert.equal(me("fx.rate"), FX, `${label}: sanity, the public input is readable`);
-      me.probe["="](MIXED[0], MIXED[1]);
+      assert.throws(() => me.probe["="](MIXED[0], MIXED[1]), /DECLARATION_IDENTITY_REQUIRED/);
       assertNotDerived(me(`probe.${MIXED[0]}`), `${label}: probe.${MIXED[0]} = ${MIXED[1]}`);
       assertNoSecretInDump(me, label);
     }
   });
 
-  await test("7. BY DESIGN (positive control): the owner, holding the key, declaring the same derivations publishes their values", () => {
-    const me = makeSourceWithPublicInput();
+  await test("7. BY DESIGN (positive control): the owner, holding the key, declaring the same derivations publishes their values", async () => {
+    const {me} = await makeSourceWithPublicInput();
     for (const [name, expr] of [...PROBES, MIXED]) me.probe["="](name, expr);
     assert.equal(me("probe.times1"), A_VALUE);
     assert.equal(me("probe.same"), A_VALUE);
@@ -215,15 +221,15 @@ async function main() {
 
   // ── Owner-declared derivation, carried to a keyless kernel ───────
   await test("8. GUARANTEE: an owner-declared derivation produces no new secret-derived values once the key is gone", async () => {
-    // (a) exported, then hydrated without the key: the formula is not in
-    // the snapshot, so B keeps its last disclosed value.
-    const owner = makeSourceWithPublicInput();
+    // (a) exported, then hydrated without the owner root: the encrypted
+    // declaration cannot be opened and B is explicitly blocked.
+    const {me: owner} = await makeSourceWithPublicInput();
     owner.report["="](MIXED[0], MIXED[1]);
     assert.equal(owner("report.mixed"), A_VALUE * FX, "sanity: owner disclosed A * FX");
     const guest: any = new ME();
     guest.hydrate(clone(owner.exportSnapshot()));
     guest.fx.rate(5);
-    assert.equal(guest("report.mixed"), A_VALUE * FX, "hydrated guest: B stays at the last disclosed value");
+    assert.equal(guest("report.mixed"), undefined, "hydrated guest: B is blocked, never a frozen old value");
     assertNoMarkers(JSON.stringify(guest.exportSnapshot()), [String(A_VALUE), String(A_VALUE * 5)], "hydrated guest snapshot");
 
     // (b) same kernel after lockIdentity(): the derivation is still
