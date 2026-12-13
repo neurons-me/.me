@@ -9,10 +9,17 @@ candidate report kept in the original persistence worktree.
 - Branch: `release/this-me-5.1.0`, based on main `30f9456`.
 - Only implementation imported: `715e3fb`, cherry-picked without conflicts as
   `83917f6`. The intervening main commit changes documentation only.
-- The shared main checkout and its uncommitted TS/Rust/DAG draft are untouched.
-- Main itself has not been moved: it is checked out with shared uncommitted work.
-  The release branch is the reviewed integration candidate based on main; the
-  coordinated main fast-forward remains a separate step after preserving that work.
+- The shared TS/Rust/DAG draft was preserved before advancing main: all 87 changed
+  and new files were archived, restored and verified against their original
+  contents, modes, index and status. Original index, staged/unstaged patches and
+  the previous ignored TypeScript dist were backed up separately.
+- The draft is committed locally as `6e9dd59` on `wip/dag-rust-2026-12-13` in
+  `worktrees/me-dag-rust-draft`. This is unfinished work, not a release candidate.
+  The safety stash `0c48edab5c29b9db4efcec2fae7272c373f70f23` is also retained.
+- Backup: `backups/me-dag/20261213-before-5.1.0`, including a verified Git bundle
+  for the draft and release commits (base prerequisite `30f9456`).
+- Main was then fast-forwarded from `30f9456` to release `e4872e1`. No draft code
+  was merged into it. The following documentation update records this handoff.
 - Version 5.1.0 is prepared locally. No push, registry publication or deployment
   is performed by this release preparation.
 
@@ -68,8 +75,9 @@ source snapshot. This production-data gate remains separate from fixture tests.
 
 ## Explicitly excluded work
 
-- Shared main's DAG/history-v2 work and Rust parity draft remain uncommitted and
-  outside this release. This report does not declare P2 or downstream parity done.
+- The DAG/history-v2 work and Rust parity draft are preserved in the WIP commit
+  above and remain outside this release. This report does not declare P2 or
+  downstream parity done.
 - `worktrees/me-audiences`, branch `fix/protected-scope-persistence`, base
   `fd181d5`, retains five staged/unstaged source/test changes. It is not merged.
   A complete `git diff HEAD --binary` backup is kept outside the repository at
@@ -120,6 +128,10 @@ validation; it is preserved as a separate, uncommitted handoff patch at
 `backups/me-release-5.1.0/monad-tests-use-installed-package.patch`.
 Patch SHA-256:
 `877d0735d091494a146637ae1fa51182e962b37c817a82c65e4c1e7fa1ae8612`.
+
+These monad results apply to `8529daf1`, not the later `76f40b45` root-hosting
+change. Netget `2c30d4e` and its new domain e2e tests were not validated here.
+Those changes, their package pins and their release notes remain Claude's handoff.
 
 Packed artifact: `backups/me-release-5.1.0/this.me-5.1.0.tgz`, 231486 bytes,
 51 packaged files. npm integrity:
