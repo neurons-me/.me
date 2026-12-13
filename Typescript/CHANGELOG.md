@@ -1,8 +1,8 @@
 # TypeScript .me Changelog
 
-## Unreleased — isolated declaration-persistence candidate
+## 5.1.0 — declaration persistence and current public projection
 
-No release version assigned. This candidate retains snapshot format 2 and the
+This release retains snapshot format 2 and the
 existing linear FNV/prevHash history. It does not enable DAG, CBOR, a new AEAD,
 per-version DEKs or verified multi-host replay.
 
@@ -25,7 +25,7 @@ per-version DEKs or verified multi-host replay.
 - Tests provision author identity roots where private definitions require them,
   and replace static-old-result expectations with blocked/resume expectations.
 
-This candidate intentionally does not change legacy replay into immutable DAG
+This release intentionally does not change legacy replay into immutable DAG
 admission: its existing linear replay/hash behavior remains outside this hotfix.
 
 
