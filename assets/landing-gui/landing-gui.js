@@ -223,11 +223,16 @@
     React.useEffect(() => { const on = () => set(location.hash); addEventListener("hashchange", on); return () => removeEventListener("hashchange", on); }, []);
     return x;
   }
+  // me:// is a marker in the static breadcrumb, not a /.me prefix. Its href names the actual site root.
+  function schemeRoot(s) {
+    try { return new URL(s.href, location.href).pathname.replace(/^\/+|\/+$/g, ""); }
+    catch (e) { return ""; }
+  }
   function MeAddress({ P }) {
     useMeSiblings(); const hash = useHash();
     const parts = [], at = [];   // at[k]: the (path, index) the sibling map knows part k by
     P.forEach((s, i) => {
-      if (/:\/\/$/.test(s.text)) { const r = /\/\.me\/?$/.test(s.href || "") ? ".me" : "";
+      if (/:\/\/$/.test(s.text)) { const r = schemeRoot(s);
         if (r && !(P[i + 1] && P[i + 1].text === r)) { parts.push({ text: r, href: s.href, title: s.title }); at.push([[{ text: r, href: s.href }], 0]); }
         return; }
       // the site's own root (neurons.me -> https://neurons-me.github.io/) is the host itself: drawn once, as the root
@@ -248,18 +253,18 @@
     React.useEffect(() => { const re = () => setMode("measure"); window.addEventListener("resize", re); if (document.fonts && document.fonts.ready) document.fonts.ready.then(re); return () => window.removeEventListener("resize", re); }, []);
     React.useEffect(() => { const b = pathRef.current; if (mode === "measure" && b) setMode(b.scrollWidth > b.clientWidth + 1 ? "col" : "full"); }, [mode]);
     const mids = P.slice(1, last).map((x) => x.text).join(" / ");
-    // The bar shows the real path (`/.me/Demos`), not the scheme: `me://` stays in the data (the sibling menus read its
-    // href) and is drawn as the leading `/`; followed by anything but `.me`, the `.me` root is drawn after it.
-    const scheme = (j) => !!P[j] && /:\/\/$/.test(P[j].text), dotMe = (j) => !!P[j] && P[j].text === ".me";
+    // The bar shows the real path, not the marker: /.me/Demos or /netget/docs according to the root link.
+    const scheme = (j) => !!P[j] && /:\/\/$/.test(P[j].text);
+    const explicitRoot = (j) => scheme(j) && !!P[j + 1] && P[j + 1].text === schemeRoot(P[j]);
     // ONE separator for the whole address (host / .me / Docs / Syntax): the same glyph, size and color everywhere, and
     // the same ink air on both sides (~4px, the bar's fine grid). A different "/" would read as a different meaning.
     const sep = (k) => h(Box, { component: "span", key: k, "aria-hidden": "true", sx: SEP_SX }, "/"), lead = sep;
-    const seg = (s0, i) => { if (scheme(i) && dotMe(i + 1)) return lead("lead"); const s = scheme(i) ? { ...s0, text: ".me" } : s0;
-      // the root (.me) is a level like any other: its own ▾ lists what sits beside it on the host
-      if (scheme(i)) return [lead("lead"), h(Link, { key: "root", href: s.href, underline: "hover", title: s.title, sx: { color: "primary.main", fontFamily: MONO, fontSize: { xs: 12, sm: 13 }, ml: DOT_PULL } }, ".me"),
-        h(SibSlot, { key: "sibroot", path: [{ text: ".me", href: s.href }], i: 0 })];
+    const seg = (s0, i) => { if (scheme(i) && (explicitRoot(i) || !schemeRoot(s0))) return lead("lead"); const s = scheme(i) ? { ...s0, text: schemeRoot(s0) } : s0;
+      // The root is a level like any other; its sibling menu uses the same actual path.
+      if (scheme(i)) return [lead("lead"), h(Link, { key: "root", href: s.href, underline: "hover", title: s.title, sx: { color: "primary.main", fontFamily: MONO, fontSize: { xs: 12, sm: 13 }, ml: DOT_PULL } }, s.text),
+        h(SibSlot, { key: "sibroot", path: [{ text: s.text, href: s.href }], i: 0 })];
       const hide = col && i > 0 && i < last, ell = col && i === last && last > 1;
-      return [i > 0 && !(scheme(i - 1) && dotMe(i)) && !hide && !ell ? sep(`sep${i}`) : null,
+      return [i > 0 && !(scheme(i - 1) && (explicitRoot(i - 1) || !schemeRoot(P[i - 1]))) && !hide && !ell ? sep(`sep${i}`) : null,
       ell ? h(Link, { key: "ell", href: P[last - 1].href, underline: "hover", title: mids, "aria-label": mids, sx: { color: "primary.main", fontFamily: MONO, fontSize: { xs: 12, sm: 13 } } }, "…") : null,
       ell ? sep("ellsep") : null,
       hide ? null : s.href ? h(Link, { key: s.text, href: s.href, underline: "hover", title: s.title, sx: { color: "primary.main", fontFamily: MONO, fontSize: { xs: 12, sm: 13 } } }, s.text)
