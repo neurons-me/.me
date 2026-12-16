@@ -58,12 +58,13 @@
     "docs:build": "vitepress build typedocs",
     "docs:preview": "vitepress preview typedocs",
     "docs:publish": "npm run docs:api && npm run docs:build",
-    "test": "npm run test:ts && npm run test:persistence && npm run test:readme && npm run test:me-uri && npm run test:namespace && npm run test:derivations && npm run test:perf-fix && npm run test:aggregates && npm run test:paths && npm run test:demos:run-all && npm run test:umd && npm run test:contracts && npm run test:identity-bound-secrets && npm run test:security && npm run test:phase2 && npm run test:phase3",
+    "test": "npm run test:ts && npm run test:proof-codec && npm run test:persistence && npm run test:readme && npm run test:me-uri && npm run test:namespace && npm run test:derivations && npm run test:perf-fix && npm run test:aggregates && npm run test:paths && npm run test:demos:run-all && npm run test:umd && npm run test:contracts && npm run test:identity-bound-secrets && npm run test:security && npm run test:phase2 && npm run test:phase3",
     "bench": "npm run bench:phase2 && npm run bench:phase3",
     "phases": "npm run phase2 && npm run phase3",
     "prepublishOnly": "npm run build",
     "prebuild": "npm run test:prebuild",
-    "test:persistence": "node --import tsx tests/persistence-independent.test.ts"
+    "test:persistence": "node --import tsx tests/persistence-independent.test.ts",
+    "test:proof-codec": "node --import tsx tests/proof-codec.test.ts"
   },
   "files": [
     "dist"

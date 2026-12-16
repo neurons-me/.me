@@ -1167,19 +1167,9 @@ export function base64UrlToBytes(input: string): Uint8Array {
   return out;
 }
 
-export function normalizeProofMessage(value: unknown): string {
-  if (value === null || typeof value !== "object") {
-    return JSON.stringify(value);
-  }
-
-  if (Array.isArray(value)) {
-    return `[${value.map((item) => normalizeProofMessage(item)).join(",")}]`;
-  }
-
-  const record = value as Record<string, unknown>;
-  const keys = Object.keys(record).sort();
-  return `{${keys.map((key) => `${JSON.stringify(key)}:${normalizeProofMessage(record[key])}`).join(",")}}`;
-}
+// v1 message bytes live in the proof codec (one owner for signed bytes); re-exported here for existing importers.
+import { normalizeProofMessage } from "./proof-codec.ts";
+export { normalizeProofMessage };
 
 function getWebCrypto(): Crypto {
   const cryptoRef = globalThis.crypto;

@@ -51,6 +51,36 @@ import {
   validateKnownSpaces,
 } from "./src/me-uri.ts";
 import type { MEOptions } from "./src/types.ts";
+export {
+  PROOF_V2,
+  PROOF_V2_TAG,
+  EMPTY_BODY_SHA256,
+  ProofCodecError,
+  V2_FIELD_KEYS,
+  agentKeyId,
+  base64urlDecode,
+  base64urlEncode,
+  bodyHash,
+  buildV1Bytes,
+  buildV2Bytes,
+  canonicalJson,
+  decodeProofHeader,
+  ed25519PublicKeyBytes,
+  ed25519PublicKeyPem,
+  ed25519PublicKeyRaw,
+  encodeProofHeader,
+  keychainKeyId,
+  parseV2Bytes,
+  sha256Bytes,
+  sha256Hex,
+  signProofBytes,
+  signV2,
+  utf8Bytes,
+  utf8Text,
+  verifyEd25519,
+  verifyProof,
+} from "./src/proof-codec.ts";
+export type { V2CallFields, V2Fields, V2Proof, V2ReadFields, V2RegisterFields } from "./src/proof-codec.ts";
 import type { ThisMeInput, ThisMeKernel } from "./src/factory.ts";
 
 function ThisMe(input?: ThisMeInput, secretOrOptions?: string | MEOptions, options?: MEOptions) {
