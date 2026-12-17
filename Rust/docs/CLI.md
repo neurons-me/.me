@@ -11,13 +11,13 @@ The `me` binary is a small local tool for exercising the Rust kernel.
 Run without state for an ephemeral kernel:
 
 ```bash
-cargo run -- write profile.name '"Jabellae"'
+cargo run -- write profile.name '"Lucia"'
 ```
 
 Run with a JSON snapshot file:
 
 ```bash
-cargo run -- --state /tmp/me-state.json write profile.name '"Jabellae"'
+cargo run -- --state /tmp/me-state.json write profile.name '"Lucia"'
 cargo run -- --state /tmp/me-state.json read profile.name
 cargo run -- --state /tmp/me-state.json snapshot
 ```
@@ -40,20 +40,20 @@ cargo run -- --state /tmp/me-state.json explain wallet.total
 Produce a branch-scoped proof:
 
 ```bash
-cargo run -- --who jabellae --secret 'correct horse battery staple' prove local.netget '{"nonce":"n-1"}'
+cargo run -- --who lucia --secret 'correct horse battery staple' prove local.netget '{"nonce":"n-1"}'
 ```
 
 Equivalent seed mode:
 
 ```bash
-cargo run -- --seed '<seed>' --expression jabellae prove local.netget '{"nonce":"n-1"}'
+cargo run -- --seed '<seed>' --expression lucia prove local.netget '{"nonce":"n-1"}'
 ```
 
 Bind an expression with `about`:
 
 ```bash
-cargo run -- --who jabellae --secret 'correct horse battery staple' about 'x > 10'
-cargo run -- --who jabellae --secret 'correct horse battery staple' about 'x > 10' prove local.netget '{"nonce":"n-1"}'
+cargo run -- --who lucia --secret 'correct horse battery staple' about 'x > 10'
+cargo run -- --who lucia --secret 'correct horse battery staple' about 'x > 10' prove local.netget '{"nonce":"n-1"}'
 ```
 
 `about <expression>` by itself prints the active context. With another command

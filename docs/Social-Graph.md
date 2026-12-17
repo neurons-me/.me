@@ -38,7 +38,7 @@ Every ▶ Run below executes the code shown, on **one shared `new ME()`** on thi
 
 | Layer | Example | What it means |
 |---|---|---|
-| Identity | `me["@"]("jabellae")` | Who owns this graph |
+| Identity | `me["@"]("lucia")` | Who owns this graph |
 | Profile | `profile.name`, `profile.age` | Public facts about the owner |
 | Users | `users.ana`, `users.pablo` | Other people, with their own facts |
 | Policies | `users["[i]"]["="]("isAdult", ...)` | Rules that apply across all users |
@@ -50,7 +50,7 @@ No schema, no ORM, no join tables: paths are the model.
 ## Step 1: Seed
 
 ```ts
-me["@"]("jabellae")
+me["@"]("lucia")
 me.profile.name("J. Abella")
 me.profile.age(28)
 me.profile.city("Veracruz")

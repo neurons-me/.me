@@ -24,7 +24,7 @@ Three friends share a trip wallet. One pays the hotel. Another pays dinner. The 
 ```ts
 me.wallets.vancouver.total(300)
 me.wallets.vancouver["="]("per_person", "total / members.count")
-me.wallets.vancouver["="]("balance_jabellae", "paid.jabellae - per_person")
+me.wallets.vancouver["="]("balance_lucia", "paid.lucia - per_person")
 ```
 
 No event listeners. No recalculation calls. When `total` changes, `per_person` changes, and every balance updates — because the dependency was already declared.
@@ -38,8 +38,8 @@ No event listeners. No recalculation calls. When `total` changes, `per_person` c
 | Wallet | `wallets.vancouver.total` | Running total of all expenses |
 | Members | `wallets.vancouver.members.count` | Number of participants |
 | Derived | `wallets.vancouver.per_person` | Fair share — `total / members.count` |
-| Payment | `wallets.vancouver.paid.jabellae` | What each person has contributed |
-| Balance | `wallets.vancouver.balance_jabellae` | `paid - per_person` — positive means owed back |
+| Payment | `wallets.vancouver.paid.lucia` | What each person has contributed |
+| Balance | `wallets.vancouver.balance_lucia` | `paid - per_person` — positive means owed back |
 
 ---
 
@@ -58,11 +58,11 @@ me.wallets.vancouver["="]("per_person", "total / members.count")
 ## Step 2: Track What Each Person Paid
 
 ```ts
-me.wallets.vancouver.paid.jabellae(0)
+me.wallets.vancouver.paid.lucia(0)
 me.wallets.vancouver.paid.ana(0)
 me.wallets.vancouver.paid.pedro(0)
 
-me.wallets.vancouver["="]("balance_jabellae", "paid.jabellae - per_person")
+me.wallets.vancouver["="]("balance_lucia", "paid.lucia - per_person")
 me.wallets.vancouver["="]("balance_ana",      "paid.ana      - per_person")
 me.wallets.vancouver["="]("balance_pedro",    "paid.pedro    - per_person")
 ```
@@ -71,10 +71,10 @@ Positive balance = owed money back. Negative = owes the group.
 
 ---
 
-## Step 3: Jabellae Pays the Hotel ($300)
+## Step 3: Lucia Pays the Hotel ($300)
 
 ```ts
-me.wallets.vancouver.paid.jabellae(300)
+me.wallets.vancouver.paid.lucia(300)
 me.wallets.vancouver.total(300)
 ```
 
@@ -82,7 +82,7 @@ Every balance recalculates immediately:
 
 ```ts
 me("wallets.vancouver.per_person")        // 100
-me("wallets.vancouver.balance_jabellae")  // +200  ← owed back
+me("wallets.vancouver.balance_lucia")  // +200  ← owed back
 me("wallets.vancouver.balance_ana")       // -100  ← owes
 me("wallets.vancouver.balance_pedro")     // -100  ← owes
 ```
@@ -100,7 +100,7 @@ The fair share shifts. All balances update:
 
 ```ts
 me("wallets.vancouver.per_person")        // 130
-me("wallets.vancouver.balance_jabellae")  // +170
+me("wallets.vancouver.balance_lucia")  // +170
 me("wallets.vancouver.balance_ana")       //  -40
 me("wallets.vancouver.balance_pedro")     // -130
 ```
@@ -114,11 +114,11 @@ Pedro owes the most — he hasn't paid anything yet.
 Any balance can explain its own derivation:
 
 ```ts
-me.explain("wallets.vancouver.balance_jabellae")
+me.explain("wallets.vancouver.balance_lucia")
 // → {
 //     value: 170,
-//     expression: "paid.jabellae - per_person",
-//     dependsOn: ["wallets.vancouver.paid.jabellae", "wallets.vancouver.per_person"]
+//     expression: "paid.lucia - per_person",
+//     dependsOn: ["wallets.vancouver.paid.lucia", "wallets.vancouver.per_person"]
 //   }
 ```
 

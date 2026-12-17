@@ -209,7 +209,7 @@ Also checked by [A9](https://github.com/neurons-me/.me/blob/main/Typescript/test
 
 Together, these axioms enable real-world use cases that traditional data structures cannot easily achieve:
 
-- **Personal Digital Identity**: You can have a single source of truth for your online self (`me["@"]("jabella.e")`) with public profiles and deeply hidden private sections that remain structurally coherent.
+- **Personal Digital Identity**: You can have a single source of truth for your online self (`me["@"]("lucia")`) with public profiles and deeply hidden private sections that remain structurally coherent.
 - **Secure Personal Vault**: Store sensitive data (wallets, keys, notes) that can be partially hidden while still being traversable and pointer-referenced from public areas.
 - **Auditable Memory**: Every change, query, or deletion is logged with cryptographic integrity, making `.me` suitable for self-sovereign identity or personal knowledge bases where trust and history matter.
 - **Composability**: Pointers + secrecy + queries allow complex data relationships without duplication or security leaks.

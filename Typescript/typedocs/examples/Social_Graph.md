@@ -19,7 +19,7 @@ import ME from "this.me";
 
 const me = new ME();
 
-me["@"]("jabellae");
+me["@"]("lucia");
 
 // Public profile
 me.profile.name("Jose Abella");
@@ -44,7 +44,7 @@ me.friends["[i]"]["="]("isAdult", "age >= 18");
 me.groups.vancouver["_"]("group-key-2026");
 me.groups.vancouver.topic("Trip to Vancouver");
 me.groups.vancouver.members.count(4);
-me.groups.vancouver.messages[0].from("jabellae");
+me.groups.vancouver.messages[0].from("lucia");
 me.groups.vancouver.messages[0].text("Who is bringing the car?");
 me.groups.vancouver.messages[0].time("2026-04-10");
 
@@ -63,7 +63,7 @@ console.log(me.explain("friends.ana.isAdult"));
 ### Identity and public state ​
 
 ```ts
-me["@"]("jabellae");
+me["@"]("lucia");
 me.profile.name("Jose Abella");
 ```
 

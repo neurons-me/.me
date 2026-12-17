@@ -79,7 +79,7 @@ Values are only half: [operators](https://neurons-me.github.io/.me/docs/Operator
 Subject-Verb-Object plus a handful of operators: each one changes what a path *means*. Pick one to see it in the code, read what it does, and prove it on the kernel.
 
 ```ts
-me["@"]("jabellae")
+me["@"]("lucia")
 me.wallet["_"]("wallet-key")
 me.wallet.balance(120)
 me.users.ana.age(22)

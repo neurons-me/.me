@@ -11,7 +11,7 @@ Each phase represents a foundational capability that builds upon the previous on
 **Core Idea:** Establish identity and introduce structural privacy through stealth roots.
 
 ```js
-me["@"]("jabellae");
+me["@"]("lucia");
 me.finance["_"]("my-secret-key-2026");
 me.finance.fuel_price(24.5);
 ```

@@ -15,7 +15,7 @@ import ME from "this.me";
 
 const me = new ME();
 
-me["@"]("jabellae"); // Your digital identity
+me["@"]("lucia"); // Your digital identity
 
 // Public profile
 me.profile.name("José Abella");

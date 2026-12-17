@@ -65,7 +65,7 @@ me("profile.name")
 `me.whatever(what)` — every call is Subject-Verb-Object, plus an operator table: <code style="color:#f472b6;font-weight:600;">@</code> identity, <code style="color:#f472b6;font-weight:600;">_</code> secret, <code style="color:#f472b6;font-weight:600;">-&gt;</code> link (not a copy), <code style="color:#f472b6;font-weight:600;">=</code> derived rule. One kernel, real lines:
 
 ```ts
-me["@"]("jabellae");
+me["@"]("lucia");
 me.wallet["_"]("wallet-key");
 me.wallet.balance(120);
 me.users.ana.age(22);

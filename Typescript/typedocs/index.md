@@ -20,7 +20,7 @@ npm install this.me
 import ME from "this.me";
 const me = new ME();
 
-me["@"]("jabellae");
+me["@"]("lucia");
 me.profile.name("José Abella");
 
 me.wallet["_"]("key-2026");

@@ -168,7 +168,7 @@ branch-scoped payload:
 use this_me::kernel::{verify_ed25519_signature, Kernel, ProofInput};
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let me = Kernel::with_compound_seed("jabellae", "secret");
+    let me = Kernel::with_compound_seed("lucia", "secret");
     let proof = me.prove_with_timestamp(
         ProofInput {
             root_namespace: "local.netget".to_string(),

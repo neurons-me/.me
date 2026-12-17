@@ -12,7 +12,7 @@ const me = new ME();
 ```
 
 **Declare** Your Identity. [​](#declare-your-identity)```ts
-me["@"]("jabellae");
+me["@"]("lucia");
 ```
 
 **Declare** Your Data. [​](#declare-your-data)```ts
@@ -131,7 +131,7 @@ me.wallet.note("Private savings");
 After these writes:
 
 Public index plane (inspect().index):
-  "" -> { __id: "jabellae" }
+  "" -> { __id: "lucia" }
 
 Secret scope roots:
   ["wallet"]
@@ -170,7 +170,7 @@ me("wallet.hidden.note");// → "Deep dark secret"
 
 Structural view (public vs secret planes) [​](#structural-view-public-vs-secret-planes)```txt
 Public index plane (inspect().index):
-  "" -> { __id: "jabellae" }
+  "" -> { __id: "lucia" }
 
 Secret scope roots:
   ["wallet"]

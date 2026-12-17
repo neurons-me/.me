@@ -48,14 +48,14 @@ Beatle opens a channel. NRP traces the route. `.me` decides what is there.
 ## Kernel vs Address
 
 ```txt
-me://jabellae          ← address form (NRP expression)
+me://lucia          ← address form (NRP expression)
 ↓
-NRP resolves →         monad running jabellae's kernel
+NRP resolves →         monad running lucia's kernel
 ↓
-kernel.users.jabellae  ← actual memory location
+kernel.users.lucia  ← actual memory location
 ```
 
-The address `me://jabellae` is not the meaning. It is a pointer that NRP resolves to a kernel path on a specific monad.
+The address `me://lucia` is not the meaning. It is a pointer that NRP resolves to a kernel path on a specific monad.
 
 ---
 

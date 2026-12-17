@@ -4,7 +4,7 @@ Si describes en `.me` una forma como esta:
 
 ```txt
 // notación, no sintaxis ejecutable
-jabellae.netget.port[80].request[]
+lucia.netget.port[80].request[]
 |request[]| <= 128
 slot(n) = n mod 128
 order = timestamp

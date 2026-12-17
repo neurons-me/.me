@@ -27,7 +27,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let store = JsonFileStore::new("/tmp/me-state.json");
     let mut runtime = KernelRuntime::load(store)?;
 
-    runtime.write("profile.name", "Jabellae")?;
+    runtime.write("profile.name", "Lucia")?;
 
     Ok(())
 }

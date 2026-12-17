@@ -15,7 +15,7 @@ import ME from "this.me";
 
 const me = new ME();
 
-me["@"]("jabellae");
+me["@"]("lucia");
 
 me.profile.name("Jose Abella");
 me.profile.bio("Building the semantic web.");

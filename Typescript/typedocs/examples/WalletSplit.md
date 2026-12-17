@@ -6,7 +6,7 @@ Real-life example: two friends share a trip wallet, one person contributes funds
 
 ## Scenario ​
 
-- You (`@jabellae`) and Ana share a wallet.
+- You (`@lucia`) and Ana share a wallet.
 - You deposit `$5` into the shared wallet.
 - The system computes each person’s split with formulas.
 
@@ -20,10 +20,10 @@ import ME from "this.me";
 const me = new ME();
 
 // 1) Identity
-me["@"]("jabellae");
+me["@"]("lucia");
 
 // 2) Participants
-me.users.jabellae.name("Jabellae");
+me.users.lucia.name("Lucia");
 me.users.ana.name("Ana");
 
 // 3) Shared wallet
@@ -37,12 +37,12 @@ me.wallets.trip_vancouver.total(5);
 me.wallets.trip_vancouver["="]("per_person", "total / members.count");
 
 // 6) Optional balances
-me.wallets.trip_vancouver["="]("jabellae_due", "per_person");
+me.wallets.trip_vancouver["="]("lucia_due", "per_person");
 me.wallets.trip_vancouver["="]("ana_due", "per_person");
 
 console.log("total ->", me("wallets.trip_vancouver.total")); // 5
 console.log("per_person ->", me("wallets.trip_vancouver.per_person")); // 2.5
-console.log("jabellae_due ->", me("wallets.trip_vancouver.jabellae_due")); // 2.5
+console.log("lucia_due ->", me("wallets.trip_vancouver.lucia_due")); // 2.5
 console.log("ana_due ->", me("wallets.trip_vancouver.ana_due")); // 2.5
 ```
 
@@ -75,6 +75,6 @@ You get:
 ```txt
 total -> 5
 per_person -> 2.5
-jabellae_due -> 2.5
+lucia_due -> 2.5
 ana_due -> 2.5
 ```
