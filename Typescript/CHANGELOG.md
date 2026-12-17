@@ -1,5 +1,21 @@
 # TypeScript .me Changelog
 
+## 5.2.0 — one proof codec
+
+Additive: no change to the kernel, snapshots or existing signatures.
+
+- `src/proof-codec.ts` is the single place for the bytes that get signed and verified: canonical JSON (keys
+  deep-sorted by UTF-16 code unit), v1 proof bytes (same bytes as before) and `me-proof/2` (v2) bytes, the
+  `X-Me-Proof` header, body hashes, Ed25519 signing/verification and key ids. Signers (GUI agent) and verifiers
+  (monad, netget) import it instead of keeping their own copies.
+- New exports: `PROOF_V2`, `PROOF_V2_TAG`, `EMPTY_BODY_SHA256`, `ProofCodecError`, `V2_FIELD_KEYS`, `agentKeyId`,
+  `keychainKeyId`, `base64urlEncode`, `base64urlDecode`, `bodyHash`, `buildV1Bytes`, `buildV2Bytes`, `parseV2Bytes`,
+  `canonicalJson`, `encodeProofHeader`, `decodeProofHeader`, `ed25519PublicKeyBytes`, `ed25519PublicKeyPem`,
+  `ed25519PublicKeyRaw`, `sha256Bytes`, `sha256Hex`, `signProofBytes`, `signV2`, `verifyEd25519`, `verifyProof`,
+  `utf8Bytes`, `utf8Text`, and the types `V2Fields`, `V2Proof`, `V2CallFields`, `V2ReadFields`, `V2RegisterFields`.
+- Test vectors: `tests/vectors/proof-codec.json`; `npm run test:proof-codec` is part of `npm test`.
+- Required by monad.ai 3.1.0, this.gui 4.7.0 and netget 2.8.0.
+
 ## 5.1.0 — declaration persistence and current public projection
 
 This release retains snapshot format 2 and the
