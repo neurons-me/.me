@@ -126,7 +126,7 @@ This returns:
 ## Runtime Output (real) ​
 
 ```txt
-suign@Suis-MacBook-Air npm % node tests/ShopsExample.ts
+$ node tests/ShopsExample.ts
 
 .me example2: shops + [] selectors
 shops[1..2].menu.breakfast_deal -> { '1': 6, '2': 7 }

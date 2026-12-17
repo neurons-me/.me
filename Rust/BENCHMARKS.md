@@ -61,7 +61,7 @@ actually asks for a target.
 
 ## Run #001
 
-`this-me` v0.3.0 · Aug 26, 2026 · 4:37 PM CST · Suis-MacBook-Air.local
+`this-me` v0.3.0 · Aug 26, 2026 · 4:37 PM CST · my-laptop.local
 
 Release mode command:
 

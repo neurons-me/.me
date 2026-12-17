@@ -541,7 +541,7 @@ fully-explainable diff, not mass churn.
 **Verified Monad actually loads the local build (not just the lockfile).** After `pnpm install`,
 `modules/monad/Typescript/node_modules/this.me` is a real filesystem symlink —
 `this.me -> ../../../../me/Typescript` — resolving (`realpath`) to
-`/Users/suign/Desktop/Neuroverse/all.this/me/Typescript`, whose own `package.json` reports
+`WORKSPACE/all.this/me/Typescript`, whose own `package.json` reports
 `"version": "4.0.1"`. Beyond the symlink, a script run from inside `modules/monad/Typescript`
 (`import ME from "this.me"`) confirmed at runtime that the resolved `ME` instance exposes
 `createIdentityRoot`, `unlockIdentity`, and `hasIdentityRoot` — APIs that exist only in this local v4

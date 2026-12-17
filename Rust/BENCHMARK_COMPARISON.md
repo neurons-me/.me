@@ -1,6 +1,6 @@
 # Rust vs TypeScript Mirror Benchmarks
 
-Run #002 · Aug 26, 2026 · Suis-MacBook-Air.local
+Run #002 · Aug 26, 2026 · my-laptop.local
 
 This file compares the Rust `.me` kernel against the TypeScript `.me` kernel
 with a mirror suite: same machine, same operation shapes, same measured

@@ -10,7 +10,7 @@ The Rust benchmarks live as executable binaries under `src/bin/`.
 
 The benchmark map is maintained in [`../BENCHMARKS.md`](../BENCHMARKS.html).
 It includes the latest recorded release-mode run: `this-me` v0.3.0 Run #001
-from Aug 26, 2026 on Suis-MacBook-Air.local.
+from Aug 26, 2026 on my-laptop.local.
 
 The Rust-vs-TypeScript mirror suite is documented in
 [`../BENCHMARK_COMPARISON.md`](../BENCHMARK_COMPARISON.html).
