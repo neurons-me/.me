@@ -187,4 +187,6 @@ me.explain("robots.surgeon.canProceed").meta.dependsOn
 
 ---
 
+**Specification:** <a href="https://suign.github.io/AgenticStack.html">Agentic AI Stack</a> — orchestration, evals, sub-agents, model routing and agent memory on `.me`.
+
 **𓅓 Own your intelligence.** · **suiGn** · MIT License © 2025 · <a href="https://neurons.me">neurons.me</a> · <a href="https://github.com/neurons-me/.me">GitHub</a>

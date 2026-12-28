@@ -67,3 +67,6 @@ OpenAI and xAI have not been evaluated yet (no key). The Grok page (`LLMS/Grok/`
 - Whether api.meta.ai honors `response_format` is unverified; output is parsed leniently.
 - `this.me@4.2.2` is not on npm, so the dependency is `^4.2.1`.
 - No hosted proxy. The Meta demo and the xAI card keep a visitor's key in localStorage and call the API from the browser. The Node adapters read the key from the environment.
+
+## Related
+- [LLM evals: state-based evaluation](https://suign.github.io/AgenticStack.html#evals) — Agentic AI Stack specification.

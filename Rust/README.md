@@ -324,3 +324,7 @@ surface.
 
 The rule remains simple: Rust can improve mechanics, memory safety, and runtime
 shape, but it must not change `.me` meaning to chase a number.
+
+## Related
+
+[Agentic AI Stack](https://suign.github.io/AgenticStack.html) — orchestration, evals, sub-agents, model routing and agent memory on the `.me` kernel.

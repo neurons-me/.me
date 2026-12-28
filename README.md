@@ -413,6 +413,8 @@ And `me["!"].prove()` can cryptographically sign that state.
 
 ---
 
+**Specification:** <a href="https://suign.github.io/AgenticStack.html" target="_blank" rel="noopener noreferrer">Agentic AI Stack</a> — orchestration, evals, sub-agents, model routing and agent memory on `.me`.
+
 **𓅓 Own your intelligence.**
 
 **suiGn**

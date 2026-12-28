@@ -507,7 +507,8 @@
   function Related() {
     return h("section", { className: "sw-rel", "data-sw": "related" }, h("h2", null, "Related"),
       h("div", { className: "sw-cards" }, RELATED.map(function (c) { return h("a", { key: c[0], className: "sw-card2", href: c[0] },
-        h("span", { className: "img" }, h("img", { src: c[1], alt: "", loading: "lazy" })), h("span", { className: "tx" }, h("b", null, c[2]), h("small", null, c[3]))); })));
+        h("span", { className: "img" }, h("img", { src: c[1], alt: "", loading: "lazy" })), h("span", { className: "tx" }, h("b", null, c[2]), h("small", null, c[3]))); })),
+      h("p", { className: "sw-cap" }, "Drones coordinate through shared state. Specification: ", link("https://suign.github.io/AgenticStack.html#agent-swarm", "Agent swarm — Agentic AI Stack"), "."));
   }
   function Dashboard() { return h("div", { className: "sw-dash" }, h(Side), h(Right)); }
   var LOGO = "https://res.cloudinary.com/dkwnxf6gm/image/upload/v1760629064/neurons.me_b50f6a.png";
