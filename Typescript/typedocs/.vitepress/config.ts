@@ -31,8 +31,14 @@ export default defineConfig({
     const fm = pageData.frontmatter || {}
     const image = fm.image || socialImage
     const alt = fm.imageAlt || '.me social graph'
+    // One canonical address per page: Pages also serves every page without ".html".
+    const headTags = fm.head || []
+    const hasOwn = headTags.some(([tag, a]) => a && (a.rel === 'canonical' || a['http-equiv'] === 'refresh'))
+    const page = pageData.relativePath.replace(/(^|\/)index\.md$/, '$1').replace(/\.md$/, '.html')
+    const canonical = `https://neurons-me.github.io/.me/Typescript/typedocs/${page.split('/').map(encodeURIComponent).join('/')}`
     const type = /\.jpe?g$/i.test(image) ? 'image/jpeg' : 'image/png'
     return [
+      ...(hasOwn || pageData.relativePath === '404.md' ? [] : [['link', { rel: 'canonical', href: canonical }] as [string, Record<string, string>]]),
       ['meta', { property: 'og:image', content: image }],
       ['meta', { property: 'og:image:secure_url', content: image }],
       ['meta', { property: 'og:image:type', content: type }],

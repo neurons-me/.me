@@ -24,6 +24,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:title" content="{{ page_title }}" />
   <meta property="og:description" content="{{ page_description }}" />
+  <link rel="canonical" href="{{ page.canonical | default: page_url }}" />
   <meta property="og:url" content="{{ page_url }}" />
   {% if social_image %}
   <meta property="og:image" content="{{ social_image }}" />

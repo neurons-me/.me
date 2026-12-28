@@ -18,7 +18,7 @@
   {% assign page_url = page.canonical | default: page.url | absolute_url %}
   <title>{{ page_title }}</title>
   <meta name="description" content="{{ page_description }}" />
-  {% if page.canonical %}<link rel="canonical" href="{{ page.canonical }}" />{% endif %}
+  <link rel="canonical" href="{{ page_url }}" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="{{ page_title }}" />
   <meta property="og:description" content="{{ page_description }}" />
