@@ -24,6 +24,9 @@
      edge instead of sitting on it. */
   .me-hero-wrap { position: relative; max-width: 560px; }
   .me-hero-table { width: 100%; }
+  /* The visible ".me" is the input's placeholder, which search engines do not
+     read as text (Google showed "Hello, I am"). Same word, as real text. */
+  .me-hero-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   /* The site theme draws borders on every table/td (and GitHub-style zebra
      backgrounds on rows); this table is only layout, so drop the frame. */
   .me-hero-table, .me-hero-table tr, .me-hero-table td {
@@ -57,7 +60,7 @@
       <a href="https://neurons-me.github.io/.me/docs/Seed.html" target="blank" title="identityHash = keccak256(&quot;this.me/identity:v1::&quot; + seed) — read the SEED doc" style="display:block; margin-top:2px; font-family:monospace; font-size:0.6rem; color:#58a6ff; letter-spacing:0.03em; text-decoration:underline;">keccak-256</a>
     </td>
     <td class="me-hero-right" valign="middle">
-      <h2>Hello, I am <input
+      <h2>Hello, I am <span class="me-hero-name">.me</span><input
         id="me-seed-input"
         type="text"
         placeholder=".me"

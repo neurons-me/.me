@@ -1,6 +1,6 @@
 ---
 layout: gui-doc
-title: .me
+title: Hello, I am .me
 crumb: .me
 description: A Cryptographic Identity.
 image: https://suign.github.io/assets/imgs/me.png

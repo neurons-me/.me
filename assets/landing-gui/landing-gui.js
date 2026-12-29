@@ -417,7 +417,10 @@
         pt: v(8, 1.5, 13), pb: v(55, 7, 89), mb: "34px", borderBottom: 1, borderColor: "divider" } },
       h(MeOrbMark, { alt: ".me as a coordinate", big: "clamp(89px, min(30vw, 23svh), 233px)" }),
       h(Box, { component: "h1", sx: { fontSize: "clamp(2rem, min(6vw, 6.5svh), 2.8rem)", fontWeight: 800, letterSpacing: "-.02em", lineHeight: 1.15, mt: v(8, 2.6, 21), mb: 0 } },
-        h("span", { ref: helloRef, style: { display: "inline-block", maxWidth: "100%" } }, "Hello, I am ", field(who, setWho, ".me", "Type your own name", "text", { fontWeight: 800, color: who ? "inherit" : "primary.main", borderColor: "primary.main", "&::placeholder": { color: "primary.main", opacity: .75 } }))),
+        h("span", { ref: helloRef, style: { display: "inline-block", maxWidth: "100%" } }, "Hello, I am ",
+          // the ".me" on screen is the input's placeholder, which search engines do not read as text (Google titled the page "Hello, I am")
+          who ? null : h("span", { style: { position: "absolute", width: 1, height: 1, overflow: "hidden", clipPath: "inset(50%)", whiteSpace: "nowrap" } }, ".me"),
+          field(who, setWho, ".me", "Type your own name", "text", { fontWeight: 800, color: who ? "inherit" : "primary.main", borderColor: "primary.main", "&::placeholder": { color: "primary.main", opacity: .75 } }))),
       // revealed, not jumped to: its row opens (grid 0fr -> 1fr) and fades in; while closed it is out of the tab order
       h(Box, { "aria-hidden": askSecret ? undefined : "true", sx: { display: "grid", gridTemplateRows: askSecret ? "1fr" : "0fr", opacity: askSecret ? 1 : 0, visibility: askSecret ? "visible" : "hidden",
           transition: "grid-template-rows .24s ease, opacity .24s ease, visibility .24s", "@media (prefers-reduced-motion: reduce)": { transition: "none" } } },
